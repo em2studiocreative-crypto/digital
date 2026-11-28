@@ -3540,8 +3540,8 @@
 
 .studio-live-scroll.is-full-preview .wedding-cover.layout-gate .wedding-portrait,
 .live-preview-scroll .wedding-cover.layout-gate .wedding-portrait {
-  width: min(70vw, 300px);
-  height: min(43dvh, 360px);
+  width: min(78vw, 340px);
+  height: min(50dvh, 420px);
   min-height: 0;
   flex: 0 0 auto;
   margin: 0 auto;
