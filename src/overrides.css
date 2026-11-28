@@ -3633,6 +3633,27 @@
   z-index: 1;
 }
 
+.wedding-cover.layout-full .wedding-cover-names,
+.wedding-cover.layout-full .wedding-cover-greeting {
+  border: 1px solid color-mix(in srgb, var(--invite-accent), transparent 62%);
+  background:
+    radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--invite-accent), transparent 78%), transparent 62%),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--invite-ink), #263c30 45%),
+      color-mix(in srgb, var(--invite-ink), #17261e 65%)
+    );
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--invite-ink), transparent 72%);
+  color: var(--invite-paper);
+}
+
+.wedding-cover.layout-full .wedding-cover-initials,
+.wedding-cover.layout-full .wedding-cover-names h1,
+.wedding-cover.layout-full .wedding-cover-names p,
+.wedding-cover.layout-full .wedding-cover-greeting {
+  color: var(--invite-paper);
+}
+
 .studio-live-scroll.is-full-preview .wedding-cover.layout-circle .wedding-portrait,
 .live-preview-scroll .wedding-cover.layout-circle .wedding-portrait {
   width: min(90vw, 430px);
