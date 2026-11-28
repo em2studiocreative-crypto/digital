@@ -28,12 +28,18 @@ function Field({ id, label, value, onChange, type = 'text', placeholder, require
   </label>
 }
 
-export default function InvitationEditor({ form, setForm, onBack, onSave, initialPreview = false, Icon, VenueMapPicker }) {
+export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, initialPreview = false, Icon, VenueMapPicker }) {
   const [activePanel, setActivePanel] = useState('appearance')
   const [panelOpen, setPanelOpen] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(initialPreview)
   const [shareOpen, setShareOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState('')
+  const [shareLinkBase, setShareLinkBase] = useState('')
+  const [sharePhotoUrl, setSharePhotoUrl] = useState('')
+  const [sharePhotoFile, setSharePhotoFile] = useState(null)
+  const [shareError, setShareError] = useState('')
+  const [shareStatus, setShareStatus] = useState('')
+  const [shareBusy, setShareBusy] = useState(false)
   const [mapStatus, setMapStatus] = useState('')
   const [mapError, setMapError] = useState('')
   const [uploadError, setUploadError] = useState('')
@@ -60,15 +66,60 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
     setPanelOpen(true)
     photoInput.current?.click()
   }
-  const makeShareMessage = (guestName = form.guestName) => {
+  const makeShareUrl = (baseUrl, guestName = form.guestName) => {
+    if (!baseUrl) return ''
+    const url = new URL(baseUrl)
+    if (guestName?.trim()) url.searchParams.set('to', guestName.trim().slice(0, 40))
+    else url.searchParams.delete('to')
+    return url.toString()
+  }
+  const makeShareMessage = (guestName = form.guestName, link = '') => {
     const date = form.eventDate
       ? new Date(`${form.eventDate}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : 'tanggal acara'
-    return `Kepada Yth. ${guestName?.trim() || 'Bapak/Ibu/Saudara/i'}\n\nKami mengundang Anda untuk hadir di pernikahan kami, ${form.brideNickname || form.bride || 'Nama Wanita'} & ${form.groomNickname || form.groom || 'Nama Pria'}, pada ${date}.\n\nTautan undangan tersedia setelah undangan diaktifkan.\n\nTerima kasih.`
+    return `Kepada Yth. ${guestName?.trim() || 'Bapak/Ibu/Saudara/i'}\n\nKami mengundang Anda untuk hadir di pernikahan kami, ${form.brideNickname || form.bride || 'Nama Wanita'} & ${form.groomNickname || form.groom || 'Nama Pria'}, pada ${date}.\n\nBuka undangan melalui tautan berikut:\n${link}\n\nTerima kasih.`
   }
-  const openShare = () => {
-    setShareMessage(makeShareMessage())
+  const openShare = async () => {
+    if (shareBusy || saving) return
     setShareOpen(true)
+    setShareBusy(true)
+    setSaving(true)
+    setShareError('')
+    setShareStatus('Menyimpan rancangan dan menyiapkan tautan pratinjau…')
+    setShareLinkBase('')
+    setSharePhotoUrl('')
+    setSharePhotoFile(null)
+    try {
+      const saved = await onSave()
+      if (saved === false || !saved?.id) throw new Error('Rancangan belum berhasil disimpan.')
+      const linkBase = await onCreateSharePreview(saved.id)
+      setShareLinkBase(linkBase)
+      setSharePhotoUrl(saved.photo || '')
+      setShareMessage(makeShareMessage(form.guestName, makeShareUrl(linkBase, form.guestName)))
+      if (saved.photo && typeof File !== 'undefined') {
+        try {
+          const response = await fetch(saved.photo)
+          if (!response.ok) throw new Error(`Layanan foto merespons ${response.status}`)
+          const blob = await response.blob()
+          const mimeType = blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
+          const extension = mimeType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg'
+          setSharePhotoFile(new File([blob], `foto-undangan.${extension}`, { type: mimeType }))
+          setShareStatus('Foto dan tautan pratinjau siap dibagikan. Tautan berlaku selama 7 hari.')
+        } catch (error) {
+          console.error('Gagal menyiapkan lampiran foto undangan:', error)
+          setShareStatus('Tautan siap. Jika foto tidak dapat dilampirkan otomatis, gunakan tautan foto di pesan WhatsApp.')
+        }
+      } else {
+        setShareStatus('Tautan pratinjau siap dibagikan dan berlaku selama 7 hari.')
+      }
+    } catch (error) {
+      console.error('Gagal menyiapkan berbagi undangan:', error)
+      setShareError(error instanceof Error ? error.message : 'Tautan undangan tidak dapat disiapkan.')
+      setShareStatus('')
+    } finally {
+      setShareBusy(false)
+      setSaving(false)
+    }
   }
   useEffect(() => {
     if (!shareOpen) return
@@ -79,6 +130,39 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [shareOpen])
+  const shareToWhatsApp = async () => {
+    if (shareBusy) return
+    setShareError('')
+    const message = shareMessage.trim()
+    try {
+      if (sharePhotoFile && navigator.share && navigator.canShare?.({ files: [sharePhotoFile] })) {
+        await navigator.share({ files: [sharePhotoFile], title: 'Undangan pernikahan', text: message })
+        setShareOpen(false)
+        return
+      }
+
+      const fallbackMessage = sharePhotoUrl ? `${message}\n\nFoto sampul: ${sharePhotoUrl}` : message
+      window.open(`https://wa.me/?text=${encodeURIComponent(fallbackMessage)}`, '_blank', 'noopener,noreferrer')
+      setShareStatus(sharePhotoUrl
+        ? 'Jika foto tidak ikut terkirim, gunakan menu berbagi perangkat untuk melampirkan foto sampul.'
+        : 'WhatsApp terbuka dengan tautan undangan.')
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return
+      console.error('Gagal membagikan undangan:', error)
+      setShareError(error instanceof Error ? error.message : 'Undangan tidak dapat dibagikan. Coba lagi.')
+    }
+  }
+  const copyShareLink = async () => {
+    const link = makeShareUrl(shareLinkBase, form.guestName)
+    try {
+      await navigator.clipboard.writeText(link)
+      setShareStatus('Tautan berhasil disalin.')
+      setShareError('')
+    } catch (error) {
+      console.error('Gagal menyalin tautan undangan:', error)
+      setShareError('Tautan tidak dapat disalin. Tekan dan tahan tautan untuk menyalinnya.')
+    }
+  }
   const save = async () => {
     if (saving) return
     setFormError('')
@@ -432,16 +516,22 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
         <h2 id="studio-share-title">Bagikan undangan</h2>
         <label className="studio-share-field">
           <span>Nama tamu (muncul di halaman awal)</span>
-          <input ref={guestNameInput} maxLength={40} value={form.guestName || ''} onChange={(event) => { update('guestName', event.target.value); setShareMessage(makeShareMessage(event.target.value)) }} placeholder="Contoh: Bapak Andi dan keluarga" />
+          <input ref={guestNameInput} maxLength={40} value={form.guestName || ''} onChange={(event) => { update('guestName', event.target.value); setShareMessage(makeShareMessage(event.target.value, makeShareUrl(shareLinkBase, event.target.value))) }} placeholder="Contoh: Bapak Andi dan keluarga" disabled={shareBusy} />
+        </label>
+        <label className="studio-share-field">
+          <span>Tautan pratinjau</span>
+          <input value={makeShareUrl(shareLinkBase, form.guestName)} readOnly onFocus={(event) => event.target.select()} placeholder={shareBusy ? 'Sedang menyiapkan tautan…' : 'Tautan belum tersedia'} />
         </label>
         <label className="studio-share-field">
           <span>Pesan</span>
           <textarea value={shareMessage} readOnly rows={6} />
         </label>
-        <p className="studio-share-note">Simpan rancangan, lalu aktifkan undangan untuk mendapatkan tautan publik.</p>
+        <p className="studio-share-note">Tautan uji ini menampilkan undangan dan berlaku selama 7 hari. Persetujuan pembayaran dilewati untuk pengujian.</p>
+        {shareError && <p className="field-error" role="alert">{shareError}</p>}
+        {shareStatus && <p className="studio-share-status" role="status">{shareStatus}</p>}
         <div className="studio-share-actions">
-          <button type="button" className="unified-secondary-button" onClick={() => setShareOpen(false)}>Tutup</button>
-          <a className="unified-primary-button" href={`https://wa.me/?text=${encodeURIComponent(shareMessage)}`} target="_blank" rel="noreferrer" onClick={() => setShareOpen(false)}>Bagikan ke WhatsApp</a>
+          <button type="button" className="unified-secondary-button" onClick={copyShareLink} disabled={!shareLinkBase || shareBusy}>Salin tautan</button>
+          <button type="button" className="unified-primary-button" onClick={shareToWhatsApp} disabled={!shareLinkBase || shareBusy}>{shareBusy ? 'Menyiapkan…' : sharePhotoUrl ? 'Bagikan foto + link' : 'Bagikan ke WhatsApp'}</button>
         </div>
       </section>
     </div>}

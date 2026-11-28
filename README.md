@@ -45,6 +45,8 @@ Kolom `content` menampung data tambahan editor (seperti nama panggilan, jadwal r
 
 Jika project sudah pernah menjalankan migrasi `202611280001_editor_without_templates.sql`, jalankan juga `supabase/migrations/202611280002_invitation_media_storage.sql` di Supabase SQL Editor untuk membuat bucket dan kebijakan akses media. Jangan jalankan ulang seluruh `schema.sql` pada project aktif. Jika upload media gagal setelah migrasi, periksa kebijakan Storage dan ukuran/format file; pesan kesalahan akan muncul di editor.
 
+Untuk mencoba alur berbagi sebelum persetujuan pembayaran tersedia, jalankan `supabase/migrations/202611290001_invitation_share_previews.sql` di Supabase SQL Editor. Tombol **Bagikan** menyimpan rancangan, lalu membuat URL pratinjau yang berlaku 7 hari. Siapa pun yang memiliki URL dapat melihat snapshot undangan; berbagi ulang pada masa berlaku yang sama memperbarui snapshot dan memperpanjang tautan yang sama, sedangkan tautan kedaluwarsa diganti saat berbagi ulang. Di perangkat yang mendukung Web Share untuk file, foto sampul dibagikan sebagai lampiran bersama pesan dan tautan. Browser yang tidak mendukung lampiran memakai tautan foto sebagai fallback. Fitur ini hanya untuk uji berbagi dan tidak mengaktifkan atau menggantikan alur pembayaran/undangan aktif.
+
 OTP, pemulihan akun otomatis, payment gateway/Virtual Account, dashboard admin, RSVP tersimpan, dan upload bukti transfer belum terhubung pada tahap ini.
 
 ## PWA

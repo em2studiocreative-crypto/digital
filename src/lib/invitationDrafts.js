@@ -141,3 +141,34 @@ export async function saveInvitationDraft(supabase, userId, draftId, form) {
     musicData: data.content?.musicUrl || '',
   }
 }
+
+export async function createInvitationSharePreview(supabase, draftId) {
+  const { data, error } = await supabase.rpc('create_invitation_share_preview', {
+    p_draft_id: draftId,
+  })
+
+  if (error) {
+    console.error('Gagal membuat tautan pratinjau undangan:', error)
+    throw new Error('Tautan pratinjau tidak dapat dibuat. Pastikan migrasi tautan berbagi sudah diterapkan.')
+  }
+
+  if (!data?.token) {
+    throw new Error('Layanan tidak mengembalikan token tautan pratinjau.')
+  }
+
+  return data
+}
+
+export async function fetchInvitationSharePreview(supabase, token) {
+  const { data, error } = await supabase.rpc('get_invitation_share_preview', { p_token: token })
+
+  if (error) {
+    console.error('Gagal memuat tautan pratinjau undangan:', error)
+    throw new Error('Tautan undangan tidak dapat dimuat. Coba lagi nanti.')
+  }
+  if (!data?.content) {
+    throw new Error('Tautan pratinjau sudah kedaluwarsa atau tidak tersedia.')
+  }
+
+  return data
+}

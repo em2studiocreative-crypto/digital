@@ -3467,6 +3467,41 @@
   outline-offset: 3px;
 }
 
+.studio-share-actions > button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.public-share-app-shell {
+  width: 100%;
+  min-height: 100dvh;
+  overflow: visible;
+  background: var(--paper);
+  box-shadow: none;
+}
+
+.public-invitation-page {
+  min-height: 100dvh;
+  background: var(--invite-paper, #f8f3e8);
+}
+
+.public-invitation-page > .wedding-cover {
+  width: min(100%, 600px);
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  border-radius: 0;
+}
+
+.public-share-message {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 28px;
+  color: var(--forest);
+  text-align: center;
+}
+
 .studio-screen.is-settings-open .studio-canvas {
   height: 50dvh;
   overflow: hidden;

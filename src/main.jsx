@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './overrides.css'
 import { supabase, usernameAuthEmail } from './lib/supabaseClient.js'
-import { fetchInvitationDrafts, saveInvitationDraft } from './lib/invitationDrafts.js'
+import { createInvitationSharePreview, fetchInvitationDrafts, fetchInvitationSharePreview, saveInvitationDraft } from './lib/invitationDrafts.js'
 
 const VenueMapPicker = lazy(() => import('./VenueMapPicker.jsx'))
 const WeddingInvitation = lazy(() => import('./WeddingInvitation.jsx'))
@@ -70,7 +70,8 @@ const emptyForm = {
 }
 
 function App() {
-  const [screen, setScreen] = useState('welcome')
+  const shareToken = new URLSearchParams(window.location.search).get('share')
+  const [screen, setScreen] = useState(shareToken ? 'share-preview' : 'welcome')
   const hasNavigated = useRef(false)
   const [onboarding, setOnboarding] = useState(0)
   const [authMode, setAuthMode] = useState('login')
@@ -89,6 +90,9 @@ function App() {
   const [draftLimitMessage, setDraftLimitMessage] = useState('')
   const [editorInitialPreview, setEditorInitialPreview] = useState(false)
   const [form, setForm] = useState({ ...emptyForm })
+  const [sharedInvitation, setSharedInvitation] = useState(null)
+  const [sharePreviewError, setSharePreviewError] = useState('')
+  const [sharePreviewLoading, setSharePreviewLoading] = useState(Boolean(shareToken))
 
   const go = (next) => {
     hasNavigated.current = true
@@ -100,6 +104,27 @@ function App() {
     root.classList.toggle('welcome-open', screen === 'welcome')
     return () => root.classList.remove('welcome-open')
   }, [screen])
+
+  useEffect(() => {
+    if (!shareToken) return undefined
+
+    let active = true
+    if (!supabase) {
+      setSharePreviewError('Layanan undangan belum tersedia. Coba lagi setelah aplikasi terhubung.')
+      setSharePreviewLoading(false)
+      return undefined
+    }
+
+    fetchInvitationSharePreview(supabase, shareToken).then(({ content }) => {
+      if (active) setSharedInvitation(content)
+    }).catch((error) => {
+      if (active) setSharePreviewError(error instanceof Error ? error.message : 'Tautan undangan tidak dapat dimuat.')
+    }).finally(() => {
+      if (active) setSharePreviewLoading(false)
+    })
+
+    return () => { active = false }
+  }, [shareToken])
 
   useEffect(() => {
     if (!supabase) return undefined
@@ -130,7 +155,7 @@ function App() {
         setCurrentUser(data.session.user.user_metadata?.username || '')
         setUserId(data.session.user.id)
         setDraftsLoading(true)
-        if (!hasNavigated.current) setScreen('home')
+        if (!hasNavigated.current && !shareToken) setScreen('home')
       }
     }).catch((error) => {
       if (!active) return
@@ -142,7 +167,7 @@ function App() {
       active = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [shareToken])
 
   useEffect(() => {
     if (!userId || !supabase) {
@@ -277,7 +302,12 @@ function App() {
     setDrafts((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 2))
     setEditingDraftId(next.id)
     setDraftLimitMessage('')
-    return true
+    return next
+  }
+  const createSharePreview = async (draftId) => {
+    if (!supabase) throw new Error('Layanan Supabase tidak tersedia.')
+    const preview = await createInvitationSharePreview(supabase, draftId)
+    return `${window.location.origin}${import.meta.env.BASE_URL}?share=${preview.token}`
   }
   const openDraft = (draft, preview = false) => {
     setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
@@ -288,14 +318,28 @@ function App() {
     go('editor')
   }
   return (
-    <main className={`app-shell ${screen === 'welcome' ? 'welcome-app-shell' : ''} ${screen === 'login' ? 'auth-app-shell' : ''} ${screen === 'home' ? 'home-app-shell' : ''} ${screen === 'editor' ? 'studio-app-shell' : ''}`}>
+    <main className={`app-shell ${screen === 'welcome' ? 'welcome-app-shell' : ''} ${screen === 'login' ? 'auth-app-shell' : ''} ${screen === 'home' ? 'home-app-shell' : ''} ${screen === 'editor' ? 'studio-app-shell' : ''} ${screen === 'share-preview' ? 'public-share-app-shell' : ''}`}>
       {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} onStart={startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
       {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} />}
-      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} initialPreview={editorInitialPreview} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
+      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} initialPreview={editorInitialPreview} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
+      {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
       {screen === 'home' && <BottomNav active="home" setActive={() => go('home')} />}
     </main>
   )
+}
+
+function PublicSharePreview({ invitation, guestName, loading, error }) {
+  if (loading) return <div className="public-share-message" role="status">Memuat undangan…</div>
+  if (error || !invitation) return <div className="public-share-message" role="alert">{error || 'Undangan tidak tersedia.'}</div>
+
+  const draft = { ...invitation, guestName: guestName?.trim().slice(0, 40) || invitation.guestName }
+  const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
+  return <section className="public-invitation-page">
+    <Suspense fallback={<div className="public-share-message" role="status">Memuat tampilan undangan…</div>}>
+      <WeddingInvitation couple={couple} draft={draft} opened />
+    </Suspense>
+  </section>
 }
 
 function Welcome({ onboarding, setOnboarding, onStart }) {
