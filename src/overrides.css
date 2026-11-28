@@ -2467,25 +2467,25 @@
 }
 
 .wedding-cover.buttons-icon .wedding-cover-menu a {
-  min-height: clamp(72px, 20vw, 84px);
+  min-height: clamp(88px, 24vw, 102px);
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
   padding: 2px;
   border: 0;
   border-radius: 12px;
   background: transparent;
-  font-size: clamp(12px, 3.5vw, 15px);
+  font-size: clamp(14px, 4vw, 16px);
 }
 
 .wedding-cover.buttons-icon .wedding-cover-menu a > span {
   display: grid;
-  width: clamp(48px, 15vw, 62px);
+  width: clamp(56px, 17vw, 70px);
   aspect-ratio: 1;
   place-items: center;
   border: 1px solid var(--invite-accent);
   border-radius: 50%;
   background: color-mix(in srgb, var(--invite-ink), white 3%);
-  font-size: clamp(22px, 6vw, 28px);
+  font-size: clamp(24px, 6.5vw, 30px);
 }
 
 .wedding-guest-message {
@@ -3135,17 +3135,23 @@
 }
 
 .studio-live-scroll.is-full-preview .wedding-cover.buttons-icon .wedding-cover-menu a {
-  min-height: clamp(72px, 20vw, 84px);
-  font-size: clamp(12px, 3.5vw, 15px);
+  min-height: clamp(88px, 24vw, 102px);
+  font-size: clamp(14px, 4vw, 16px);
 }
 
 .studio-live-scroll.is-full-preview .wedding-cover.buttons-icon .wedding-cover-menu a > span {
-  width: clamp(48px, 15vw, 62px);
-  font-size: clamp(22px, 6vw, 28px);
+  width: clamp(56px, 17vw, 70px);
+  font-size: clamp(24px, 6.5vw, 30px);
 }
 
 .studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-portrait {
   height: min(52dvh, 580px);
+  max-height: min(52dvh, 580px);
+  flex: 1 1 0;
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-cover-menu {
+  margin-top: 0;
 }
 
 .studio-panel-overlay {
@@ -3569,8 +3575,8 @@
   margin: 0 auto;
 }
 
-.studio-live-scroll.is-full-preview .wedding-cover.layout-gate {
-  gap: clamp(3px, .5dvh, 5px);
+.studio-live-scroll.is-full-preview .wedding-cover:is(.layout-gate, .layout-circle) {
+  gap: clamp(8px, 1.3dvh, 12px);
 }
 
 .studio-live-scroll.is-full-preview .wedding-cover.layout-gate .wedding-cover-heading {
@@ -3623,10 +3629,6 @@
   color: var(--invite-font-color, var(--invite-ink));
 }
 
-.studio-live-scroll.is-full-preview .wedding-cover.layout-circle {
-  gap: clamp(3px, .5dvh, 5px);
-}
-
 .studio-live-scroll.is-full-preview .wedding-cover.layout-circle .wedding-cover-heading {
   min-height: clamp(32px, 6dvh, 48px);
 }
@@ -3642,5 +3644,6 @@
 
   .studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-portrait {
     height: min(49dvh, 580px);
+    max-height: min(49dvh, 580px);
   }
 }
