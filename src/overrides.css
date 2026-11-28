@@ -981,6 +981,27 @@
   color: var(--invite-font-color);
 }
 
+.wedding-cover.has-font-color .wedding-cover-names {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--invite-paper), transparent 8%);
+  color: var(--invite-font-color);
+}
+
+.wedding-cover.has-font-color .wedding-cover-initials,
+.wedding-cover.has-font-color .wedding-cover-names h1,
+.wedding-cover.has-font-color .wedding-cover-names p {
+  color: var(--invite-font-color);
+}
+
+.wedding-cover.has-font-color .wedding-cover-greeting {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--invite-paper), transparent 8%);
+  color: var(--invite-font-color);
+}
+
 .wedding-page.has-font-color :is(.wedding-welcome h2, .wedding-welcome > p:last-child, .wedding-couple-section .wedding-kicker, .wedding-couple-names h2, .wedding-couple-names p, .wedding-events > .wedding-kicker, .wedding-events > h2, .wedding-event-card h3, .wedding-event-date, .wedding-event-venue, .wedding-map-link, .wedding-rsvp .wedding-kicker, .wedding-rsvp h2) {
   color: var(--invite-font-color);
 }
@@ -2386,6 +2407,17 @@
 .wedding-page.font-modern,
 .wedding-cover.font-modern {
   font-family: 'DM Sans', sans-serif;
+}
+
+.wedding-cover.font-modern .wedding-cover-names h1,
+.wedding-cover.font-modern .wedding-cover-initials {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.wedding-cover.font-klasik .wedding-cover-names h1,
+.wedding-cover.font-klasik .wedding-cover-initials {
+  font-family: Georgia, serif;
+  letter-spacing: .025em;
 }
 
 .wedding-page.font-klasik .wedding-couple-names h2,
