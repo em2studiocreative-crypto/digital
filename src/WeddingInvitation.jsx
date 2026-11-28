@@ -10,6 +10,22 @@ function makeMapsSearchLink(location, city) {
   return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : ''
 }
 
+function WeddingEventIcon({ reception }) {
+  return <svg className="wedding-sheet-event-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    {reception ? <>
+      <path d="M32 8v8m0 32v8M8 32h8m32 0h8M15 15l6 6m22 22 6 6m0-34-6 6m-22 22-6 6" />
+      <path d="M32 18c2.8 4.7 5.2 7.1 9.9 9.9-4.7 2.8-7.1 5.2-9.9 9.9-2.8-4.7-5.2-7.1-9.9-9.9 4.7-2.8 7.1-5.2 9.9-9.9Z" />
+      <circle cx="32" cy="32" r="4" />
+      <path d="M23 51c3.4-2.4 6.4-3.6 9-3.6s5.6 1.2 9 3.6" />
+    </> : <>
+      <circle cx="25" cy="36" r="13" />
+      <circle cx="39" cy="36" r="13" />
+      <path d="m32 12 5 6-5 6-5-6 5-6ZM13 20c4-5 8-7 13-7m25 7c-4-5-8-7-13-7" />
+      <path d="M17 16v8m30-8v8" />
+    </>}
+  </svg>
+}
+
 export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, rsvp, onRsvp }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
@@ -89,6 +105,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       return <>
         <p className="wedding-sheet-date">{formatDate(draft?.eventDate) || 'Tanggal acara belum diatur'}</p>
         <div className="wedding-sheet-event-list">{events.map((event) => <section className="wedding-sheet-event" key={event.title}>
+          <WeddingEventIcon reception={event.title === 'Resepsi'} />
           <strong>{event.title}</strong>
           {event.date && event.date !== draft?.eventDate && <p>{formatDate(event.date)}</p>}
           <p>{event.time ? `Pukul ${event.time} WIB` : 'Waktu belum diatur'}</p>

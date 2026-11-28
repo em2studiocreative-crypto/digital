@@ -832,6 +832,18 @@
   background: color-mix(in srgb, var(--invite-ink), white 8%);
 }
 
+.wedding-sheet-event-icon {
+  display: block;
+  width: clamp(48px, 13vw, 64px);
+  height: clamp(48px, 13vw, 64px);
+  margin: 0 auto 10px;
+  color: var(--invite-accent);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
 .wedding-sheet-event > strong {
   display: block;
   margin-bottom: 5px;
