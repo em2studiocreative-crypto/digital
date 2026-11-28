@@ -2941,9 +2941,15 @@
 }
 
 .studio-live-scroll.is-full-preview {
-  height: 100dvh;
-  padding-top: max(56px, calc(env(safe-area-inset-top) + 48px));
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  position: absolute;
+  inset: 0;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+  overflow: hidden;
+  padding: 0;
+  background: var(--invite-ink);
 }
 
 .studio-preview-topbar {
@@ -2987,6 +2993,68 @@
 }
 
 .studio-preview-exit:hover { background: rgba(0, 0, 0, .78); }
+
+.studio-live-scroll.is-full-preview .wedding-cover {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  flex: 1 1 auto;
+  gap: clamp(4px, 1dvh, 10px);
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 5vw, 26px) max(12px, env(safe-area-inset-bottom));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-heading {
+  min-height: clamp(34px, 7dvh, 58px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-heading > span {
+  font-size: clamp(9px, 1.8dvh, 12px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-music {
+  top: 0;
+  width: clamp(36px, 7dvh, 52px);
+  height: clamp(36px, 7dvh, 52px);
+  font-size: clamp(18px, 3.2dvh, 24px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-portrait {
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-names {
+  gap: clamp(2px, .6dvh, 5px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-initials {
+  font-size: clamp(22px, 5.2dvh, 42px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-names h1 {
+  font-size: clamp(20px, 4.2dvh, 32px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-names p,
+.studio-live-scroll.is-full-preview .wedding-cover-greeting {
+  font-size: clamp(10px, 1.8dvh, 13px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-greeting {
+  padding-top: clamp(5px, .8dvh, 9px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-menu {
+  gap: clamp(5px, 1dvh, 9px);
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover-menu a {
+  min-height: clamp(38px, 6.5dvh, 52px);
+  font-size: clamp(11px, 1.9dvh, 14px);
+}
 
 .studio-panel-overlay {
   position: fixed;
@@ -3291,4 +3359,36 @@
 
 .studio-screen.is-settings-open .studio-live-scroll:not(.is-full-preview) .wedding-cover {
   height: calc(50dvh - max(42px, calc(env(safe-area-inset-top) + 36px)));
+}
+
+.wedding-cover.layout-full .wedding-portrait {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+}
+
+.wedding-cover.layout-full .wedding-portrait::before {
+  display: none;
+}
+
+.wedding-cover.layout-full .wedding-portrait::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(24, 37, 28, .2) 0%, rgba(24, 37, 28, .08) 35%, rgba(24, 37, 28, .74) 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.wedding-cover.layout-full > :not(.wedding-portrait) {
+  position: relative;
+  z-index: 1;
 }
