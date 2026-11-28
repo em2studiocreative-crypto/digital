@@ -128,6 +128,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     return null
   }
   const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
+    {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" /></div>}
     <h2 id="wedding-sheet-title">{sectionTitles[activeSection] || 'Undangan'}</h2>
     <div className="wedding-sheet-content">{sectionContent()}</div>
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>

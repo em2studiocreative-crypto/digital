@@ -767,9 +767,26 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  isolation: isolate;
   background: var(--invite-ink);
   color: var(--invite-paper);
   animation: wedding-sheet-in .28s ease;
+}
+
+.wedding-section-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  opacity: .36;
+  pointer-events: none;
+}
+
+.wedding-section-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .wedding-section-sheet.is-guest-preview {
