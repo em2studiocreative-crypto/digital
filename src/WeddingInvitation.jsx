@@ -110,6 +110,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [activeSection])
   const sectionTitles = { acara: 'Acara', keluarga: 'Keluarga Mempelai', peta: 'Lokasi', doa: 'Doa dan Harapan' }
+  const sectionKickers = {
+    acara: 'Hari istimewa kita',
+    keluarga: 'Dua keluarga, satu cerita',
+    peta: 'Temukan tempatnya',
+    doa: 'Harapan baik untuk perjalanan baru',
+  }
   const eventDaysRemaining = () => {
     if (!draft?.eventDate) return null
     const eventDay = new Date(`${draft.eventDate}T00:00:00`)
@@ -163,12 +169,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
     return null
   }
-  const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''} ${activeSection === 'keluarga' ? 'is-family-section' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
+  const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
     {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" /></div>}
-    <h2 id="wedding-sheet-title">{activeSection === 'keluarga' ? <>
-      <span className="wedding-sheet-title-kicker">Dua keluarga, satu cerita</span>
-      <span className="wedding-sheet-title-main">Keluarga Mempelai</span>
-    </> : sectionTitles[activeSection] || 'Undangan'}</h2>
+    <h2 id="wedding-sheet-title">
+      <span className="wedding-sheet-title-kicker">{sectionKickers[activeSection] || 'Undangan istimewa'}</span>
+      <span className="wedding-sheet-title-main">{sectionTitles[activeSection] || 'Undangan'}</span>
+    </h2>
     <div className="wedding-sheet-content">{sectionContent()}</div>
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>
   </section>

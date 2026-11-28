@@ -816,7 +816,7 @@
   text-wrap: balance;
 }
 
-.wedding-section-sheet.is-family-section > h2 {
+.wedding-section-sheet > h2 {
   display: grid;
   justify-items: center;
   gap: 3px;
