@@ -3628,7 +3628,7 @@
   pointer-events: none;
 }
 
-.wedding-cover.layout-full > :not(.wedding-portrait) {
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet) {
   position: relative;
   z-index: 1;
 }
