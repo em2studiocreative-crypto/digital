@@ -26,6 +26,24 @@ function WeddingEventIcon({ reception }) {
   </svg>
 }
 
+function WeddingFamilyIcon({ bride }) {
+  return <svg className="wedding-sheet-event-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    {bride ? <>
+      <path d="M22 27c0-9 4.5-14 10-14s10 5 10 14v4c0 8-4.5 14-10 14s-10-6-10-14v-4Z" />
+      <path d="m22 25-5-7 9 2 6-7 6 7 9-2-5 7m-20 1c3 2 7 3 10 3s7-1 10-3" />
+      <path d="M12 54c2-9 9-14 20-14s18 5 20 14H12Z" />
+      <path d="M27 42l5 6 5-6m-5 6v6" />
+      <circle cx="32" cy="8" r="2" />
+    </> : <>
+      <path d="M21 27c0-9 4.5-14 11-14s11 5 11 14v5c0 8-5 13-11 13s-11-5-11-13v-5Z" />
+      <path d="M19 27c1-10 5-17 13-17s12 7 13 17l-5-5-8-3-8 3-5 5Z" />
+      <path d="M11 54c2-9 9-14 21-14s19 5 21 14H11Z" />
+      <path d="m25 42 7 7 7-7m-7 7v5m-8-12-5 4 5 5m18-9 5 4-5 5" />
+      <path d="m28 30 4 3 4-3" />
+    </>}
+  </svg>
+}
+
 export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, rsvp, onRsvp }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
@@ -118,6 +136,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
     if (activeSection === 'keluarga') return <div className="wedding-sheet-event-list">
       {[['Mempelai wanita', draft?.bride, draft?.brideParents], ['Mempelai pria', draft?.groom, draft?.groomParents]].map(([label, name, parents]) => <section className="wedding-sheet-event" key={label}>
+        <WeddingFamilyIcon bride={label === 'Mempelai wanita'} />
         <strong>{name || label}</strong>
         <p>{parents || label}</p>
       </section>)}
@@ -144,9 +163,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
     return null
   }
-  const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
+  const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''} ${activeSection === 'keluarga' ? 'is-family-section' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
     {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" /></div>}
-    <h2 id="wedding-sheet-title">{sectionTitles[activeSection] || 'Undangan'}</h2>
+    <h2 id="wedding-sheet-title">{activeSection === 'keluarga' ? <>
+      <span className="wedding-sheet-title-kicker">Dua keluarga, satu cerita</span>
+      <span className="wedding-sheet-title-main">Keluarga Mempelai</span>
+    </> : sectionTitles[activeSection] || 'Undangan'}</h2>
     <div className="wedding-sheet-content">{sectionContent()}</div>
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>
   </section>
