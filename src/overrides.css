@@ -3448,8 +3448,23 @@
   gap: 10px;
 }
 
-.studio-share-actions button {
+.studio-share-actions > button,
+.studio-share-actions > a {
+  display: flex;
   width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.studio-share-actions > a:focus-visible {
+  outline: 3px solid #b8935b;
+  outline-offset: 3px;
 }
 
 .studio-screen.is-settings-open .studio-canvas {
@@ -3542,28 +3557,85 @@
   border-radius: 18px 18px 0 0;
 }
 
+.photo-adjustments {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
 .photo-adjustment {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 5px 12px;
-  margin: 14px 0;
+  gap: 12px;
   color: #48554a;
   font-size: 12px;
   font-weight: 600;
 }
 
-.photo-adjustment input {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin: 0;
-  accent-color: var(--forest);
+.photo-stepper {
+  display: grid;
+  grid-template-columns: 42px minmax(42px, auto) 42px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid rgba(38, 60, 48, .12);
+  border-radius: 12px;
+  background: #f5f4ee;
+}
+
+.photo-stepper button {
+  display: grid;
+  width: 42px;
+  min-height: 40px;
+  place-items: center;
+  border: 1px solid rgba(38, 60, 48, .12);
+  border-radius: 9px;
+  background: #fffdf8;
+  color: var(--forest);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.photo-stepper button:active:not(:disabled) {
+  transform: scale(.94);
+  background: #e8eee5;
+}
+
+.photo-stepper button:focus-visible {
+  outline: 3px solid #b8935b;
+  outline-offset: 2px;
+}
+
+.photo-stepper button:disabled {
+  cursor: not-allowed;
+  opacity: .38;
 }
 
 .photo-adjustment output {
+  min-width: 40px;
   color: #737b72;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .photo-adjustment {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .photo-stepper {
+    width: 100%;
+    grid-template-columns: 1fr minmax(60px, auto) 1fr;
+  }
+
+  .photo-stepper button {
+    width: 100%;
+  }
 }
 
 .photo-upload-status {

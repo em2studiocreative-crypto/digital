@@ -34,8 +34,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
   const [previewOpen, setPreviewOpen] = useState(initialPreview)
   const [shareOpen, setShareOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState('')
-  const [shareError, setShareError] = useState('')
-  const [shareStatus, setShareStatus] = useState('')
   const [mapStatus, setMapStatus] = useState('')
   const [mapError, setMapError] = useState('')
   const [uploadError, setUploadError] = useState('')
@@ -44,9 +42,12 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
   const [saving, setSaving] = useState(false)
   const photoInput = useRef(null)
   const guestNameInput = useRef(null)
-  const shareMessageInput = useRef(null)
   const audioInput = useRef(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const adjustPhoto = (key, delta, min, max, fallback) => setForm((current) => ({
+    ...current,
+    [key]: Math.min(max, Math.max(min, (current[key] ?? fallback) + delta)),
+  }))
   const palette = palettes.find((item) => item.id === form.palette) || palettes[0]
   const menuOrder = orderedMenu(form.menuOrder)
 
@@ -67,8 +68,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
   }
   const openShare = () => {
     setShareMessage(makeShareMessage())
-    setShareError('')
-    setShareStatus('')
     setShareOpen(true)
   }
   useEffect(() => {
@@ -80,25 +79,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [shareOpen])
-  const selectShareMessage = () => {
-    shareMessageInput.current?.select()
-    setShareStatus('Teks dipilih. Salin pesan secara manual.')
-    setShareError('')
-  }
-  const copyShareMessage = async () => {
-    if (!navigator.clipboard?.writeText) {
-      selectShareMessage()
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(shareMessage)
-      setShareStatus('Pesan berhasil disalin.')
-      setShareError('')
-    } catch (error) {
-      console.error('Gagal menyalin pesan undangan:', error)
-      selectShareMessage()
-    }
-  }
   const save = async () => {
     if (saving) return
     setFormError('')
@@ -372,9 +352,32 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
           <button type="button" className="unified-upload" onClick={() => photoInput.current?.click()}><Icon name="camera" size={20} /><span><strong>{form.photo ? 'Ganti foto pasangan' : 'Unggah foto pasangan'}</strong><small>JPG, PNG, WebP · maksimal 5 MB</small></span><Icon name="chevron" size={18} /></button>
           {photoStatus && <p className="photo-upload-status" role="status">{photoStatus}</p>}
           {form.photo && <>
-            <label className="photo-adjustment">Perbesar<input type="range" min="100" max="250" value={form.photoZoom || 100} onChange={(event) => update('photoZoom', Number(event.target.value))} /><output>{form.photoZoom || 100}%</output></label>
-            <label className="photo-adjustment">Geser kiri–kanan<input type="range" min="0" max="100" value={form.photoX ?? 50} onChange={(event) => update('photoX', Number(event.target.value))} /></label>
-            <label className="photo-adjustment">Geser atas–bawah<input type="range" min="0" max="100" value={form.photoY ?? 50} onChange={(event) => update('photoY', Number(event.target.value))} /></label>
+            <div className="photo-adjustments" role="group" aria-label="Atur posisi foto">
+              <div className="photo-adjustment">
+                <span>Perbesar</span>
+                <div className="photo-stepper">
+                  <button type="button" aria-label="Perkecil foto" disabled={(form.photoZoom || 100) <= 100} onClick={() => adjustPhoto('photoZoom', -5, 100, 250, 100)}>−</button>
+                  <output>{form.photoZoom || 100}%</output>
+                  <button type="button" aria-label="Perbesar foto" disabled={(form.photoZoom || 100) >= 250} onClick={() => adjustPhoto('photoZoom', 5, 100, 250, 100)}>+</button>
+                </div>
+              </div>
+              <div className="photo-adjustment">
+                <span>Geser kiri–kanan</span>
+                <div className="photo-stepper">
+                  <button type="button" aria-label="Geser foto ke kiri" disabled={(form.photoX ?? 50) <= 0} onClick={() => adjustPhoto('photoX', -5, 0, 100, 50)}>←</button>
+                  <output>{form.photoX ?? 50}%</output>
+                  <button type="button" aria-label="Geser foto ke kanan" disabled={(form.photoX ?? 50) >= 100} onClick={() => adjustPhoto('photoX', 5, 0, 100, 50)}>→</button>
+                </div>
+              </div>
+              <div className="photo-adjustment">
+                <span>Geser atas–bawah</span>
+                <div className="photo-stepper">
+                  <button type="button" aria-label="Geser foto ke atas" disabled={(form.photoY ?? 50) <= 0} onClick={() => adjustPhoto('photoY', -5, 0, 100, 50)}>↑</button>
+                  <output>{form.photoY ?? 50}%</output>
+                  <button type="button" aria-label="Geser foto ke bawah" disabled={(form.photoY ?? 50) >= 100} onClick={() => adjustPhoto('photoY', 5, 0, 100, 50)}>↓</button>
+                </div>
+              </div>
+            </div>
             <button className="unified-remove" type="button" onClick={() => { update('photo', ''); update('photoZoom', 100); update('photoX', 50); update('photoY', 50); setPhotoStatus('Foto dihapus.') }}>Hapus foto</button>
           </>}
           {uploadError && <p className="field-error" role="alert">{uploadError}</p>}
@@ -433,14 +436,12 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
         </label>
         <label className="studio-share-field">
           <span>Pesan</span>
-          <textarea ref={shareMessageInput} value={shareMessage} readOnly rows={6} />
+          <textarea value={shareMessage} readOnly rows={6} />
         </label>
         <p className="studio-share-note">Simpan rancangan, lalu aktifkan undangan untuk mendapatkan tautan publik.</p>
-        {shareError && <p className="field-error" role="alert">{shareError}</p>}
-        {shareStatus && <p className="studio-share-status" role="status">{shareStatus}</p>}
         <div className="studio-share-actions">
           <button type="button" className="unified-secondary-button" onClick={() => setShareOpen(false)}>Tutup</button>
-          <button type="button" className="unified-primary-button" onClick={copyShareMessage}>Salin pesan</button>
+          <a className="unified-primary-button" href={`https://wa.me/?text=${encodeURIComponent(shareMessage)}`} target="_blank" rel="noreferrer" onClick={() => setShareOpen(false)}>Bagikan ke WhatsApp</a>
         </div>
       </section>
     </div>}
