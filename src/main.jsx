@@ -78,6 +78,7 @@ function App() {
   const [password, setPassword] = useState('')
   const [currentUser, setCurrentUser] = useState('')
   const [userId, setUserId] = useState(null)
+  const draftsOwnerId = useRef(null)
   const [authMessage, setAuthMessage] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
   const [drafts, setDrafts] = useState([])
@@ -109,11 +110,14 @@ function App() {
       setUserId(session?.user.id || null)
       setCurrentUser(session?.user.user_metadata?.username || '')
       if (!session) {
+        draftsOwnerId.current = null
         setDrafts([])
         setDraftsError('')
         setDraftsLoading(false)
-      } else {
+      } else if (draftsOwnerId.current !== session.user.id) {
         setDraftsLoading(true)
+        setDrafts([])
+        setDraftsError('')
       }
     })
 
@@ -142,6 +146,7 @@ function App() {
 
   useEffect(() => {
     if (!userId || !supabase) {
+      draftsOwnerId.current = null
       setDrafts([])
       setDraftsLoading(false)
       setDraftsError('')
@@ -149,9 +154,12 @@ function App() {
     }
 
     let active = true
+    if (draftsOwnerId.current !== userId) {
+      setDrafts([])
+      draftsOwnerId.current = userId
+    }
     setDraftsLoading(true)
     setDraftsError('')
-    setDrafts([])
     fetchInvitationDrafts(supabase, userId).then((loadedDrafts) => {
       if (active) setDrafts(loadedDrafts)
     }).catch((error) => {
@@ -445,12 +453,13 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
     </section>
     <section className="home-drafts-panel">
       <span className="home-drafts-shimmer" aria-hidden="true" />
-      <div className="section-heading draft-heading home-section-heading"><div><p className="eyebrow">Disimpan untuk nanti</p><h2>Rancanganmu</h2></div><span className="count-pill">{draftsLoading ? '…' : `${drafts.length}/2`}</span></div>
+      <div className="section-heading draft-heading home-section-heading"><div><p className="eyebrow">Disimpan untuk nanti</p><h2>Rancanganmu</h2></div><span className="count-pill">{draftsLoading && drafts.length === 0 ? '…' : `${drafts.length}/2`}</span></div>
       {draftLimitMessage && <p className="field-error" role="alert">{draftLimitMessage}</p>}
-      {draftsLoading ? <p className="home-drafts-status" role="status">Memuat rancangan tersimpan…</p>
-        : draftsError ? <div className="home-drafts-error" role="alert"><p>{draftsError}</p><button type="button" className="outline-button" onClick={onRetryDrafts}>Coba lagi</button></div>
-          : drafts.length ? <div className="home-drafts-list">{drafts.map((draft) => <div className="draft-card" key={draft.id}><InvitationThumbnail draft={draft} className="draft-thumb" /><div className="draft-copy"><h3>{draft.groomNickname || draft.groom || 'Rancangan Undangan'} <span>&amp;</span> {draft.brideNickname || draft.bride || 'Pasangan'}</h3><p>Editor undangan · tersimpan di Supabase</p><button className="outline-button" onClick={() => onOpen(draft)}>Lanjutkan rancangan</button></div></div>)}</div>
-            : <div className="empty-card home-empty-card"><div className="empty-icon"><Icon name="file" /></div><h3>Belum ada rancangan</h3><p>Mulai dengan melengkapi data acara dan tampilan undangan.</p><button className="primary-button" onClick={onCreate}>Buat rancangan pertama <Icon name="arrow" size={17} /></button></div>}
+      {draftsLoading && <p className="home-drafts-status" role="status">{drafts.length ? 'Memperbarui rancangan…' : 'Memuat rancangan tersimpan…'}</p>}
+      {draftsError && <div className="home-drafts-error" role="alert"><p>{draftsError}</p><button type="button" className="outline-button" onClick={onRetryDrafts}>Coba lagi</button></div>}
+      {drafts.length > 0
+        ? <div className="home-drafts-list">{drafts.map((draft) => <div className="draft-card" key={draft.id}><InvitationThumbnail draft={draft} className="draft-thumb" /><div className="draft-copy"><h3>{draft.groomNickname || draft.groom || 'Rancangan Undangan'} <span>&amp;</span> {draft.brideNickname || draft.bride || 'Pasangan'}</h3><p>Editor undangan · tersimpan di Supabase</p><button className="outline-button" onClick={() => onOpen(draft)}>Lanjutkan rancangan</button></div></div>)}</div>
+        : !draftsLoading && !draftsError && <div className="empty-card home-empty-card"><div className="empty-icon"><Icon name="file" /></div><h3>Belum ada rancangan</h3><p>Mulai dengan melengkapi data acara dan tampilan undangan.</p><button className="primary-button" onClick={onCreate}>Buat rancangan pertama <Icon name="arrow" size={17} /></button></div>}
     </section>
   </section>
 }
@@ -793,7 +802,7 @@ function LivePreview({ couple, draft, onClose, onEdit, onPublish }) {
   const [shareOpen, setShareOpen] = useState(false)
   return <div className="live-overlay">
     <div className="live-topbar"><span className="live-mode-label">Pratinjau tamu</span><button className="icon-button light" onClick={onClose} aria-label="Tutup live preview"><Icon name="close" /></button></div>
-    <div className="live-scroll"><Suspense fallback={<div className="wedding-loading" role="status">Memuat pratinjau undangan…</div>}><WeddingInvitation couple={couple} draft={draft} opened={opened} onOpen={() => setOpened(true)} onMusicSettings={() => { onClose(); onEdit('music') }} rsvp={rsvp} onRsvp={() => setRsvp(true)} /></Suspense></div>
+    <div className="live-scroll live-preview-scroll"><Suspense fallback={<div className="wedding-loading" role="status">Memuat pratinjau undangan…</div>}><WeddingInvitation couple={couple} draft={draft} opened={opened} onOpen={() => setOpened(true)} onMusicSettings={() => { onClose(); onEdit('music') }} rsvp={rsvp} onRsvp={() => setRsvp(true)} /></Suspense></div>
     <nav className="live-toolbar" aria-label="Alat pratinjau undangan">
       <button type="button" onClick={() => { onClose(); onEdit('appearance') }}><Icon name="camera" size={18} /><span>Foto</span></button>
       <button type="button" onClick={() => { onClose(); onEdit('appearance') }}><Icon name="palette" size={18} /><span>Atur tema</span></button>

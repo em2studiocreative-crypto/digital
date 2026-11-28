@@ -3526,3 +3526,23 @@
   position: relative;
   z-index: 1;
 }
+
+.studio-live-scroll.is-full-preview .wedding-cover.layout-circle .wedding-portrait,
+.live-preview-scroll .wedding-cover.layout-circle .wedding-portrait {
+  width: min(80vw, 40dvh, 360px);
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+.studio-live-scroll.is-full-preview .wedding-cover.layout-gate .wedding-portrait,
+.live-preview-scroll .wedding-cover.layout-gate .wedding-portrait {
+  width: min(70vw, 300px);
+  height: min(43dvh, 360px);
+  min-height: 0;
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
