@@ -289,7 +289,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
       <section className="studio-settings-panel" role="dialog" aria-modal="true" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
         <header className="studio-panel-header">
           <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">Atur undangan</h1></div>
-          <button type="button" className="unified-save-button" onClick={save} disabled={saving}>{saving ? 'Menyimpan…' : 'Selesai'}</button>
+          <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving}>Sembunyikan</button>
         </header>
         <div className="unified-panel-tabs" role="tablist" aria-label="Pengaturan undangan">
         {[
@@ -412,8 +412,11 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
           <p className="unified-note">File musik maksimal 10 MB dan tersimpan bersama rancangan pada sesi ini.</p>
         </section>
       </div>}
-      {formError && <p className="field-error unified-form-error" role="alert">{formError}</p>}
         </div>
+        <footer className="studio-panel-footer">
+          {formError && <p className="field-error unified-form-error" role="alert">{formError}</p>}
+          <button type="button" className="studio-save-button" onClick={save} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan'}</button>
+        </footer>
       </section>
     </div>}
 

@@ -2409,7 +2409,8 @@
 
 .wedding-page.buttons-square .wedding-map-link,
 .wedding-page.buttons-square .light-button,
-.wedding-cover.buttons-square .light-button {
+.wedding-cover.buttons-square .light-button,
+.wedding-cover.buttons-square .wedding-cover-menu a {
   border-radius: 5px;
 }
 
@@ -2417,6 +2418,42 @@
 .wedding-page.buttons-icon .light-button,
 .wedding-cover.buttons-icon .light-button {
   border-radius: 50px;
+}
+
+.wedding-cover.buttons-capsule .wedding-cover-menu a {
+  border-radius: 999px;
+}
+
+.wedding-cover.buttons-square .wedding-cover-menu a {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--invite-ink), transparent 20%);
+}
+
+.wedding-cover.buttons-icon .wedding-cover-menu {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2px, 1vw, 8px);
+}
+
+.wedding-cover.buttons-icon .wedding-cover-menu a {
+  min-height: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: clamp(9px, 2.8vw, 12px);
+}
+
+.wedding-cover.buttons-icon .wedding-cover-menu a > span {
+  display: grid;
+  width: clamp(38px, 11vw, 46px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--invite-accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--invite-ink), white 3%);
+  font-size: clamp(18px, 5vw, 24px);
 }
 
 .wedding-guest-message {
@@ -3105,10 +3142,35 @@
   font: 500 24px/1.1 'Playfair Display', serif;
 }
 
-.studio-panel-header .unified-save-button {
-  width: 84px;
-  min-height: 40px;
+.studio-hide-button {
+  min-height: 38px;
   flex: 0 0 auto;
+  padding: 0 14px;
+  border: 1px solid rgba(38, 60, 48, .16);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 650;
+  transition: background .2s ease, transform .2s ease, opacity .2s ease;
+}
+
+.studio-hide-button:hover:not(:disabled) {
+  background: #e8eee5;
+}
+
+.studio-hide-button:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+.studio-hide-button:focus-visible {
+  outline: 3px solid #b8935b;
+  outline-offset: 3px;
+}
+
+.studio-hide-button:disabled {
+  cursor: wait;
+  opacity: .6;
 }
 
 .studio-settings-panel .unified-panel-tabs {
@@ -3120,9 +3182,49 @@
 
 .studio-panel-content {
   min-height: 0;
+  flex: 1 1 auto;
   overflow: auto;
-  padding: 0 16px max(16px, env(safe-area-inset-bottom));
+  padding: 0 16px 16px;
   overscroll-behavior: contain;
+}
+
+.studio-panel-footer {
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 11px 16px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(38, 60, 48, .1);
+  background: rgba(247, 245, 239, .97);
+}
+
+.studio-save-button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fffdf8;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background .2s ease, transform .2s ease, opacity .2s ease;
+}
+
+.studio-save-button:hover:not(:disabled) {
+  background: #1d3327;
+}
+
+.studio-save-button:active:not(:disabled) {
+  transform: scale(.99);
+}
+
+.studio-save-button:focus-visible {
+  outline: 3px solid #b8935b;
+  outline-offset: 3px;
+}
+
+.studio-save-button:disabled {
+  cursor: wait;
+  opacity: .7;
 }
 
 .studio-panel-content .unified-panel {
