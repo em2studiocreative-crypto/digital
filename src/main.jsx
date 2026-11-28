@@ -336,9 +336,11 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
   const draft = { ...invitation, guestName: guestName?.trim().slice(0, 40) || invitation.guestName }
   const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
   return <section className="public-invitation-page">
-    <Suspense fallback={<div className="public-share-message" role="status">Memuat tampilan undangan…</div>}>
-      <WeddingInvitation couple={couple} draft={draft} opened />
-    </Suspense>
+    <div className="studio-live-scroll is-full-preview public-share-preview">
+      <Suspense fallback={<div className="public-share-message" role="status">Memuat tampilan undangan…</div>}>
+        <WeddingInvitation couple={couple} draft={draft} opened scrollableCover />
+      </Suspense>
+    </div>
   </section>
 }
 

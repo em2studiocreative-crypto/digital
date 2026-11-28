@@ -3502,6 +3502,189 @@
   text-align: center;
 }
 
+.public-share-preview.studio-live-scroll.is-full-preview {
+  position: relative;
+  inset: auto;
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  aspect-ratio: auto;
+  align-items: stretch;
+  overflow: hidden;
+  padding: 0;
+  container-type: size;
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview > .wedding-cover {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  flex: 1 1 auto;
+  gap: clamp(4px, 1cqh, 10px);
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 5vw, 26px) max(12px, env(safe-area-inset-bottom));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.public-share-preview .wedding-cover-scroll-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1cqh, 10px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.public-share-preview .wedding-cover-scroll-content::-webkit-scrollbar {
+  display: none;
+}
+
+.public-share-preview .wedding-cover-scroll-content > .wedding-portrait {
+  height: clamp(205px, 42cqh, 390px);
+  flex: 0 0 auto;
+}
+
+.public-share-preview .wedding-cover-heading {
+  min-height: clamp(34px, 7cqh, 58px);
+}
+
+.public-share-preview .wedding-cover-heading > span {
+  font-size: clamp(9px, 1.8cqh, 12px);
+}
+
+.public-share-preview .wedding-cover-music {
+  width: clamp(36px, 7cqh, 52px);
+  height: clamp(36px, 7cqh, 52px);
+  font-size: clamp(18px, 3.2cqh, 24px);
+}
+
+.public-share-preview .wedding-cover-names {
+  gap: clamp(2px, .6cqh, 5px);
+}
+
+.public-share-preview .wedding-cover-initials {
+  font-size: clamp(22px, 5.2cqh, 42px);
+}
+
+.public-share-preview .wedding-cover-names h1 {
+  font-size: clamp(20px, 4.2cqh, 32px);
+}
+
+.public-share-preview .wedding-cover-names p,
+.public-share-preview .wedding-cover-greeting {
+  font-size: clamp(10px, 1.8cqh, 13px);
+}
+
+.public-share-preview .wedding-cover-greeting {
+  padding-top: clamp(5px, .8cqh, 9px);
+}
+
+.public-share-preview .wedding-cover-menu {
+  gap: clamp(5px, 1cqh, 9px);
+}
+
+.public-share-preview .wedding-cover-menu a {
+  min-height: clamp(38px, 6.5cqh, 52px);
+  font-size: clamp(11px, 1.9cqh, 14px);
+}
+
+.public-share-preview .wedding-cover.buttons-icon .wedding-cover-menu a {
+  min-height: clamp(94px, 27vw, 108px);
+  font-size: clamp(14px, 4vw, 16px);
+}
+
+.public-share-preview .wedding-cover.buttons-icon .wedding-cover-menu a > span {
+  width: clamp(60px, 18vw, 74px);
+  font-size: clamp(25px, 6.8vw, 31px);
+}
+
+.public-share-preview .wedding-cover-menu {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+  background: var(--invite-ink);
+  transform: none;
+}
+
+.public-share-preview .wedding-cover-names,
+.public-share-preview .wedding-cover-greeting {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) {
+  gap: clamp(16px, 2.2cqh, 20px);
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-portrait {
+  height: min(52cqh, 580px);
+  max-height: min(52cqh, 580px);
+  flex: 0 0 auto;
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-cover-menu {
+  margin-top: 0;
+  transform: translateY(8px);
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.layout-circle .wedding-portrait,
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.layout-gate .wedding-portrait {
+  height: min(54cqh, 580px);
+  flex: 0 0 auto;
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover:is(.layout-gate, .layout-circle) {
+  gap: clamp(8px, 1.3cqh, 12px);
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.layout-gate .wedding-cover-heading,
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.layout-circle .wedding-cover-heading {
+  min-height: clamp(32px, 6cqh, 48px);
+}
+
+.public-share-preview .wedding-cover.layout-gate .wedding-cover-names,
+.public-share-preview .wedding-cover.layout-circle .wedding-cover-names {
+  padding: clamp(8px, 1.2cqh, 12px) 12px;
+}
+
+@media (max-height: 620px) {
+  .public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-portrait {
+    height: min(52cqh, 580px);
+    max-height: min(52cqh, 580px);
+  }
+}
+
+.public-share-preview .wedding-cover.layout-full .wedding-cover-scroll-content {
+  min-height: 100%;
+  overflow-y: auto;
+}
+
+.public-share-preview .wedding-cover.layout-full .wedding-cover-scroll-content > .wedding-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 .studio-screen.is-settings-open .studio-canvas {
   height: 50dvh;
   overflow: hidden;
@@ -3902,4 +4085,10 @@
     height: min(49dvh, 580px);
     max-height: min(49dvh, 580px);
   }
+}
+
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover .wedding-cover-menu {
+  position: relative;
+  margin-top: 0;
+  transform: none;
 }

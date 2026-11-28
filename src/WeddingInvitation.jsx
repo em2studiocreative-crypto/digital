@@ -44,7 +44,7 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, rsvp, onRsvp }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -179,12 +179,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>
   </section>
 
-  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''}`
-  return <section className={`wedding-cover ${designClasses}`} style={style}>
-    <header className="wedding-cover-heading">
-      <span>UNDANGAN<br />PERNIKAHAN</span>
-      <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
-    </header>
+  const coverContent = <>
     <div
       className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${onChoosePhoto ? 'is-editable' : ''}`}
       onClick={onChoosePhoto}
@@ -219,6 +214,15 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <p>{formatDate(draft?.eventDate) || 'Tanggal acara'}</p>
     </div>
     <p className="wedding-cover-greeting">{draft?.guestMessage || `Kepada Yth. ${draft?.guestName || 'Nama tamu'}`}</p>
+  </>
+
+  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''}`
+  return <section className={`wedding-cover ${designClasses}`} style={style}>
+    <header className="wedding-cover-heading">
+      <span>UNDANGAN<br />PERNIKAHAN</span>
+      <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
+    </header>
+    {scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
     <nav className="wedding-cover-menu" aria-label="Menu undangan">
       {menu.map((item) => <a key={item} href={`#wedding-${item}`} onClick={(event) => openSection(event, item)}>
         <span aria-hidden="true">{item === 'acara' ? '▦' : item === 'keluarga' ? '♧' : item === 'peta' ? '⌖' : '♡'}</span>
