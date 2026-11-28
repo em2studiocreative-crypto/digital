@@ -2977,6 +2977,23 @@
   color: #fffdf8;
 }
 
+.live-toolbar button.live-save-button {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  flex-direction: row;
+  gap: 7px;
+  border-color: #1d5b47;
+  border-radius: 14px;
+  background: #1d5b47;
+  color: #fffdf8;
+  font-size: 12px;
+}
+
+.live-toolbar button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
 .live-share-overlay {
   position: fixed;
   z-index: 8;

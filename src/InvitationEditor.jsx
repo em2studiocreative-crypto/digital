@@ -107,12 +107,14 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
       const saved = await onSave()
       if (saved === false) {
         setFormError('Batas rancangan tercapai. Kembali ke beranda dan buka rancangan untuk mengedit.')
+        setPanelOpen(true)
         return
       }
       setPanelOpen(false)
     } catch (error) {
       console.error('Gagal menyimpan rancangan:', error)
       setFormError(error instanceof Error ? error.message : 'Rancangan tidak dapat disimpan. Coba lagi.')
+      setPanelOpen(true)
     } finally {
       setSaving(false)
     }
@@ -283,6 +285,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, initia
       <button type="button" onClick={() => openSettings('appearance')}><Icon name="palette" size={18} /><span>Atur tema</span></button>
       <button type="button" onClick={() => setPreviewOpen(true)}><Icon name="eye" size={18} /><span>Pratinjau</span></button>
       <button type="button" className="live-share-button" onClick={openShare}><Icon name="share" size={18} /><span>Bagikan</span></button>
+      <button type="button" className="live-save-button" onClick={save} disabled={saving}><Icon name={saving ? 'clock' : 'check'} size={17} /><span>{saving ? 'Menyimpan…' : 'Simpan'}</span></button>
     </nav>}
 
     {panelOpen && <div className="studio-panel-overlay" role="presentation" onClick={() => { if (!saving) setPanelOpen(false) }}>
