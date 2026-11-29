@@ -86,6 +86,15 @@ export async function fetchInvitationDrafts(supabase, userId) {
 }
 
 export async function saveInvitationDraft(supabase, userId, draftId, form) {
+  const shareMusic = form.music === 'custom' && form.shareMusicToLibrary === true
+  const libraryTitle = form.musicLibraryTitle?.trim()
+  if (shareMusic && !libraryTitle) {
+    throw new Error('Isi judul lagu sebelum membagikannya ke katalog.')
+  }
+  if (shareMusic && !form.musicData) {
+    throw new Error('Pilih file lagu sebelum membagikannya ke katalog.')
+  }
+
   const id = draftId || crypto.randomUUID()
   const [photoUrl, musicUrl] = await Promise.all([
     uploadMedia(supabase, userId, id, form.photo, 'photo'),
@@ -128,8 +137,43 @@ export async function saveInvitationDraft(supabase, userId, draftId, form) {
     throw new Error('Rancangan tidak dapat disimpan ke Supabase. Periksa koneksi dan kebijakan akses database, lalu coba lagi.')
   }
 
+  const musicWasShared = form.musicWasSharedToLibrary === true
+  let savedContent = data.content || {}
+  if (shareMusic || musicWasShared) {
+    const libraryQuery = supabase.from('music_library')
+    const { error: libraryError } = shareMusic
+      ? await libraryQuery.upsert({
+        owner_id: userId,
+        source_draft_id: id,
+        title: libraryTitle,
+        artist: form.musicLibraryArtist?.trim() || null,
+        audio_url: data.content?.musicUrl,
+        rights_confirmed_at: new Date().toISOString(),
+      }, { onConflict: 'owner_id,source_draft_id' })
+      : await libraryQuery.delete().eq('owner_id', userId).eq('source_draft_id', id)
+
+    if (libraryError) {
+      console.error('Gagal memperbarui katalog musik bersama:', libraryError)
+      throw new Error('Rancangan tersimpan, tetapi katalog lagu belum diperbarui. Periksa apakah migrasi katalog musik Supabase sudah diterapkan, lalu simpan kembali.')
+    }
+  }
+
+  if (shareMusic !== musicWasShared) {
+    savedContent = { ...savedContent, musicWasSharedToLibrary: shareMusic }
+    const { error: stateError } = await supabase
+      .from('invitation_drafts')
+      .update({ content: savedContent })
+      .eq('id', id)
+      .eq('owner_id', userId)
+
+    if (stateError) {
+      console.error('Gagal memperbarui status berbagi lagu pada rancangan:', stateError)
+      throw new Error('Katalog lagu sudah diperbarui, tetapi status berbagi pada rancangan belum tersimpan. Simpan kembali untuk menyinkronkannya.')
+    }
+  }
+
   return {
-    ...data.content,
+    ...savedContent,
     id: data.id,
     status: data.status,
     groom: data.groom_name || '',
@@ -140,6 +184,25 @@ export async function saveInvitationDraft(supabase, userId, draftId, form) {
     photo: data.content?.photoUrl || '',
     musicData: data.content?.musicUrl || '',
   }
+}
+
+export async function fetchMusicLibrary(supabase) {
+  const { data, error } = await supabase
+    .from('music_library')
+    .select('id, title, artist, audio_url')
+    .order('title', { ascending: true })
+
+  if (error) {
+    console.error('Gagal memuat katalog musik bersama:', error)
+    throw new Error('Katalog lagu pengguna lain tidak dapat dimuat. Pastikan migrasi katalog musik Supabase sudah diterapkan, lalu coba lagi.')
+  }
+
+  return (data || []).map((track) => ({
+    id: track.id,
+    title: track.title,
+    artist: track.artist || 'Lagu pengguna',
+    src: track.audio_url,
+  }))
 }
 
 export async function createInvitationSharePreview(supabase, draftId) {

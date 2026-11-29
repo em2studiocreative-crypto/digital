@@ -148,6 +148,24 @@ create trigger invitation_drafts_limit
   before insert or update on public.invitation_drafts
   for each row execute procedure public.enforce_two_drafts();
 
+create table public.music_library (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  source_draft_id uuid not null references public.invitation_drafts(id) on delete cascade,
+  title text not null check (length(btrim(title)) between 1 and 120),
+  artist text,
+  audio_url text not null,
+  rights_confirmed_at timestamptz not null,
+  created_at timestamptz not null default timezone('utc', now()),
+  unique (owner_id, source_draft_id)
+);
+
+create index music_library_title_idx
+  on public.music_library (lower(title));
+
+grant select on public.music_library to anon, authenticated;
+grant insert, update, delete on public.music_library to authenticated;
+
 create trigger invitation_drafts_set_updated_at
   before update on public.invitation_drafts
   for each row execute procedure public.set_updated_at();
@@ -361,6 +379,7 @@ $$;
 alter table public.profiles enable row level security;
 alter table public.templates enable row level security;
 alter table public.invitation_drafts enable row level security;
+alter table public.music_library enable row level security;
 alter table public.invitation_share_previews enable row level security;
 alter table public.invitations enable row level security;
 alter table public.virtual_accounts enable row level security;
@@ -385,6 +404,13 @@ create policy "invitation media: public read"
 create policy "invitation media: owner upload"
   on storage.objects for insert to authenticated
   with check (
+    bucket_id = 'invitation-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+create policy "invitation media: owner delete"
+  on storage.objects for delete to authenticated
+  using (
     bucket_id = 'invitation-media'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
@@ -425,6 +451,39 @@ create policy "drafts: owner access"
   on public.invitation_drafts for all to authenticated
   using (owner_id = auth.uid() or public.is_admin())
   with check (owner_id = auth.uid() or public.is_admin());
+
+create policy "music library: public read"
+  on public.music_library for select to anon, authenticated
+  using (true);
+
+create policy "music library: owner insert"
+  on public.music_library for insert to authenticated
+  with check (
+    owner_id = auth.uid()
+    and exists (
+      select 1
+        from public.invitation_drafts draft
+       where draft.id = source_draft_id
+         and draft.owner_id = auth.uid()
+    )
+  );
+
+create policy "music library: owner update"
+  on public.music_library for update to authenticated
+  using (owner_id = auth.uid())
+  with check (
+    owner_id = auth.uid()
+    and exists (
+      select 1
+        from public.invitation_drafts draft
+       where draft.id = source_draft_id
+         and draft.owner_id = auth.uid()
+    )
+  );
+
+create policy "music library: owner delete"
+  on public.music_library for delete to authenticated
+  using (owner_id = auth.uid());
 
 create policy "invitations: owner read"
   on public.invitations for select to authenticated

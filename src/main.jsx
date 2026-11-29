@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './overrides.css'
 import { supabase, usernameAuthEmail } from './lib/supabaseClient.js'
-import { createInvitationSharePreview, fetchInvitationDrafts, fetchInvitationSharePreview, saveInvitationDraft } from './lib/invitationDrafts.js'
+import { createInvitationSharePreview, fetchInvitationDrafts, fetchInvitationSharePreview, fetchMusicLibrary, saveInvitationDraft } from './lib/invitationDrafts.js'
 
 const VenueMapPicker = lazy(() => import('./VenueMapPicker.jsx'))
 const WeddingInvitation = lazy(() => import('./WeddingInvitation.jsx'))
@@ -303,6 +303,7 @@ function App() {
     }
     const next = await saveInvitationDraft(supabase, userId, editingDraftId, form)
     setDrafts((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 2))
+    setForm((current) => ({ ...current, musicWasSharedToLibrary: next.musicWasSharedToLibrary }))
     setEditingDraftId(next.id)
     setDraftLimitMessage('')
     return next
@@ -324,7 +325,7 @@ function App() {
       {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} onStart={startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
       {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} />}
-      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
+      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
       {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
       {screen === 'home' && <BottomNav active="home" setActive={() => go('home')} />}
     </main>

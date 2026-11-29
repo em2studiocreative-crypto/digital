@@ -61,7 +61,7 @@ function Field({ id, label, value, onChange, type = 'text', placeholder, require
   </label>
 }
 
-export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, Icon, VenueMapPicker }) {
+export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, onLoadMusicLibrary, Icon, VenueMapPicker }) {
   const [activePanel, setActivePanel] = useState('photo')
   const [panelOpen, setPanelOpen] = useState(false)
   const [previewMode, setPreviewMode] = useState(false)
@@ -78,6 +78,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const [mapStatus, setMapStatus] = useState('')
   const [mapError, setMapError] = useState('')
   const [uploadError, setUploadError] = useState('')
+  const [sharedSongs, setSharedSongs] = useState([])
+  const [musicLibraryLoading, setMusicLibraryLoading] = useState(false)
+  const [musicLibraryError, setMusicLibraryError] = useState('')
   const [photoStatus, setPhotoStatus] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -94,6 +97,19 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const previewPositionRef = useRef(null)
   const [previewPosition, setPreviewPosition] = useState(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const musicSongs = [...builtInSongs, ...sharedSongs]
+  const loadMusicLibrary = async () => {
+    setMusicLibraryLoading(true)
+    setMusicLibraryError('')
+    try {
+      setSharedSongs(await onLoadMusicLibrary())
+    } catch (error) {
+      console.error('Katalog lagu bersama gagal dimuat:', error)
+      setMusicLibraryError(error instanceof Error ? error.message : 'Katalog lagu bersama tidak dapat dimuat.')
+    } finally {
+      setMusicLibraryLoading(false)
+    }
+  }
   const stopMusicPreview = () => {
     const player = musicPreviewPlayer.current
     if (!player) return
@@ -304,6 +320,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     if (panel === 'photo') setSelectedCoverText('photo')
     setActivePanel(panel)
     setPanelOpen(true)
+    if (panel === 'music') loadMusicLibrary()
   }
   const pickPhoto = () => {
     setSelectedCoverText('photo')
@@ -549,6 +566,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       update('musicData', reader.result)
       update('musicName', file.name)
       update('musicTrackId', '')
+      update('musicLibraryTitle', file.name.replace(/\.[^.]+$/, '').slice(0, 120))
+      update('musicLibraryArtist', '')
+      update('shareMusicToLibrary', false)
       update('music', 'custom')
       setUploadError('')
     }
@@ -809,29 +829,49 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <section className="unified-section">
           <header><span>♪</span><div><h2>Musik undangan</h2><p>Tambahkan lagu milikmu untuk diputar saat undangan dibuka.</p></div></header>
           <div className="music-choice">
-            <label><input type="radio" name="music" checked={(form.music || 'none') === 'none'} onChange={() => { stopMusicPreview(); update('music', 'none'); update('musicData', ''); update('musicName', ''); update('musicTrackId', ''); setUploadError('') }} /><span><strong>Tanpa musik</strong><small>Undangan dibuka tanpa suara.</small></span></label>
+            <label><input type="radio" name="music" checked={(form.music || 'none') === 'none'} onChange={() => { stopMusicPreview(); update('music', 'none'); update('musicData', ''); update('musicName', ''); update('musicTrackId', ''); update('shareMusicToLibrary', false); setUploadError('') }} /><span><strong>Tanpa musik</strong><small>Undangan dibuka tanpa suara.</small></span></label>
             <label><input type="radio" name="music" checked={form.music === 'custom'} onChange={() => {
               stopMusicPreview()
               update('music', 'custom')
               update('musicData', '')
               update('musicName', '')
               update('musicTrackId', '')
+              update('musicLibraryTitle', '')
+              update('musicLibraryArtist', '')
+              update('shareMusicToLibrary', false)
               setUploadError('')
               audioInput.current?.click()
             }} /><span><strong>Lagu sendiri</strong><small>{form.music === 'custom' && form.musicName ? form.musicName : 'Pilih file musik dari perangkat.'}</small></span></label>
             <label><input type="radio" name="music" checked={form.music === 'catalog'} onChange={() => {
-              const song = builtInSongs.find((item) => item.id === form.musicTrackId) || builtInSongs[0]
+              const song = musicSongs.find((item) => item.id === form.musicTrackId) || musicSongs[0]
               update('music', 'catalog')
               update('musicTrackId', song.id)
               update('musicData', song.src)
               update('musicName', `${song.artist} - ${song.title}`)
+              update('shareMusicToLibrary', false)
               setUploadError('')
               playBuiltInSong(song)
             }} /><span><strong>Pilih lagu</strong><small>Pilih lagu yang disediakan aplikasi.</small></span></label>
           </div>
           <input ref={audioInput} type="file" accept="audio/*" hidden onChange={handleAudio} />
+          {form.music === 'custom' && form.musicData && <div className="music-share-controls">
+            <label className="music-share-consent">
+              <input
+                type="checkbox"
+                checked={form.shareMusicToLibrary === true}
+                onChange={(event) => update('shareMusicToLibrary', event.target.checked)}
+              />
+              <span><strong>Saya memiliki hak untuk membagikan lagu ini kepada semua pengguna.</strong><small>Jika dicentang, lagu langsung tersedia di katalog. Hapus centang dan simpan untuk menariknya.</small></span>
+            </label>
+            {form.shareMusicToLibrary && <div className="music-share-fields">
+              <Field id="music-library-title" label="Judul lagu" value={form.musicLibraryTitle} onChange={(value) => update('musicLibraryTitle', value.slice(0, 120))} placeholder="Judul lagu" required />
+              <Field id="music-library-artist" label="Nama artis (opsional)" value={form.musicLibraryArtist} onChange={(value) => update('musicLibraryArtist', value.slice(0, 120))} placeholder="Nama artis" />
+            </div>}
+          </div>}
           {form.music === 'catalog' && <div className="music-library" role="group" aria-label="Katalog lagu aplikasi">
-            {builtInSongs.map((song) => <button
+            {musicLibraryLoading && <p role="status">Memuat katalog lagu…</p>}
+            {musicLibraryError && <p className="field-error" role="alert">{musicLibraryError} <button type="button" className="music-library-retry" onClick={loadMusicLibrary}>Coba lagi</button></p>}
+            {musicSongs.map((song) => <button
               key={song.id}
               type="button"
               className={`music-library-track ${form.musicTrackId === song.id ? 'active' : ''}`}
@@ -841,6 +881,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
                 update('musicTrackId', song.id)
                 update('musicData', song.src)
                 update('musicName', `${song.artist} - ${song.title}`)
+                update('shareMusicToLibrary', false)
                 setUploadError('')
                 playBuiltInSong(song)
               }}
