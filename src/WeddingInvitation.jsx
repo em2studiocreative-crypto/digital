@@ -745,9 +745,9 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <nav
       className={`wedding-cover-menu ${editableCover && selectedCoverText === 'menu-group' ? 'is-group-selected' : ''}`}
       aria-label="Menu undangan"
-      style={editableCover ? {
+      style={{
         translate: `${draft?.menuGroupSettings?.x || 0}px ${draft?.menuGroupSettings?.y || 0}px`,
-      } : undefined}
+      }}
     >
       {editableCover && selectedCoverText === 'menu-group' && <button
         type="button"
@@ -799,10 +799,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         key={item}
         data-menu-item={item}
         href={`#wedding-${item}`}
-        style={editableCover ? {
+        style={{
           scale: `${(draft?.menuGroupSettings?.scale || 100) / 100}`,
           transformOrigin: 'center center',
-        } : undefined}
+        }}
         onPointerDown={editableCover ? handleMenuPointerDown : undefined}
         onPointerMove={editableCover ? handleMenuPointerMove : undefined}
         onPointerUp={editableCover ? handleMenuPointerEnd : undefined}
