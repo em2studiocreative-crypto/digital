@@ -51,7 +51,7 @@ function ResizeArrow() {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -63,6 +63,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const menuGroupGesture = useRef(null)
   const menuResizeGesture = useRef(null)
   const menuWasDragged = useRef(false)
+  const textWasDragged = useRef(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
   const [centerSnapped, setCenterSnapped] = useState(false)
   const [selectedTextSize, setSelectedTextSize] = useState(null)
@@ -121,6 +122,28 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const resizeCoverText = (id, deltaX, initialSize) => {
     const size = Math.min(96, Math.max(8, Math.round(initialSize + deltaX / 2)))
     setSelectedTextSize(size)
+    const selectedElement = textElementRefs.current.get(id)
+    if (selectedElement) {
+      const beforeRects = new Map(
+        [...textElementRefs.current.entries()]
+          .filter(([otherId]) => otherId !== id && !otherId.startsWith('menu-'))
+          .map(([otherId, element]) => [otherId, element.getBoundingClientRect()]),
+      )
+      selectedElement.style.fontSize = `${size}px`
+      const selectedRect = selectedElement.getBoundingClientRect()
+      for (const [otherId, element] of textElementRefs.current) {
+        const beforeRect = beforeRects.get(otherId)
+        if (!beforeRect) continue
+        const afterRect = element.getBoundingClientRect()
+        const overlapsResizedText = afterRect.top < selectedRect.bottom + 4
+          && afterRect.bottom > selectedRect.top - 4
+        const layoutShift = Math.round(beforeRect.top - afterRect.top)
+        if (!overlapsResizedText && layoutShift !== 0) {
+          const currentY = textSettings[otherId]?.y || 0
+          onUpdateCoverTextSetting(otherId, { y: currentY + layoutShift })
+        }
+      }
+    }
     onUpdateCoverTextSetting(id, { size })
   }
   const handleTextResizeDown = (event, id) => {
@@ -197,10 +220,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       onKeyDown={editableText && !isMenuText ? (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
-          onSelectCoverText(id)
+          if (selected) onSelectCoverText(id)
+          else onFocusCoverText?.(id)
         }
       } : undefined}
-      onPointerDown={editableText && !isMenuText ? (event) => {
+      onPointerDown={editableText ? (event) => {
         if (!selected) return
         event.preventDefault()
         event.stopPropagation()
@@ -222,7 +246,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         }
         event.currentTarget.setPointerCapture(event.pointerId)
       } : undefined}
-      onPointerMove={editableText && !isMenuText ? (event) => {
+      onPointerMove={editableText ? (event) => {
         const gesture = textGesture.current
         if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
         const deltaX = event.clientX - gesture.startX
@@ -239,22 +263,45 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           })
         }
       } : undefined}
-      onPointerUp={editableText && !isMenuText ? (event) => {
+      onPointerUp={editableText ? (event) => {
         const gesture = textGesture.current
         if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
+        textWasDragged.current = gesture.moved
         textGesture.current = null
         finishCenterSnap()
       } : undefined}
-      onPointerCancel={editableText && !isMenuText ? () => {
+      onPointerCancel={editableText ? () => {
         textGesture.current = null
+        textWasDragged.current = false
         finishCenterSnap()
       } : undefined}
-      onClick={editableText && !isMenuText && !selected ? (event) => {
+      onClick={editableText ? (event) => {
         event.preventDefault()
         event.stopPropagation()
-        onSelectCoverText(id)
+        if (textWasDragged.current) {
+          textWasDragged.current = false
+          return
+        }
+        if (selected) onSelectCoverText(id)
+        else onFocusCoverText?.(id)
       } : undefined}
     >{value}{selected && <span className="cover-resize-handle"><output>{displayedSize}</output>
+      <button
+        type="button"
+        className="cover-text-move-handle"
+        aria-label={`Geser tulisan ${id}`}
+        title="Geser tulisan"
+        onClick={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          textWasDragged.current = false
+        }}
+        onContextMenu={(event) => event.preventDefault()}
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M12 12h.01" />
+        </svg>
+      </button>
       <span
       className="cover-resize-grip"
       role="slider"

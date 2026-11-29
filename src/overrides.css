@@ -4505,6 +4505,23 @@
   }
 }
 
+button,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus:not(:focus-visible),
+[role='button']:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+button:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 3px;
+}
+
 .cover-text-editable {
   position: relative;
   display: inline-block;
@@ -4560,6 +4577,45 @@
   pointer-events: auto;
   touch-action: none;
   transition: color .16s ease, transform .16s ease;
+}
+
+.cover-text-move-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid rgba(255, 224, 160, .88);
+  border-radius: 50%;
+  background: rgba(31, 48, 39, .82);
+  color: rgba(255, 224, 160, .98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .34), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  cursor: grab;
+  filter: drop-shadow(0 1px 2px rgba(20, 30, 23, .95));
+  pointer-events: auto;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cover-text-move-handle:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(.94);
+}
+
+.cover-text-move-handle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .cover-resize-grip svg {

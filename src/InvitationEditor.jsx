@@ -93,6 +93,10 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     setActivePanel(id === 'photo' ? 'photo' : 'text')
     setPanelOpen(true)
   }
+  const focusCoverText = (id) => {
+    setSelectedCoverText(id)
+    setPanelOpen(false)
+  }
   const selectMenuGroup = () => {
     setSelectedCoverText('menu-group')
     setPanelOpen(false)
@@ -572,6 +576,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           coverTextSettings={form.coverTextSettings}
           selectedCoverText={selectedCoverText}
           onSelectCoverText={selectCoverText}
+          onFocusCoverText={focusCoverText}
           onSelectMenuGroup={selectMenuGroup}
           onClearCoverSelection={clearCoverSelection}
           onUpdateCoverTextSetting={updateCoverTextSetting}
