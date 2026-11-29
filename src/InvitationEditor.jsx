@@ -349,7 +349,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           editableCover
           onEditNames={editNames}
           onPhotoTransform={updatePhotoTransform}
-          onChoosePhoto={pickPhoto}
           onMusicSettings={() => openSettings('music')}
         />
       </div>
@@ -363,7 +362,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           ['data', 'Isi', 'file'],
           ['theme', 'Tema', 'palette'],
           ['music', 'Musik', 'play'],
-        ].map(([id, label, icon]) => <button key={id} type="button" className={panelOpen && activePanel === id ? 'active' : ''} onClick={() => openSettings(id)} aria-expanded={panelOpen && activePanel === id}>
+        ].map(([id, label, icon]) => <button key={id} type="button" className={panelOpen && activePanel === id ? 'active' : ''} onClick={() => id === 'photo' ? pickPhoto() : openSettings(id)} aria-expanded={panelOpen && activePanel === id}>
           <Icon name={icon} size={19} /><span>{label}</span>
         </button>)}
         <span className="studio-rail-divider" />
@@ -446,8 +445,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
       {activePanel === 'photo' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
-          <header><span>01</span><div><h2>Foto sampul</h2><p>Tambahkan foto atau gunakan ornamen tanpa foto.</p></div></header>
-          <button type="button" className="unified-upload" onClick={() => photoInput.current?.click()}><Icon name="camera" size={20} /><span><strong>{form.photo ? 'Ganti foto pasangan' : 'Unggah foto pasangan'}</strong><small>JPG, PNG, WebP · maksimal 5 MB</small></span><Icon name="chevron" size={18} /></button>
+          <header><span>01</span><div><h2>Foto sampul</h2><p>Tekan ikon Foto di navbar untuk menambahkan atau mengganti foto.</p></div></header>
           {photoStatus && <p className="photo-upload-status" role="status">{photoStatus}</p>}
           {form.photo && <>
             <p className="photo-gesture-hint">Geser foto langsung di kanvas. Cubit dua jari untuk memperbesar atau memperkecil.</p>

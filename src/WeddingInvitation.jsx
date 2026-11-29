@@ -44,13 +44,12 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, onPhotoTransform, onEditNames, editableCover = false, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, onEditNames, editableCover = false, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
   const nameInput = useRef(null)
   const photoGesture = useRef(null)
-  const suppressPhotoClick = useRef(false)
   const cancelNameEdit = useRef(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
   const [editingNames, setEditingNames] = useState(false)
@@ -149,10 +148,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const handlePhotoPointerEnd = (event) => {
     const gesture = photoGesture.current
     if (!gesture?.pointers.has(event.pointerId)) return
-    if (gesture.moved) {
-      suppressPhotoClick.current = true
-      window.setTimeout(() => { suppressPhotoClick.current = false }, 0)
-    }
     gesture.pointers.delete(event.pointerId)
     if (gesture.pointers.size === 1) {
       const [remaining] = gesture.pointers.values()
@@ -165,14 +160,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     } else if (!gesture.pointers.size) {
       photoGesture.current = null
     }
-  }
-  const handlePortraitClick = (event) => {
-    if (suppressPhotoClick.current) {
-      event.preventDefault()
-      event.stopPropagation()
-      return
-    }
-    onChoosePhoto?.()
   }
   const toggleMusic = async () => {
     if (!draft?.musicData) {
@@ -281,21 +268,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   </section>
 
   const portrait = <div
-    className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${onChoosePhoto ? 'is-editable' : ''}`}
-    onClick={handlePortraitClick}
+    className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${editableCover && onPhotoTransform ? 'is-editable' : ''}`}
     onPointerDown={handlePhotoPointerDown}
     onPointerMove={handlePhotoPointerMove}
     onPointerUp={handlePhotoPointerEnd}
     onPointerCancel={handlePhotoPointerEnd}
-    onKeyDown={onChoosePhoto ? (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        onChoosePhoto()
-      }
-    } : undefined}
-    role={onChoosePhoto ? 'button' : undefined}
-    tabIndex={onChoosePhoto ? 0 : undefined}
-    aria-label={onChoosePhoto ? 'Pilih foto pasangan' : undefined}
   >
     {draft?.photo ? <img
       src={draft.photo}

@@ -3867,12 +3867,11 @@
 }
 
 .wedding-portrait.is-editable {
-  cursor: pointer;
+  cursor: grab;
 }
 
-.wedding-portrait.is-editable:focus-visible {
-  outline: 3px solid var(--invite-paper);
-  outline-offset: 4px;
+.wedding-portrait.is-editable:active {
+  cursor: grabbing;
 }
 
 @keyframes studio-overlay-in {
@@ -4123,10 +4122,11 @@
   position: absolute;
   z-index: 9;
   top: max(74px, calc(env(safe-area-inset-top) + 66px));
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: auto;
   left: 7px;
   display: flex;
   width: 52px;
+  max-height: calc(100dvh - max(86px, calc(env(safe-area-inset-top) + 78px)) - max(12px, env(safe-area-inset-bottom)));
   flex-direction: column;
   align-items: stretch;
   gap: 5px;
