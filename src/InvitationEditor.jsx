@@ -375,7 +375,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       <section className="studio-settings-panel" role="dialog" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
         <header className="studio-panel-header">
           <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
-          <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving}>Sembunyikan</button>
+          <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving} aria-label="Tutup popup">
+            <Icon name="close" size={18} />
+          </button>
         </header>
 
         {formError && <p className="field-error unified-form-error studio-inline-error" role="alert">{formError}</p>}

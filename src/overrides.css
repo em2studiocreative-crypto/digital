@@ -3298,20 +3298,23 @@
 }
 
 .studio-hide-button {
+  display: grid;
+  width: 38px;
   min-height: 38px;
   flex: 0 0 auto;
-  padding: 0 14px;
-  border: 1px solid rgba(38, 60, 48, .16);
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 253, 248, .48);
   border-radius: 999px;
-  background: #fffdf8;
-  color: var(--forest);
-  font-size: 12px;
-  font-weight: 650;
-  transition: background .2s ease, transform .2s ease, opacity .2s ease;
+  background: #b8935b;
+  color: #fffdf8;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 248, .22), 0 3px 10px rgba(90, 67, 35, .16);
+  transition: background .2s ease, transform .2s ease, opacity .2s ease, box-shadow .2s ease;
 }
 
 .studio-hide-button:hover:not(:disabled) {
-  background: #e8eee5;
+  background: #a9824c;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 248, .24), 0 5px 14px rgba(90, 67, 35, .22);
 }
 
 .studio-hide-button:active:not(:disabled) {
@@ -3319,7 +3322,7 @@
 }
 
 .studio-hide-button:focus-visible {
-  outline: 3px solid #b8935b;
+  outline: 3px solid rgba(184, 147, 91, .42);
   outline-offset: 3px;
 }
 
@@ -4265,8 +4268,8 @@
 }
 
 .studio-hide-button {
-  min-height: 34px;
-  padding: 0 12px;
+  width: 36px;
+  min-height: 36px;
 }
 
 .studio-panel-content {
