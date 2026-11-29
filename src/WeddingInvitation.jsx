@@ -50,11 +50,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
   const photoGesture = useRef(null)
+  const photoResizeGesture = useRef(null)
   const textGesture = useRef(null)
+  const textResizeGesture = useRef(null)
+  const textElementRefs = useRef(new Map())
   const menuGroupGesture = useRef(null)
+  const menuResizeGesture = useRef(null)
   const menuWasDragged = useRef(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
   const [centerSnapped, setCenterSnapped] = useState(false)
+  const [selectedTextSize, setSelectedTextSize] = useState(null)
   const centerSnapActive = useRef(false)
   const centerSnapTimer = useRef(null)
   useEffect(() => () => window.clearTimeout(centerSnapTimer.current), [])
@@ -84,6 +89,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const menuLabels = { acara: 'Acara', keluarga: 'Keluarga', peta: 'Peta', doa: 'Doa' }
   const editableText = editableCover && onSelectCoverText && onUpdateCoverTextSetting
   const textSettings = coverTextSettings || draft?.coverTextSettings || {}
+  useEffect(() => {
+    if (!selectedCoverText || selectedCoverText.startsWith('menu-') || selectedCoverText === 'photo') return
+    const element = textElementRefs.current.get(selectedCoverText)
+    if (element) setSelectedTextSize(Math.round(Number.parseFloat(window.getComputedStyle(element).fontSize)))
+  }, [selectedCoverText, textSettings])
   const showCenterSnap = () => {
     window.clearTimeout(centerSnapTimer.current)
     centerSnapActive.current = true
@@ -102,6 +112,56 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       setCenterSnapped(false)
     }, 550)
   }
+  const resizeCoverText = (id, deltaX, initialSize) => {
+    const size = Math.min(96, Math.max(8, Math.round(initialSize + deltaX / 2)))
+    setSelectedTextSize(size)
+    onUpdateCoverTextSetting(id, { size })
+  }
+  const handleTextResizeDown = (event, id) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const element = textElementRefs.current.get(id)
+    const initialSize = Number.parseFloat(window.getComputedStyle(element).fontSize)
+    textResizeGesture.current = { id, pointerId: event.pointerId, startX: event.clientX, initialSize }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handleTextResizeMove = (event, id) => {
+    const gesture = textResizeGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
+    event.preventDefault()
+    event.stopPropagation()
+    resizeCoverText(id, event.clientX - gesture.startX, gesture.initialSize)
+  }
+  const handleTextResizeEnd = (event, id) => {
+    if (textResizeGesture.current?.pointerId !== event.pointerId || textResizeGesture.current.id !== id) return
+    event.preventDefault()
+    event.stopPropagation()
+    textResizeGesture.current = null
+  }
+  const handleMenuResizeDown = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    menuResizeGesture.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      scale: draft?.menuGroupSettings?.scale || 100,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handleMenuResizeMove = (event) => {
+    const gesture = menuResizeGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId) return
+    event.preventDefault()
+    event.stopPropagation()
+    const scale = Math.min(160, Math.max(70, Math.round(gesture.scale + (event.clientX - gesture.startX) / 2)))
+    onUpdateMenuGroupSetting?.({ scale })
+  }
+  const handleMenuResizeEnd = (event) => {
+    if (menuResizeGesture.current?.pointerId !== event.pointerId) return
+    event.preventDefault()
+    event.stopPropagation()
+    menuResizeGesture.current = null
+  }
   const renderCoverText = (id, value, className = '') => {
     const isMenuText = id.startsWith('menu-')
     const settings = textSettings[id] || {}
@@ -113,12 +173,21 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       ...(font ? { fontFamily: font.family } : {}),
       transform: `translate(${x}px, ${y}px)`,
     }
+    const selected = editableText && selectedCoverText === id
+    const isMenuSelected = selected && isMenuText
+    const displayedSize = isMenuSelected
+      ? `${draft?.menuGroupSettings?.scale || 100}%`
+      : `${settings.size || selectedTextSize || 16}px`
     return <span
-      className={`cover-text-editable ${className} ${editableText && selectedCoverText === id ? 'is-selected' : ''}`}
+      ref={(element) => {
+        if (element) textElementRefs.current.set(id, element)
+        else textElementRefs.current.delete(id)
+      }}
+      className={`cover-text-editable ${className} ${selected ? 'is-selected' : ''}`}
       style={textStyle}
-      role={editableText && !isMenuText ? 'button' : undefined}
+      role={editableText && !isMenuText ? 'group' : undefined}
       tabIndex={editableText && !isMenuText ? 0 : undefined}
-      aria-label={editableText && !isMenuText ? `Pilih teks ${id}` : undefined}
+      aria-label={editableText && !isMenuText ? `Teks ${id}` : undefined}
       onKeyDown={editableText && !isMenuText ? (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
@@ -169,7 +238,31 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         textGesture.current = null
         finishCenterSnap()
       } : undefined}
-    >{value}</span>
+      >{value}{selected && <span
+      className="cover-resize-handle"
+      role="slider"
+      tabIndex={0}
+      aria-label={`Ukuran ${isMenuSelected ? 'grup menu' : 'tulisan'} ${displayedSize}`}
+      aria-valuemin={isMenuSelected ? 70 : 8}
+      aria-valuemax={isMenuSelected ? 160 : 96}
+      aria-valuenow={isMenuSelected ? draft?.menuGroupSettings?.scale || 100 : settings.size || selectedTextSize || 16}
+      onPointerDown={(event) => isMenuSelected ? handleMenuResizeDown(event) : handleTextResizeDown(event, id)}
+      onPointerMove={(event) => isMenuSelected ? handleMenuResizeMove(event) : handleTextResizeMove(event, id)}
+      onPointerUp={(event) => isMenuSelected ? handleMenuResizeEnd(event) : handleTextResizeEnd(event, id)}
+      onPointerCancel={(event) => isMenuSelected ? handleMenuResizeEnd(event) : handleTextResizeEnd(event, id)}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+      }}
+      onKeyDown={(event) => {
+        if (!['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown'].includes(event.key)) return
+        event.preventDefault()
+        event.stopPropagation()
+        const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1
+        if (isMenuSelected) onUpdateMenuGroupSetting?.({ scale: Math.min(160, Math.max(70, (draft?.menuGroupSettings?.scale || 100) + direction * 5)) })
+        else resizeCoverText(id, direction * 2, Number.parseFloat(window.getComputedStyle(textElementRefs.current.get(id)).fontSize))
+      }}
+    ><span aria-hidden="true">↗</span><output>{displayedSize}</output></span>}</span>
   }
   const handleMenuPointerDown = (event) => {
     if (!editableText || event.button !== 0) return
@@ -211,7 +304,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     finishCenterSnap()
   }
   const handlePhotoPointerDown = (event) => {
-    if (!editableCover || !onPhotoTransform) return
+    if (!editableCover || !onPhotoTransform || !draft?.photo) return
     const element = event.currentTarget
     const rect = element.getBoundingClientRect()
     const gesture = photoGesture.current || { pointers: new Map() }
@@ -239,7 +332,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }
   const handlePhotoPointerMove = (event) => {
     const gesture = photoGesture.current
-    if (!editableCover || !gesture?.pointers.has(event.pointerId)) return
+    if (!editableCover || !draft?.photo || !gesture?.pointers.has(event.pointerId)) return
     gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (gesture.pointers.size > 1) {
       const [first, second] = gesture.pointers.values()
@@ -255,15 +348,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const deltaX = event.clientX - gesture.startX
     const deltaY = event.clientY - gesture.startY
     if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
-    if (gesture.moved && gesture.zoom > 100) {
+    if (gesture.moved) {
       const overflow = gesture.zoom / 100 - 1
-      const nextPhotoX = Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * overflow) * 100))
+      const positionRange = overflow > 0 ? overflow : 1
+      const nextPhotoX = Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * positionRange) * 100))
       const snappedPhotoX = Math.abs(nextPhotoX - 50) <= 3.5 ? 50 : nextPhotoX
       if (snappedPhotoX === 50) showCenterSnap()
       else clearCenterSnap()
       onPhotoTransform({
         photoX: snappedPhotoX,
-        photoY: Math.min(100, Math.max(0, gesture.photoY - deltaY / (gesture.height * overflow) * 100)),
+        photoY: Math.min(100, Math.max(0, gesture.photoY - deltaY / (gesture.height * positionRange) * 100)),
       })
     }
   }
@@ -282,7 +376,31 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       gesture.distance = 0
     } else if (!gesture.pointers.size) {
       photoGesture.current = null
+      if (!gesture.moved) onSelectCoverText?.('photo')
     }
+  }
+  const handlePhotoResizeDown = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    photoResizeGesture.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      zoom: draft?.photoZoom || 100,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handlePhotoResizeMove = (event) => {
+    const gesture = photoResizeGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId) return
+    event.preventDefault()
+    event.stopPropagation()
+    onPhotoTransform?.({ photoZoom: Math.min(250, Math.max(100, Math.round(gesture.zoom + (event.clientX - gesture.startX) / 2))) })
+  }
+  const handlePhotoResizeEnd = (event) => {
+    if (photoResizeGesture.current?.pointerId !== event.pointerId) return
+    event.preventDefault()
+    event.stopPropagation()
+    photoResizeGesture.current = null
   }
   const toggleMusic = async () => {
     if (!draft?.musicData) {
@@ -391,7 +509,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   </section>
 
   const portrait = <div
-    className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${editableCover && onPhotoTransform ? 'is-editable' : ''}`}
+    className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${editableCover && onPhotoTransform ? 'is-editable' : ''} ${editableCover && selectedCoverText === 'photo' ? 'is-selected' : ''}`}
     onPointerDown={handlePhotoPointerDown}
     onPointerMove={handlePhotoPointerMove}
     onPointerUp={handlePhotoPointerEnd}
@@ -411,6 +529,30 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <i className="portrait-person portrait-person-one" />
       <i className="portrait-person portrait-person-two" />
     </div>}
+    {editableCover && draft?.photo && selectedCoverText === 'photo' && <span
+      className="cover-resize-handle photo-resize-handle"
+      role="slider"
+      tabIndex={0}
+      aria-label={`Ukuran foto ${draft.photoZoom || 100}%`}
+      aria-valuemin="100"
+      aria-valuemax="250"
+      aria-valuenow={draft.photoZoom || 100}
+      onPointerDown={handlePhotoResizeDown}
+      onPointerMove={handlePhotoResizeMove}
+      onPointerUp={handlePhotoResizeEnd}
+      onPointerCancel={handlePhotoResizeEnd}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+      }}
+      onKeyDown={(event) => {
+        if (!['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown'].includes(event.key)) return
+        event.preventDefault()
+        event.stopPropagation()
+        const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 5 : -5
+        onPhotoTransform?.({ photoZoom: Math.min(250, Math.max(100, (draft?.photoZoom || 100) + delta)) })
+      }}
+    ><span aria-hidden="true">↗</span><output>{draft.photoZoom || 100}%</output></span>}
   </div>
 
   const coverDetails = <>

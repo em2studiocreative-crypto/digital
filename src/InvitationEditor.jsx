@@ -87,7 +87,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   }))
   const selectCoverText = (id) => {
     setSelectedCoverText(id)
-    setActivePanel('text')
+    setActivePanel(id === 'photo' ? 'photo' : 'text')
     setPanelOpen(true)
   }
   const updateCoverTextValue = (value) => {
@@ -108,17 +108,11 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       ...(effectiveSelectedCoverText.startsWith('menu-') ? { menuGroupSettings: {} } : {}),
     }
   })
-  const adjustPhoto = (key, delta, min, max, fallback) => setForm((current) => ({
-    ...current,
-    [key]: Math.min(max, Math.max(min, (current[key] ?? fallback) + delta)),
-  }))
   const palette = palettes.find((item) => item.id === form.palette) || palettes[0]
   const menuOrder = orderedMenu(form.menuOrder)
   const effectiveSelectedCoverText = selectedCoverText || 'couple'
   const selectedTextPart = coverTextParts.find((part) => part.id === effectiveSelectedCoverText) || coverTextParts[0]
   const selectedTextSettings = form.coverTextSettings?.[effectiveSelectedCoverText] || {}
-  const isMenuItemSelected = effectiveSelectedCoverText.startsWith('menu-')
-  const menuGroupSettings = form.menuGroupSettings || {}
   const selectedTextValue = selectedTextSettings.text ?? (({
     brand: 'UNDANGAN\nPERNIKAHAN',
     caption: 'HARI BAHAGIA KAMI',
@@ -226,10 +220,12 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       setPanelOpen(false)
       return
     }
+    if (panel === 'photo') setSelectedCoverText('photo')
     setActivePanel(panel)
     setPanelOpen(true)
   }
   const pickPhoto = () => {
+    setSelectedCoverText('photo')
     setActivePanel('photo')
     setPanelOpen(true)
     photoInput.current?.click()
@@ -580,7 +576,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <div className="studio-panel-content" ref={panelContent}>
       {activePanel === 'text' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
-          <header><span>01</span><div><h2>{selectedTextPart.label}</h2><p>Ubah teks, tarik langsung di pratinjau untuk menggeser, atau atur tampilannya di sini.</p></div></header>
+          <header><span>01</span><div><h2>{selectedTextPart.label}</h2><p>Ubah tulisan dan font di sini. Seret di pratinjau untuk memindahkan, atau gunakan pegangan panah untuk mengatur ukuran.</p></div></header>
           <label className="cover-text-field">
             <span>Isi tulisan</span>
             <textarea value={selectedTextValue} rows={effectiveSelectedCoverText === 'brand' || effectiveSelectedCoverText === 'greeting' ? 2 : 1} onChange={(event) => updateCoverTextValue(event.target.value)} />
@@ -591,34 +587,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
               {invitationFonts.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
             </select>
           </label>
-          <label className="cover-text-field cover-text-size">
-            <span>Ukuran tulisan {selectedTextSettings.size ? `${selectedTextSettings.size}px` : '— otomatis'}</span>
-            <input type="range" min="8" max="64" step="1" value={selectedTextSettings.size || 32} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { size: Number(event.target.value) })} />
-          </label>
-          <label className="cover-text-field cover-text-position">
-            <span>Geser mendatar <output>{selectedTextSettings.x || 0}px</output></span>
-            <input type="range" min="-100" max="100" step="1" value={selectedTextSettings.x || 0} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { x: Number(event.target.value) })} />
-          </label>
-          <label className="cover-text-field cover-text-position">
-            <span>Geser vertikal <output>{selectedTextSettings.y || 0}px</output></span>
-            <input type="range" min="-160" max="160" step="1" value={selectedTextSettings.y || 0} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { y: Number(event.target.value) })} />
-          </label>
-          {isMenuItemSelected && <section className="menu-group-transform-controls">
-            <h3>Atur empat tombol menu</h3>
-            <p>Geser salah satu tombol untuk memindahkan semuanya. Ukuran berubah dari titik pusat masing-masing tombol; susunannya tetap.</p>
-            <label className="cover-text-field">
-              <span>Ukuran setiap tombol {menuGroupSettings.scale || 100}%</span>
-              <input type="range" min="70" max="160" step="5" value={menuGroupSettings.scale || 100} onChange={(event) => updateMenuGroupSetting({ scale: Number(event.target.value) })} />
-            </label>
-            <label className="cover-text-field cover-text-position">
-              <span>Posisi mendatar grup <output>{menuGroupSettings.x || 0}px</output></span>
-              <input type="range" min="-120" max="120" step="1" value={menuGroupSettings.x || 0} onChange={(event) => updateMenuGroupSetting({ x: Number(event.target.value) })} />
-            </label>
-            <label className="cover-text-field cover-text-position">
-              <span>Posisi vertikal grup <output>{menuGroupSettings.y || 0}px</output></span>
-              <input type="range" min="-180" max="180" step="1" value={menuGroupSettings.y || 0} onChange={(event) => updateMenuGroupSetting({ y: Number(event.target.value) })} />
-            </label>
-          </section>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
       </div>}
@@ -691,33 +659,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           <header><span>01</span><div><h2>Foto sampul</h2><p>Tekan ikon Foto di navbar untuk menambahkan atau mengganti foto.</p></div></header>
           {photoStatus && <p className="photo-upload-status" role="status">{photoStatus}</p>}
           {form.photo && <>
-            <p className="photo-gesture-hint">Geser foto langsung di kanvas. Cubit dua jari untuk memperbesar atau memperkecil.</p>
-            <div className="photo-adjustments" role="group" aria-label="Atur posisi foto">
-              <div className="photo-adjustment">
-                <span>Perbesar</span>
-                <div className="photo-stepper">
-                  <button type="button" aria-label="Perkecil foto" disabled={(form.photoZoom || 100) <= 100} onClick={() => adjustPhoto('photoZoom', -5, 100, 250, 100)}>−</button>
-                  <output>{form.photoZoom || 100}%</output>
-                  <button type="button" aria-label="Perbesar foto" disabled={(form.photoZoom || 100) >= 250} onClick={() => adjustPhoto('photoZoom', 5, 100, 250, 100)}>+</button>
-                </div>
-              </div>
-              <div className="photo-adjustment">
-                <span>Geser kiri–kanan</span>
-                <div className="photo-stepper">
-                  <button type="button" aria-label="Geser foto ke kiri" disabled={(form.photoX ?? 50) <= 0} onClick={() => adjustPhoto('photoX', -5, 0, 100, 50)}>←</button>
-                  <output>{form.photoX ?? 50}%</output>
-                  <button type="button" aria-label="Geser foto ke kanan" disabled={(form.photoX ?? 50) >= 100} onClick={() => adjustPhoto('photoX', 5, 0, 100, 50)}>→</button>
-                </div>
-              </div>
-              <div className="photo-adjustment">
-                <span>Geser atas–bawah</span>
-                <div className="photo-stepper">
-                  <button type="button" aria-label="Geser foto ke atas" disabled={(form.photoY ?? 50) <= 0} onClick={() => adjustPhoto('photoY', -5, 0, 100, 50)}>↑</button>
-                  <output>{form.photoY ?? 50}%</output>
-                  <button type="button" aria-label="Geser foto ke bawah" disabled={(form.photoY ?? 50) >= 100} onClick={() => adjustPhoto('photoY', 5, 0, 100, 50)}>↓</button>
-                </div>
-              </div>
-            </div>
+            <p className="photo-gesture-hint">Ketuk foto untuk memilih, seret untuk menggeser, dan gunakan pegangan panah pada bingkai untuk mengubah ukuran.</p>
             <button className="unified-remove" type="button" onClick={() => { update('photo', ''); update('photoZoom', 100); update('photoX', 50); update('photoY', 50); setPhotoStatus('Foto dihapus.') }}>Hapus foto</button>
           </>}
           {uploadError && <p className="field-error" role="alert">{uploadError}</p>}
