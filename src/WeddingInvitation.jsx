@@ -53,6 +53,7 @@ function ResizeArrow() {
 
 const animationParticles = Array.from({ length: 18 }, (_, index) => ({
   x: `${(index * 47 + 11) % 100}%`,
+  y: `${10 + ((index * 29) % 78)}%`,
   delay: `${-((index * 173) % 950) / 100}s`,
   duration: `${9 + ((index * 7) % 7)}s`,
   size: `${10 + ((index * 13) % 10)}px`,
@@ -773,6 +774,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       className="wedding-animation-particle"
       style={{
         '--particle-x': particle.x,
+        '--particle-y': particle.y,
         '--particle-delay': particle.delay,
         '--particle-duration': particle.duration,
         '--particle-size': particle.size,

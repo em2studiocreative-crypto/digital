@@ -2744,6 +2744,7 @@
 }
 
 .wedding-cover {
+  position: relative;
   display: flex;
   width: min(100%, 520px);
   height: min(820px, calc(100dvh - 116px - env(safe-area-inset-bottom)));
@@ -2831,7 +2832,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wedding-cover-animation { display: none; }
+  .wedding-cover-animation .wedding-animation-particle {
+    top: var(--particle-y) !important;
+    bottom: auto !important;
+    animation: none !important;
+    opacity: .7;
+    transform: none;
+  }
 }
 
 .wedding-cover::after {
@@ -4086,7 +4093,7 @@
   pointer-events: none;
 }
 
-.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-scroll-content) {
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-scroll-content):not(.wedding-cover-animation) {
   position: relative;
   z-index: 1;
 }
