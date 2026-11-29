@@ -98,7 +98,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const editableText = editableCover && onSelectCoverText && onUpdateCoverTextSetting
   const textSettings = coverTextSettings || draft?.coverTextSettings || {}
   useEffect(() => {
-    if (!selectedCoverText || selectedCoverText.startsWith('menu-') || selectedCoverText === 'photo') return
+    if (!selectedCoverText || selectedCoverText === 'menu-group' || selectedCoverText === 'photo') return
     const element = textElementRefs.current.get(selectedCoverText)
     if (element) setSelectedTextSize(Math.round(Number.parseFloat(window.getComputedStyle(element).fontSize)))
   }, [selectedCoverText, textSettings])
@@ -277,10 +277,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       transform: `translate(${x}px, ${y}px)`,
     }
     const selected = editableText && selectedCoverText === id
-    const isMenuSelected = selected && isMenuText
-    const displayedSize = isMenuSelected
-      ? `${draft?.menuGroupSettings?.scale || 100}%`
-      : `${settings.size || selectedTextSize || 16}px`
+    const displayedSize = `${settings.size || selectedTextSize || 16}px`
     return <span
       ref={(element) => {
         if (element) textElementRefs.current.set(id, element)
@@ -360,7 +357,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         else onFocusCoverText?.(id)
       } : undefined}
     >{value}{selected && <span className="cover-resize-handle"><output>{displayedSize}</output>
-      <button
+      {!isMenuText && <button
         type="button"
         className="cover-text-move-handle"
         aria-label={`Geser tulisan ${id}`}
@@ -375,19 +372,19 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M12 12h.01" />
         </svg>
-      </button>
+      </button>}
       <span
       className="cover-resize-grip"
       role="slider"
       tabIndex={0}
-      aria-label={`Ukuran ${isMenuSelected ? 'grup menu' : 'tulisan'} ${displayedSize}`}
-      aria-valuemin={isMenuSelected ? 70 : 8}
-      aria-valuemax={isMenuSelected ? 160 : 96}
-      aria-valuenow={isMenuSelected ? draft?.menuGroupSettings?.scale || 100 : settings.size || selectedTextSize || 16}
-      onPointerDown={(event) => isMenuSelected ? handleMenuResizeDown(event) : handleTextResizeDown(event, id)}
-      onPointerMove={(event) => isMenuSelected ? handleMenuResizeMove(event) : handleTextResizeMove(event, id)}
-      onPointerUp={(event) => isMenuSelected ? handleMenuResizeEnd(event) : handleTextResizeEnd(event, id)}
-      onPointerCancel={(event) => isMenuSelected ? handleMenuResizeEnd(event) : handleTextResizeEnd(event, id)}
+      aria-label={`Ukuran tulisan ${displayedSize}`}
+      aria-valuemin="8"
+      aria-valuemax="96"
+      aria-valuenow={settings.size || selectedTextSize || 16}
+      onPointerDown={(event) => handleTextResizeDown(event, id)}
+      onPointerMove={(event) => handleTextResizeMove(event, id)}
+      onPointerUp={(event) => handleTextResizeEnd(event, id)}
+      onPointerCancel={(event) => handleTextResizeEnd(event, id)}
       onClick={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -397,8 +394,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         event.preventDefault()
         event.stopPropagation()
         const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1
-        if (isMenuSelected) onUpdateMenuGroupSetting?.({ scale: Math.min(160, Math.max(70, (draft?.menuGroupSettings?.scale || 100) + direction * 5)) })
-        else resizeCoverText(id, direction * 2, Number.parseFloat(window.getComputedStyle(textElementRefs.current.get(id)).fontSize))
+        resizeCoverText(id, direction * 2, Number.parseFloat(window.getComputedStyle(textElementRefs.current.get(id)).fontSize))
       }}
     ><ResizeArrow /></span></span>}</span>
   }
@@ -803,7 +799,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         key={item}
         data-menu-item={item}
         href={`#wedding-${item}`}
-        className={editableText && selectedCoverText === `menu-${item}` ? 'is-selected' : ''}
         style={editableCover ? {
           scale: `${(draft?.menuGroupSettings?.scale || 100) / 100}`,
           transformOrigin: 'center center',
