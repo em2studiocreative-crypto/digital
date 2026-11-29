@@ -543,14 +543,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         ref={previewCanvas}
         className="live-scroll studio-live-scroll is-full-preview"
         tabIndex={previewMode ? 0 : undefined}
-        aria-label={previewMode ? 'Pratinjau undangan. Ketuk untuk kembali ke editor atau tekan Escape.' : undefined}
+        aria-label={previewMode ? 'Pratinjau undangan. Gunakan tombol Preview atau Escape untuk kembali ke editor.' : undefined}
         onClickCapture={(event) => {
-          if (previewMode) {
-            event.preventDefault()
-            event.stopPropagation()
-            setPreviewMode(false)
-            return
-          }
+          if (previewMode) return
           if (selectedCoverText && selectedCoverText !== 'photo' && !event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
             clearCoverSelection()
             return
@@ -561,7 +556,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           clearCoverSelection()
         }}
         onKeyDownCapture={previewMode ? (event) => {
-          if (event.key === 'Escape') {
+          if (event.key === 'Escape' && !previewCanvas.current?.querySelector('.wedding-section-sheet')) {
             event.preventDefault()
             setPreviewMode(false)
           }
@@ -570,7 +565,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <WeddingInvitation
           couple={couple}
           draft={form}
-          opened={false}
+          opened={previewMode}
           editableCover={!previewMode}
           coverTextSettings={form.coverTextSettings}
           selectedCoverText={selectedCoverText}
