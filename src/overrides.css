@@ -3006,8 +3006,17 @@
   transition: background .2s ease, transform .2s ease;
 }
 
-.studio-live-scroll .wedding-cover.is-editing-cover .wedding-cover-menu a {
+.wedding-cover.is-editing-cover .wedding-cover-menu a {
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.studio-live-scroll .wedding-cover.is-editing-cover .wedding-cover-menu.is-group-selected {
+  position: relative;
+  outline: 1px dashed rgba(255, 224, 160, .95);
+  outline-offset: 4px;
 }
 
 .studio-live-scroll .wedding-cover.is-editing-cover .wedding-cover-menu a.is-selected {
@@ -4370,22 +4379,110 @@
   line-height: 1.45;
 }
 
+.photo-pinch-onboarding {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(22, 38, 29, .18), rgba(22, 38, 29, .56));
+  color: #fff8e9;
+  text-align: center;
+  pointer-events: none;
+  animation: photo-pinch-onboarding 4.8s ease both;
+}
+
+.photo-pinch-onboarding-title {
+  max-width: 220px;
+  font-size: clamp(12px, 3.4vw, 15px);
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 5px rgba(13, 23, 17, .72);
+}
+
+.photo-pinch-onboarding-gesture {
+  display: flex;
+  width: 108px;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+}
+
+.photo-pinch-finger {
+  display: grid;
+  width: 34px;
+  height: 40px;
+  place-items: center;
+  color: #fff2d6;
+  filter: drop-shadow(0 2px 3px rgba(13, 23, 17, .62));
+}
+
+.photo-pinch-finger svg {
+  width: 30px;
+  height: 36px;
+}
+
+.photo-pinch-finger-left {
+  animation: photo-pinch-left 1.15s ease-in-out 3;
+}
+
+.photo-pinch-finger-right {
+  transform: scaleX(-1);
+  animation: photo-pinch-right 1.15s ease-in-out 3;
+}
+
+.photo-pinch-onboarding-caption {
+  color: rgba(255, 248, 233, .86);
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 4px rgba(13, 23, 17, .72);
+}
+
+@keyframes photo-pinch-left {
+  0%, 100% { transform: translateX(13px) scale(.96); }
+  48%, 58% { transform: translateX(-13px) scale(1.04); }
+}
+
+@keyframes photo-pinch-right {
+  0%, 100% { transform: scaleX(-1) translateX(13px) scale(.96); }
+  48%, 58% { transform: scaleX(-1) translateX(-13px) scale(1.04); }
+}
+
+@keyframes photo-pinch-onboarding {
+  0% { opacity: 0; }
+  9%, 76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-pinch-onboarding,
+  .photo-pinch-finger-left,
+  .photo-pinch-finger-right {
+    animation: none;
+  }
+}
+
 .cover-text-editable {
   position: relative;
   display: inline-block;
   white-space: pre-line;
 }
 
-.cover-text-editable[role='button'] {
+.cover-text-editable[role='group'] {
   cursor: grab;
   touch-action: none;
 }
 
-.cover-text-editable[role='button']:active {
+.cover-text-editable[role='group']:active {
   cursor: grabbing;
 }
 
-.cover-text-editable[role='button']:focus-visible {
+.cover-text-editable[role='group']:focus-visible {
   outline: 2px solid #e3c184;
   outline-offset: 4px;
 }
@@ -4400,42 +4497,71 @@
 .cover-resize-handle {
   position: absolute;
   z-index: 8;
-  top: 50%;
-  right: -12px;
-  display: inline-flex;
-  min-width: 46px;
-  min-height: 24px;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 2px 6px;
-  border: 1px solid rgba(255, 247, 226, .9);
-  border-radius: 999px;
-  background: #b8935b;
-  box-shadow: 0 2px 8px rgba(27, 38, 29, .3);
-  color: #fffaf0;
-  cursor: nwse-resize;
-  font: 600 10px/1 'DM Sans', sans-serif;
+  inset: 0;
+  display: block;
+  pointer-events: none;
   touch-action: none;
-  transform: translate(50%, -50%);
   user-select: none;
 }
 
-.cover-resize-handle > span {
-  font-size: 15px;
-  line-height: .8;
+.cover-resize-grip {
+  position: absolute;
+  right: -27px;
+  bottom: -27px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255, 224, 160, .95);
+  cursor: nwse-resize;
+  filter: drop-shadow(0 1px 2px rgba(20, 30, 23, .95));
+  pointer-events: auto;
+  touch-action: none;
+  transition: color .16s ease, transform .16s ease;
+}
+
+.cover-resize-grip svg {
+  width: 19px;
+  height: 19px;
+  transform: rotate(0deg);
+}
+
+.cover-resize-grip:hover {
+  color: rgba(255, 224, 160, .95);
+  transform: translate(1px, 1px);
+}
+
+.cover-resize-grip:active {
+  transform: scale(.92);
 }
 
 .cover-resize-handle output {
-  color: inherit;
-  font-size: 9px;
+  position: absolute;
+  top: -17px;
+  left: -3px;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255, 224, 160, .95);
+  font: 650 10px/1 'DM Sans', sans-serif;
   font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 3px rgba(20, 30, 23, .95), 0 0 5px rgba(20, 30, 23, .55);
   white-space: nowrap;
+  pointer-events: none;
 }
 
-.cover-resize-handle:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+.cover-resize-grip:focus-visible {
+  outline: 1px solid rgba(255, 224, 160, .95);
+  outline-offset: -2px;
+  border-radius: 50%;
 }
 
 .wedding-portrait.is-editable.is-selected {
@@ -4445,8 +4571,7 @@
 }
 
 .photo-resize-handle {
-  right: 6px;
-  transform: translateY(-50%);
+  inset: 0;
 }
 
 .cover-text-field {

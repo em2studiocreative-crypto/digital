@@ -45,7 +45,13 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, rsvp, onRsvp, scrollableCover = false }) {
+function ResizeArrow() {
+  return <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M4 4 12 12M6 12h6V6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+}
+
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onSelectMenuGroup, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -195,6 +201,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         }
       } : undefined}
       onPointerDown={editableText && !isMenuText ? (event) => {
+        if (!selected) return
         event.preventDefault()
         event.stopPropagation()
         clearCenterSnap()
@@ -232,14 +239,19 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
         textGesture.current = null
         finishCenterSnap()
-        onSelectCoverText(id)
       } : undefined}
       onPointerCancel={editableText && !isMenuText ? () => {
         textGesture.current = null
         finishCenterSnap()
       } : undefined}
-      >{value}{selected && <span
-      className="cover-resize-handle"
+      onClick={editableText && !isMenuText && !selected ? (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onSelectCoverText(id)
+      } : undefined}
+    >{value}{selected && <span className="cover-resize-handle"><output>{displayedSize}</output>
+      <span
+      className="cover-resize-grip"
       role="slider"
       tabIndex={0}
       aria-label={`Ukuran ${isMenuSelected ? 'grup menu' : 'tulisan'} ${displayedSize}`}
@@ -262,10 +274,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         if (isMenuSelected) onUpdateMenuGroupSetting?.({ scale: Math.min(160, Math.max(70, (draft?.menuGroupSettings?.scale || 100) + direction * 5)) })
         else resizeCoverText(id, direction * 2, Number.parseFloat(window.getComputedStyle(textElementRefs.current.get(id)).fontSize))
       }}
-    ><span aria-hidden="true">↗</span><output>{displayedSize}</output></span>}</span>
+    ><ResizeArrow /></span></span>}</span>
   }
   const handleMenuPointerDown = (event) => {
-    if (!editableText || event.button !== 0) return
+    menuWasDragged.current = false
+    if (!editableCover || selectedCoverText !== 'menu-group' || event.button !== 0 || event.target.closest('.cover-text-editable')) return
     event.preventDefault()
     clearCenterSnap()
     const settings = draft?.menuGroupSettings || {}
@@ -304,7 +317,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     finishCenterSnap()
   }
   const handlePhotoPointerDown = (event) => {
-    if (!editableCover || !onPhotoTransform || !draft?.photo) return
+    if (editableCover && draft?.photo) onDismissPinchHint?.()
+    if (!editableCover || !onPhotoTransform || !draft?.photo || selectedCoverText !== 'photo') return
     const element = event.currentTarget
     const rect = element.getBoundingClientRect()
     const gesture = photoGesture.current || { pointers: new Map() }
@@ -376,8 +390,14 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       gesture.distance = 0
     } else if (!gesture.pointers.size) {
       photoGesture.current = null
-      if (!gesture.moved) onSelectCoverText?.('photo')
     }
+  }
+  const handlePhotoClick = (event) => {
+    onDismissPinchHint?.()
+    if (!editableCover || !draft?.photo || selectedCoverText === 'photo') return
+    event.preventDefault()
+    event.stopPropagation()
+    onSelectCoverText?.('photo')
   }
   const handlePhotoResizeDown = (event) => {
     event.preventDefault()
@@ -514,6 +534,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     onPointerMove={handlePhotoPointerMove}
     onPointerUp={handlePhotoPointerEnd}
     onPointerCancel={handlePhotoPointerEnd}
+    onClick={handlePhotoClick}
   >
     {draft?.photo ? <img
       src={draft.photo}
@@ -529,8 +550,21 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <i className="portrait-person portrait-person-one" />
       <i className="portrait-person portrait-person-two" />
     </div>}
-    {editableCover && draft?.photo && selectedCoverText === 'photo' && <span
-      className="cover-resize-handle photo-resize-handle"
+    {showPinchHint && draft?.photo && <div className="photo-pinch-onboarding" role="status" aria-live="polite">
+      <span className="photo-pinch-onboarding-title">Pilih foto, lalu cubit untuk zoom</span>
+      <span className="photo-pinch-onboarding-gesture" aria-hidden="true">
+        <span className="photo-pinch-finger photo-pinch-finger-left">
+          <svg viewBox="0 0 36 42" fill="none"><path d="M13 20V8a3 3 0 0 1 6 0v11-4a3 3 0 0 1 6 0v5-2a3 3 0 0 1 6 0v8c0 7-4 11-11 11h-2c-4 0-7-2-9-6l-3-5a2.5 2.5 0 0 1 4-3l3 3v-6Z" fill="currentColor" /></svg>
+        </span>
+        <span className="photo-pinch-finger photo-pinch-finger-right">
+          <svg viewBox="0 0 36 42" fill="none"><path d="M13 20V8a3 3 0 0 1 6 0v11-4a3 3 0 0 1 6 0v5-2a3 3 0 0 1 6 0v8c0 7-4 11-11 11h-2c-4 0-7-2-9-6l-3-5a2.5 2.5 0 0 1 4-3l3 3v-6Z" fill="currentColor" /></svg>
+        </span>
+      </span>
+      <span className="photo-pinch-onboarding-caption">Perbesar dan perkecil foto</span>
+    </div>}
+    {editableCover && draft?.photo && selectedCoverText === 'photo' && <span className="cover-resize-handle photo-resize-handle"><output>{draft.photoZoom || 100}%</output>
+      <span
+      className="cover-resize-grip"
       role="slider"
       tabIndex={0}
       aria-label={`Ukuran foto ${draft.photoZoom || 100}%`}
@@ -552,7 +586,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 5 : -5
         onPhotoTransform?.({ photoZoom: Math.min(250, Math.max(100, (draft?.photoZoom || 100) + delta)) })
       }}
-    ><span aria-hidden="true">↗</span><output>{draft.photoZoom || 100}%</output></span>}
+      ><ResizeArrow /></span></span>}
   </div>
 
   const coverDetails = <>
@@ -581,14 +615,41 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <div className="wedding-cover-scroll-content" role="region" aria-label="Informasi undangan" tabIndex={0}>{coverDetails}</div>
     </> : scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
     <nav
-      className="wedding-cover-menu"
+      className={`wedding-cover-menu ${editableCover && selectedCoverText === 'menu-group' ? 'is-group-selected' : ''}`}
       aria-label="Menu undangan"
       style={editableCover ? {
         translate: `${draft?.menuGroupSettings?.x || 0}px ${draft?.menuGroupSettings?.y || 0}px`,
       } : undefined}
     >
+      {editableCover && selectedCoverText === 'menu-group' && <span className="cover-resize-handle menu-group-resize-handle"><output>{draft?.menuGroupSettings?.scale || 100}%</output>
+        <span
+          className="cover-resize-grip"
+          role="slider"
+          tabIndex={0}
+          aria-label={`Ukuran grup menu ${draft?.menuGroupSettings?.scale || 100}%`}
+          aria-valuemin="70"
+          aria-valuemax="160"
+          aria-valuenow={draft?.menuGroupSettings?.scale || 100}
+          onPointerDown={handleMenuResizeDown}
+          onPointerMove={handleMenuResizeMove}
+          onPointerUp={handleMenuResizeEnd}
+          onPointerCancel={handleMenuResizeEnd}
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+          }}
+          onKeyDown={(event) => {
+            if (!['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown'].includes(event.key)) return
+            event.preventDefault()
+            event.stopPropagation()
+            const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1
+            onUpdateMenuGroupSetting?.({ scale: Math.min(160, Math.max(70, (draft?.menuGroupSettings?.scale || 100) + direction * 5)) })
+          }}
+        ><ResizeArrow /></span>
+      </span>}
       {menu.map((item) =>       <a
         key={item}
+        data-menu-item={item}
         href={`#wedding-${item}`}
         className={editableText && selectedCoverText === `menu-${item}` ? 'is-selected' : ''}
         style={editableCover ? {
@@ -599,6 +660,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         onPointerMove={editableCover ? handleMenuPointerMove : undefined}
         onPointerUp={editableCover ? handleMenuPointerEnd : undefined}
         onPointerCancel={editableCover ? handleMenuPointerEnd : undefined}
+        onContextMenu={editableCover ? (event) => event.preventDefault() : undefined}
         onClick={(event) => {
         if (editableText) {
           event.preventDefault()
@@ -606,7 +668,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
             menuWasDragged.current = false
             return
           }
-          onSelectCoverText(`menu-${item}`)
+          if (event.target.closest('.cover-text-editable')) onSelectCoverText(`menu-${item}`)
+          else onSelectMenuGroup?.()
           return
         }
         openSection(event, item)

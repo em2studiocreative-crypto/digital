@@ -34,6 +34,8 @@ const orderedMenu = (order) => {
   return [...ids.filter((id) => menuItems.some((item) => item.id === id)), ...menuItems.map((item) => item.id).filter((id) => !ids.includes(id))]
 }
 
+const pinchHintStorageKey = 'undanganku-pinch-preview-hint-seen'
+
 function Field({ id, label, value, onChange, type = 'text', placeholder, required = false, multiline = false }) {
   const Tag = multiline ? 'textarea' : 'input'
   return <label className={`unified-field ${value ? 'has-value' : ''}`} htmlFor={id}>
@@ -46,6 +48,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const [activePanel, setActivePanel] = useState('photo')
   const [panelOpen, setPanelOpen] = useState(false)
   const [previewMode, setPreviewMode] = useState(false)
+  const [showPinchHint, setShowPinchHint] = useState(false)
   const [selectedCoverText, setSelectedCoverText] = useState(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState('')
@@ -90,6 +93,10 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     setActivePanel(id === 'photo' ? 'photo' : 'text')
     setPanelOpen(true)
   }
+  const selectMenuGroup = () => {
+    setSelectedCoverText('menu-group')
+    setPanelOpen(false)
+  }
   const updateCoverTextValue = (value) => {
     updateCoverTextSetting(effectiveSelectedCoverText, { text: value })
     if (effectiveSelectedCoverText === 'couple') {
@@ -133,6 +140,36 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   useEffect(() => {
     if (previewMode) previewCanvas.current?.focus()
   }, [previewMode])
+
+  useEffect(() => {
+    if (!form.photo) return undefined
+    try {
+      if (window.sessionStorage.getItem(pinchHintStorageKey)) return undefined
+    } catch (error) {
+      console.warn('Tidak dapat membaca status petunjuk zoom foto:', error)
+    }
+
+    setShowPinchHint(true)
+    const timer = window.setTimeout(() => {
+      setShowPinchHint(false)
+      try {
+        window.sessionStorage.setItem(pinchHintStorageKey, 'true')
+      } catch (error) {
+        console.warn('Tidak dapat menyimpan status petunjuk zoom foto:', error)
+      }
+    }, 4800)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const dismissPinchHint = () => {
+    if (!showPinchHint) return
+    setShowPinchHint(false)
+    try {
+      window.sessionStorage.setItem(pinchHintStorageKey, 'true')
+    } catch (error) {
+      console.warn('Tidak dapat menyimpan status petunjuk zoom foto:', error)
+    }
+  }
 
   useEffect(() => {
     const positionPreviewButton = (left, top) => {
@@ -500,11 +537,19 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         className="live-scroll studio-live-scroll is-full-preview"
         tabIndex={previewMode ? 0 : undefined}
         aria-label={previewMode ? 'Pratinjau undangan. Ketuk untuk kembali ke editor atau tekan Escape.' : undefined}
-        onClickCapture={previewMode ? (event) => {
+        onClickCapture={(event) => {
+          if (previewMode) {
+            event.preventDefault()
+            event.stopPropagation()
+            setPreviewMode(false)
+            return
+          }
+          if (!panelOpen || event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait')) return
           event.preventDefault()
           event.stopPropagation()
-          setPreviewMode(false)
-        } : undefined}
+          setSelectedCoverText(null)
+          setPanelOpen(false)
+        }}
         onKeyDownCapture={previewMode ? (event) => {
           if (event.key === 'Escape') {
             event.preventDefault()
@@ -520,9 +565,12 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           coverTextSettings={form.coverTextSettings}
           selectedCoverText={selectedCoverText}
           onSelectCoverText={selectCoverText}
+          onSelectMenuGroup={selectMenuGroup}
           onUpdateCoverTextSetting={updateCoverTextSetting}
           onUpdateMenuGroupSetting={updateMenuGroupSetting}
           onPhotoTransform={updatePhotoTransform}
+          showPinchHint={showPinchHint && !panelOpen && !previewMode}
+          onDismissPinchHint={dismissPinchHint}
           onMusicSettings={() => openSettings('music')}
         />
       </div>
@@ -576,7 +624,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <div className="studio-panel-content" ref={panelContent}>
       {activePanel === 'text' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
-          <header><span>01</span><div><h2>{selectedTextPart.label}</h2><p>Ubah tulisan dan font di sini. Seret di pratinjau untuk memindahkan, atau gunakan pegangan panah untuk mengatur ukuran.</p></div></header>
+          <header><span>01</span><div><h2>{selectedTextPart.label}</h2><p>Ubah tulisan dan font di sini. Pilih bagian di pratinjau hingga garis muncul, lalu seret untuk memindahkan atau gunakan pegangan panah untuk mengatur ukuran.</p></div></header>
           <label className="cover-text-field">
             <span>Isi tulisan</span>
             <textarea value={selectedTextValue} rows={effectiveSelectedCoverText === 'brand' || effectiveSelectedCoverText === 'greeting' ? 2 : 1} onChange={(event) => updateCoverTextValue(event.target.value)} />
