@@ -124,24 +124,45 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     setSelectedTextSize(size)
     const selectedElement = textElementRefs.current.get(id)
     if (selectedElement) {
-      const beforeRects = new Map(
-        [...textElementRefs.current.entries()]
-          .filter(([otherId]) => otherId !== id && !otherId.startsWith('menu-'))
-          .map(([otherId, element]) => [otherId, element.getBoundingClientRect()]),
-      )
+      const gesture = textResizeGesture.current?.id === id ? textResizeGesture.current : null
       selectedElement.style.fontSize = `${size}px`
       const selectedRect = selectedElement.getBoundingClientRect()
-      for (const [otherId, element] of textElementRefs.current) {
-        const beforeRect = beforeRects.get(otherId)
-        if (!beforeRect) continue
-        const afterRect = element.getBoundingClientRect()
-        const overlapsResizedText = afterRect.top < selectedRect.bottom + 4
-          && afterRect.bottom > selectedRect.top - 4
-        const layoutShift = Math.round(beforeRect.top - afterRect.top)
-        if (!overlapsResizedText && layoutShift !== 0) {
-          const currentY = textSettings[otherId]?.y || 0
-          onUpdateCoverTextSetting(otherId, { y: currentY + layoutShift })
+      const neighbors = gesture?.neighbors || [...textElementRefs.current.entries()]
+        .filter(([otherId, element]) => {
+          if (otherId === id || otherId.startsWith('menu-')) return false
+          return element.getBoundingClientRect().top >= selectedRect.bottom
+        })
+        .map(([otherId, element]) => ({
+          id: otherId,
+          top: element.getBoundingClientRect().top,
+          left: element.getBoundingClientRect().left,
+          right: element.getBoundingClientRect().right,
+        }))
+
+      const placedNeighbors = []
+      for (const neighbor of neighbors) {
+        const element = textElementRefs.current.get(neighbor.id)
+        if (!element) continue
+        const currentRect = element.getBoundingClientRect()
+        const overlapsHorizontally = selectedRect.left < neighbor.right && selectedRect.right > neighbor.left
+        let targetTop = overlapsHorizontally
+          ? Math.max(neighbor.top, selectedRect.bottom + 4)
+          : neighbor.top
+        for (const placed of placedNeighbors) {
+          if (neighbor.left < placed.right && neighbor.right > placed.left) {
+            targetTop = Math.max(targetTop, placed.bottom + 4)
+          }
         }
+        const correction = Math.round(targetTop - currentRect.top)
+        if (correction !== 0) {
+          const currentY = textSettings[neighbor.id]?.y || 0
+          onUpdateCoverTextSetting(neighbor.id, { y: currentY + correction })
+        }
+        placedNeighbors.push({
+          left: neighbor.left,
+          right: neighbor.right,
+          bottom: targetTop + currentRect.height,
+        })
       }
     }
     onUpdateCoverTextSetting(id, { size })
@@ -151,7 +172,18 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.stopPropagation()
     const element = textElementRefs.current.get(id)
     const initialSize = Number.parseFloat(window.getComputedStyle(element).fontSize)
-    textResizeGesture.current = { id, pointerId: event.pointerId, startX: event.clientX, initialSize }
+    const selectedRect = element.getBoundingClientRect()
+    const neighbors = [...textElementRefs.current.entries()]
+      .filter(([otherId, otherElement]) => {
+        if (otherId === id || otherId.startsWith('menu-')) return false
+        return otherElement.getBoundingClientRect().top >= selectedRect.bottom
+      })
+      .map(([otherId, otherElement]) => {
+        const rect = otherElement.getBoundingClientRect()
+        return { id: otherId, top: rect.top, left: rect.left, right: rect.right, height: rect.height }
+      })
+      .sort((first, second) => first.top - second.top)
+    textResizeGesture.current = { id, pointerId: event.pointerId, startX: event.clientX, initialSize, neighbors }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
   const handleTextResizeMove = (event, id) => {
