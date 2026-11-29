@@ -17,6 +17,15 @@ const coverAnimations = [
   { id: 'sparkles', label: 'Kilau emas', detail: 'Kilau hangat muncul bergantian.', symbol: '✦' },
 ]
 
+const builtInSongs = [
+  {
+    id: 'lionel-richie-endless-love',
+    title: 'Endless Love',
+    artist: 'Lionel Richie & Shania Twain',
+    src: `${import.meta.env.BASE_URL}music/endless-love.mp3`,
+  },
+]
+
 const coverTextParts = [
   { id: 'brand', label: 'Judul undangan', fallback: 'UNDANGAN\nPERNIKAHAN' },
   { id: 'caption', label: 'Tulisan pada ilustrasi', fallback: 'HARI BAHAGIA KAMI' },
@@ -75,6 +84,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const photoInput = useRef(null)
   const guestNameInput = useRef(null)
   const audioInput = useRef(null)
+  const musicPreviewPlayer = useRef(null)
   const panelContent = useRef(null)
   const previewCanvas = useRef(null)
   const toolRail = useRef(null)
@@ -84,6 +94,24 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const previewPositionRef = useRef(null)
   const [previewPosition, setPreviewPosition] = useState(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const stopMusicPreview = () => {
+    const player = musicPreviewPlayer.current
+    if (!player) return
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  }
+  const playBuiltInSong = (song) => {
+    const player = musicPreviewPlayer.current
+    if (!player) return
+    player.pause()
+    player.src = song.src
+    player.load()
+    player.play().catch((error) => {
+      console.error('Gagal memutar pratinjau lagu:', error)
+      setUploadError('Lagu tidak dapat diputar. Coba pilih lagu lain.')
+    })
+  }
   const updatePhotoTransform = (transform) => setForm((current) => ({ ...current, ...transform }))
   const updateCoverTextSetting = (id, changes) => setForm((current) => ({
     ...current,
@@ -503,6 +531,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
+    stopMusicPreview()
     if (!file.type.startsWith('audio/')) {
       setUploadError('Pilih file musik dengan format audio.')
       return
@@ -519,6 +548,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       }
       update('musicData', reader.result)
       update('musicName', file.name)
+      update('musicTrackId', '')
       update('music', 'custom')
       setUploadError('')
     }
@@ -779,13 +809,49 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <section className="unified-section">
           <header><span>♪</span><div><h2>Musik undangan</h2><p>Tambahkan lagu milikmu untuk diputar saat undangan dibuka.</p></div></header>
           <div className="music-choice">
-            <label><input type="radio" name="music" checked={(form.music || 'none') === 'none'} onChange={() => { update('music', 'none'); update('musicData', ''); update('musicName', '') }} /><span><strong>Tanpa musik</strong><small>Undangan dibuka tanpa suara.</small></span></label>
-            <label><input type="radio" name="music" checked={form.music === 'custom'} onChange={() => audioInput.current?.click()} /><span><strong>Lagu sendiri</strong><small>{form.musicName || 'Pilih file musik dari perangkat.'}</small></span></label>
+            <label><input type="radio" name="music" checked={(form.music || 'none') === 'none'} onChange={() => { stopMusicPreview(); update('music', 'none'); update('musicData', ''); update('musicName', ''); update('musicTrackId', ''); setUploadError('') }} /><span><strong>Tanpa musik</strong><small>Undangan dibuka tanpa suara.</small></span></label>
+            <label><input type="radio" name="music" checked={form.music === 'custom'} onChange={() => {
+              stopMusicPreview()
+              update('music', 'custom')
+              update('musicData', '')
+              update('musicName', '')
+              update('musicTrackId', '')
+              setUploadError('')
+              audioInput.current?.click()
+            }} /><span><strong>Lagu sendiri</strong><small>{form.music === 'custom' && form.musicName ? form.musicName : 'Pilih file musik dari perangkat.'}</small></span></label>
+            <label><input type="radio" name="music" checked={form.music === 'catalog'} onChange={() => {
+              const song = builtInSongs.find((item) => item.id === form.musicTrackId) || builtInSongs[0]
+              update('music', 'catalog')
+              update('musicTrackId', song.id)
+              update('musicData', song.src)
+              update('musicName', `${song.artist} - ${song.title}`)
+              setUploadError('')
+              playBuiltInSong(song)
+            }} /><span><strong>Pilih lagu</strong><small>Pilih lagu yang disediakan aplikasi.</small></span></label>
           </div>
           <input ref={audioInput} type="file" accept="audio/*" hidden onChange={handleAudio} />
-          {form.musicData && <audio className="unified-audio-player" controls src={form.musicData}>Browser tidak mendukung pemutar audio.</audio>}
+          {form.music === 'catalog' && <div className="music-library" role="group" aria-label="Katalog lagu aplikasi">
+            {builtInSongs.map((song) => <button
+              key={song.id}
+              type="button"
+              className={`music-library-track ${form.musicTrackId === song.id ? 'active' : ''}`}
+              aria-pressed={form.musicTrackId === song.id}
+              onClick={() => {
+                update('music', 'catalog')
+                update('musicTrackId', song.id)
+                update('musicData', song.src)
+                update('musicName', `${song.artist} - ${song.title}`)
+                setUploadError('')
+                playBuiltInSong(song)
+              }}
+            >
+              <span className="music-library-note" aria-hidden="true">♪</span>
+              <span><strong>{song.title}</strong><small>{song.artist}</small></span>
+              <span className="music-library-check" aria-hidden="true">{form.musicTrackId === song.id ? '✓' : ''}</span>
+            </button>)}
+          </div>}
+          <audio ref={musicPreviewPlayer} className="music-preview-audio" preload="none" onError={() => setUploadError('Musik tidak dapat dimuat. Periksa file atau lagu yang dipilih.')} />
           {uploadError && <p className="field-error" role="alert">{uploadError}</p>}
-          <p className="unified-note">File musik maksimal 10 MB dan tersimpan bersama rancangan pada sesi ini.</p>
         </section>
       </div>}
 
