@@ -3915,6 +3915,33 @@
   cursor: grabbing;
 }
 
+.studio-screen .studio-live-scroll.is-full-preview .wedding-cover.is-editing-cover > .wedding-cover-center-guide {
+  position: absolute;
+  display: block;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dashed color-mix(in srgb, var(--invite-accent), transparent 16%);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .48));
+  pointer-events: none;
+}
+
+.wedding-cover-center-guide > span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  padding: 3px 5px;
+  border-radius: 0 5px 5px 0;
+  background: color-mix(in srgb, var(--invite-paper), transparent 12%);
+  color: var(--invite-ink);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
 @keyframes studio-overlay-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -4186,8 +4213,7 @@
   display: none;
 }
 
-.studio-tool-rail button,
-.studio-rail-reopen {
+.studio-tool-rail button {
   display: flex;
   min-width: 0;
   min-height: 48px;
@@ -4210,24 +4236,13 @@
   color: #1d5b47;
 }
 
-.studio-tool-rail button:active,
-.studio-rail-reopen:active {
+.studio-tool-rail button:active {
   transform: scale(.96);
 }
 
-.studio-tool-rail button:focus-visible,
-.studio-rail-reopen:focus-visible {
+.studio-tool-rail button:focus-visible {
   outline: 2px solid #b8935b;
   outline-offset: 2px;
-}
-
-.studio-tool-rail .studio-rail-hide {
-  min-height: 32px;
-  color: #68766d;
-}
-
-.studio-rail-hide svg {
-  transform: rotate(180deg);
 }
 
 .studio-tool-rail .studio-rail-divider {
@@ -4246,21 +4261,75 @@
   opacity: .65;
 }
 
-.studio-rail-reopen {
-  position: absolute;
-  z-index: 9;
-  top: max(88px, calc(env(safe-area-inset-top) + 80px));
-  left: 8px;
-  width: 42px;
-  height: 42px;
-  border: 1px solid rgba(38, 60, 48, .12);
-  border-radius: 14px;
-  background: rgba(247, 245, 239, .94);
-  box-shadow: 0 6px 20px rgba(20, 32, 25, .14);
+.studio-preview-toggle {
+  position: fixed;
+  z-index: 11;
+  top: max(74px, calc(env(safe-area-inset-top) + 66px));
+  left: max(8px, calc((100% - 600px) / 2 + 8px));
+  display: flex;
+  width: 84px;
+  min-height: 84px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 8px;
+  border: 1px solid rgba(255, 255, 255, .68);
+  border-radius: 999px;
+  background: rgba(247, 245, 239, .76);
+  box-shadow: 0 6px 20px rgba(20, 32, 25, .16), inset 0 1px rgba(255, 255, 255, .5);
+  color: #1d5b47;
+  font-size: 11px;
+  font-weight: 650;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+
+.studio-preview-toggle:active {
+  cursor: grabbing;
+  transform: scale(.97);
+}
+
+.studio-preview-toggle:hover {
+  background: rgba(247, 245, 239, .9);
+  box-shadow: 0 8px 24px rgba(20, 32, 25, .2), inset 0 1px rgba(255, 255, 255, .62);
+}
+
+.studio-preview-toggle:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 3px;
+}
+
+.studio-preview-toggle.is-floating {
+  background: rgba(247, 245, 239, .48);
+  opacity: .76;
+}
+
+.studio-preview-toggle.is-floating:hover,
+.studio-preview-toggle.is-floating:focus-visible {
+  background: rgba(247, 245, 239, .84);
+  opacity: 1;
 }
 
 .studio-screen.tools-hidden {
   --studio-rail-width: 0px;
+}
+
+.studio-screen.is-preview-mode .studio-back-button {
+  display: none;
+}
+
+.studio-screen.is-preview-mode .studio-live-scroll {
+  cursor: pointer;
+}
+
+.studio-screen.is-preview-mode .studio-live-scroll:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: -3px;
 }
 
 .studio-panel-overlay,
@@ -4354,6 +4423,84 @@
   color: #6a756c;
   font-size: 11px;
   line-height: 1.45;
+}
+
+.cover-text-editable {
+  position: relative;
+  display: inline-block;
+  white-space: pre-line;
+}
+
+.cover-text-editable[role='button'] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cover-text-editable[role='button']:active {
+  cursor: grabbing;
+}
+
+.cover-text-editable[role='button']:focus-visible {
+  outline: 2px solid #e3c184;
+  outline-offset: 4px;
+}
+
+.cover-text-editable.is-selected {
+  outline: 1px dashed rgba(255, 224, 160, .95);
+  outline-offset: 4px;
+  border-radius: 2px;
+  background: rgba(184, 147, 91, .12);
+}
+
+.cover-text-field {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  color: #3d4c40;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.cover-text-field textarea {
+  width: 100%;
+  min-height: 44px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid #dfe5dc;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #263c30;
+  font: 500 13px/1.45 'DM Sans', sans-serif;
+}
+
+.cover-text-field textarea:focus {
+  border-color: #9bab91;
+  box-shadow: 0 0 0 3px rgba(155, 171, 145, .16);
+}
+
+.cover-text-field input[type='range'] {
+  width: 100%;
+  accent-color: #b8935b;
+}
+
+.cover-text-field output {
+  float: right;
+  color: #788176;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.cover-text-reset {
+  min-height: 38px;
+  margin-top: 14px;
+  padding: 0 13px;
+  border: 1px solid #dfe5dc;
+  border-radius: 10px;
+  background: #fff;
+  color: #536258;
+  font-size: 11px;
+  font-weight: 650;
 }
 
 .wedding-cover .wedding-portrait.is-editable {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import WeddingInvitation from './WeddingInvitation.jsx'
+import { invitationFonts } from './lib/invitationFonts.js'
 
 const palettes = [
   { id: 'forest', label: 'Rimbun', paper: '#f3eddf', ink: '#263c30', accent: '#b8935b' },
@@ -8,13 +9,17 @@ const palettes = [
   { id: 'rose', label: 'Mawar', paper: '#f2e8e5', ink: '#694d52', accent: '#b78477' },
 ]
 
-const fontOptions = [
-  { id: 'anggun', label: 'Anggun', family: "'Playfair Display', serif", sample: 'Andry & Avni', description: 'Elegan dan lembut' },
-  { id: 'klasik', label: 'Klasik', family: "'Cormorant Garamond', serif", sample: 'Andry & Avni', description: 'Serif berkarakter' },
-  { id: 'romantis', label: 'Romantis', family: "'Lora', serif", sample: 'Andry & Avni', description: 'Hangat dan akrab' },
-  { id: 'kaligrafi', label: 'Kaligrafi', family: "'Great Vibes', cursive", sample: 'Andry & Avni', description: 'Sentuhan tulisan tangan' },
-  { id: 'mewah', label: 'Mewah', family: "'Cinzel', serif", sample: 'ANDRY & AVNI', description: 'Tegas dan berkelas' },
-  { id: 'modern', label: 'Modern', family: "'DM Sans', sans-serif", sample: 'Andry & Avni', description: 'Bersih dan sederhana' },
+const coverTextParts = [
+  { id: 'brand', label: 'Judul undangan', fallback: 'UNDANGAN\nPERNIKAHAN' },
+  { id: 'caption', label: 'Tulisan pada ilustrasi', fallback: 'HARI BAHAGIA KAMI' },
+  { id: 'initials', label: 'Inisial pasangan' },
+  { id: 'couple', label: 'Nama pasangan' },
+  { id: 'date', label: 'Tanggal acara' },
+  { id: 'greeting', label: 'Sapaan tamu' },
+  { id: 'menu-acara', label: 'Menu Acara' },
+  { id: 'menu-keluarga', label: 'Menu Keluarga' },
+  { id: 'menu-peta', label: 'Menu Peta' },
+  { id: 'menu-doa', label: 'Menu Doa' },
 ]
 
 const menuItems = [
@@ -40,7 +45,8 @@ function Field({ id, label, value, onChange, type = 'text', placeholder, require
 export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, Icon, VenueMapPicker }) {
   const [activePanel, setActivePanel] = useState('photo')
   const [panelOpen, setPanelOpen] = useState(false)
-  const [navOpen, setNavOpen] = useState(true)
+  const [previewMode, setPreviewMode] = useState(false)
+  const [selectedCoverText, setSelectedCoverText] = useState(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState('')
   const [shareLinkBase, setShareLinkBase] = useState('')
@@ -59,18 +65,151 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const guestNameInput = useRef(null)
   const audioInput = useRef(null)
   const panelContent = useRef(null)
+  const previewCanvas = useRef(null)
+  const toolRail = useRef(null)
+  const previewButton = useRef(null)
+  const previewDrag = useRef(null)
+  const previewWasDragged = useRef(false)
+  const previewPositionRef = useRef(null)
+  const [previewPosition, setPreviewPosition] = useState(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
   const updatePhotoTransform = (transform) => setForm((current) => ({ ...current, ...transform }))
+  const updateCoverTextSetting = (id, changes) => setForm((current) => ({
+    ...current,
+    coverTextSettings: {
+      ...current.coverTextSettings,
+      [id]: { ...current.coverTextSettings?.[id], ...changes },
+    },
+  }))
+  const selectCoverText = (id) => {
+    setSelectedCoverText(id)
+    setActivePanel('text')
+    setPanelOpen(true)
+  }
+  const updateCoverTextValue = (value) => {
+    updateCoverTextSetting(effectiveSelectedCoverText, { text: value })
+    if (effectiveSelectedCoverText === 'couple') {
+      const [groomNickname, brideNickname] = value.split('&').map((name) => name.trim())
+      if (groomNickname && brideNickname) {
+        setForm((current) => ({ ...current, groomNickname, brideNickname }))
+      }
+    }
+  }
+  const resetCoverTextStyle = () => setForm((current) => {
+    const coverTextSettings = { ...current.coverTextSettings }
+    delete coverTextSettings[effectiveSelectedCoverText]
+    return { ...current, coverTextSettings }
+  })
   const adjustPhoto = (key, delta, min, max, fallback) => setForm((current) => ({
     ...current,
     [key]: Math.min(max, Math.max(min, (current[key] ?? fallback) + delta)),
   }))
   const palette = palettes.find((item) => item.id === form.palette) || palettes[0]
   const menuOrder = orderedMenu(form.menuOrder)
+  const effectiveSelectedCoverText = selectedCoverText || 'couple'
+  const selectedTextPart = coverTextParts.find((part) => part.id === effectiveSelectedCoverText) || coverTextParts[0]
+  const selectedTextSettings = form.coverTextSettings?.[effectiveSelectedCoverText] || {}
+  const selectedTextValue = selectedTextSettings.text ?? (({
+    brand: 'UNDANGAN\nPERNIKAHAN',
+    caption: 'HARI BAHAGIA KAMI',
+    initials: `${(form.groomNickname || form.groom || 'M')[0] || 'M'} & ${(form.brideNickname || form.bride || 'M')[0] || 'M'}`,
+    couple: `${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}`,
+    date: form.eventDate ? new Date(`${form.eventDate}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Tanggal acara',
+    greeting: form.guestMessage || `Kepada Yth. ${form.guestName || 'Nama tamu'}`,
+    'menu-acara': 'Acara',
+    'menu-keluarga': 'Keluarga',
+    'menu-peta': 'Peta',
+    'menu-doa': 'Doa',
+  })[effectiveSelectedCoverText] || '')
 
   useEffect(() => {
     if (panelOpen && panelContent.current) panelContent.current.scrollTop = 0
   }, [activePanel, panelOpen])
+
+  useEffect(() => {
+    if (previewMode) previewCanvas.current?.focus()
+  }, [previewMode])
+
+  useEffect(() => {
+    const positionPreviewButton = (left, top) => {
+      const button = previewButton.current
+      if (!button) return
+      const rect = button.getBoundingClientRect()
+      const margin = 8
+      const next = {
+        left: Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - rect.width - margin)),
+        top: Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - rect.height - margin)),
+      }
+      previewPositionRef.current = next
+      setPreviewPosition(next)
+    }
+
+    const syncPosition = () => {
+      if (previewPositionRef.current) {
+        positionPreviewButton(previewPositionRef.current.left, previewPositionRef.current.top)
+        return
+      }
+      const rail = toolRail.current
+      const button = previewButton.current
+      if (!rail || !button) return
+      const railRect = rail.getBoundingClientRect()
+      const buttonRect = button.getBoundingClientRect()
+      positionPreviewButton(railRect.left + (railRect.width - buttonRect.width) / 2, railRect.bottom + 10)
+    }
+
+    syncPosition()
+    window.addEventListener('resize', syncPosition)
+    return () => window.removeEventListener('resize', syncPosition)
+  }, [])
+
+  const handlePreviewPointerDown = (event) => {
+    if (event.button !== 0) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    previewDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: rect.left,
+      top: rect.top,
+      moved: false,
+    }
+    previewWasDragged.current = false
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handlePreviewPointerMove = (event) => {
+    const drag = previewDrag.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const deltaX = event.clientX - drag.startX
+    const deltaY = event.clientY - drag.startY
+    if (Math.hypot(deltaX, deltaY) > 4) drag.moved = true
+    if (!drag.moved) return
+    const button = previewButton.current
+    if (!button) return
+    const rect = button.getBoundingClientRect()
+    const margin = 8
+    const next = {
+      left: Math.min(Math.max(margin, drag.left + deltaX), Math.max(margin, window.innerWidth - rect.width - margin)),
+      top: Math.min(Math.max(margin, drag.top + deltaY), Math.max(margin, window.innerHeight - rect.height - margin)),
+    }
+    previewPositionRef.current = next
+    setPreviewPosition(next)
+  }
+  const handlePreviewPointerEnd = (event) => {
+    const drag = previewDrag.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    previewWasDragged.current = drag.moved
+    previewDrag.current = null
+  }
+  const handlePreviewClick = (event) => {
+    if (previewWasDragged.current) {
+      event.preventDefault()
+      event.stopPropagation()
+      previewWasDragged.current = false
+      return
+    }
+    setPanelOpen(false)
+    setPreviewMode((current) => !current)
+  }
 
   const openSettings = (panel) => {
     if (panelOpen && activePanel === panel) {
@@ -85,11 +224,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     setPanelOpen(true)
     photoInput.current?.click()
   }
-  const editNames = (groomNickname, brideNickname) => setForm((current) => ({
-    ...current,
-    groomNickname,
-    brideNickname,
-  }))
   const makeShareUrl = (baseUrl, guestName = form.guestName) => {
     if (!baseUrl) return ''
     const url = new URL(baseUrl)
@@ -351,26 +485,44 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
   const couple = `${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}`
 
-  return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''} ${navOpen ? '' : 'tools-hidden'}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink }}>
+  return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''} ${previewMode ? 'is-preview-mode' : ''}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink }}>
     <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handlePhoto} />
-    <div className={`studio-canvas ${navOpen ? '' : 'tools-hidden'}`}>
+    <div className="studio-canvas">
       <button type="button" className="studio-back-button" onClick={onBack} disabled={saving} aria-label="Kembali ke beranda"><Icon name="back" size={19} /></button>
-      <div className="live-scroll studio-live-scroll is-full-preview">
+      <div
+        ref={previewCanvas}
+        className="live-scroll studio-live-scroll is-full-preview"
+        tabIndex={previewMode ? 0 : undefined}
+        aria-label={previewMode ? 'Pratinjau undangan. Ketuk untuk kembali ke editor atau tekan Escape.' : undefined}
+        onClickCapture={previewMode ? (event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          setPreviewMode(false)
+        } : undefined}
+        onKeyDownCapture={previewMode ? (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            setPreviewMode(false)
+          }
+        } : undefined}
+      >
         <WeddingInvitation
           couple={couple}
           draft={form}
           opened={false}
-          editableCover
-          onEditNames={editNames}
+          editableCover={!previewMode}
+          coverTextSettings={form.coverTextSettings}
+          selectedCoverText={selectedCoverText}
+          onSelectCoverText={selectCoverText}
+          onUpdateCoverTextSetting={updateCoverTextSetting}
           onPhotoTransform={updatePhotoTransform}
           onMusicSettings={() => openSettings('music')}
         />
       </div>
     </div>
 
-    {navOpen
-      ? <nav className="studio-tool-rail" aria-label="Alat undangan">
-        <button type="button" className="studio-rail-hide" onClick={() => setNavOpen(false)} aria-label="Sembunyikan menu alat"><Icon name="chevron" size={17} /></button>
+    {!previewMode
+      ? <nav ref={toolRail} className="studio-tool-rail" aria-label="Alat undangan">
         {[
           ['photo', 'Foto', 'camera'],
           ['data', 'Isi', 'file'],
@@ -386,12 +538,28 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           <Icon name={saving ? 'clock' : 'save'} size={21} />
         </button>
       </nav>
-      : <button type="button" className="studio-rail-reopen" onClick={() => setNavOpen(true)} aria-label="Tampilkan menu alat"><Icon name="chevron" size={18} /></button>}
+      : null}
+    <button
+      ref={previewButton}
+      type="button"
+      className={`studio-preview-toggle ${previewMode ? 'is-floating' : ''}`}
+      style={previewPosition ? { left: `${previewPosition.left}px`, top: `${previewPosition.top}px` } : undefined}
+      onPointerDown={handlePreviewPointerDown}
+      onPointerMove={handlePreviewPointerMove}
+      onPointerUp={handlePreviewPointerEnd}
+      onPointerCancel={handlePreviewPointerEnd}
+      onClick={handlePreviewClick}
+      aria-label={previewMode ? 'Kembali ke editor' : 'Lihat pratinjau layar penuh'}
+      aria-pressed={previewMode}
+      title={previewMode ? 'Geser tombol untuk memindahkan, atau ketuk untuk kembali ke editor' : 'Geser tombol untuk memindahkan, atau ketuk untuk melihat pratinjau'}
+    >
+      <Icon name="eye" size={19} /><span>Preview</span>
+    </button>
 
     {panelOpen && <div className="studio-panel-overlay" role="presentation" onClick={() => { if (!saving) setPanelOpen(false) }}>
       <section className="studio-settings-panel" role="dialog" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
         <header className="studio-panel-header">
-          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', font: 'Pilih font', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
+          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{activePanel === 'text' ? `Edit ${selectedTextPart.label.toLowerCase()}` : ({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', font: 'Pilih font', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
           <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving} aria-label="Tutup popup">
             <Icon name="close" size={18} />
           </button>
@@ -399,6 +567,35 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
         {formError && <p className="field-error unified-form-error studio-inline-error" role="alert">{formError}</p>}
         <div className="studio-panel-content" ref={panelContent}>
+      {activePanel === 'text' && <div className="unified-panel" role="tabpanel">
+        <section className="unified-section">
+          <header><span>01</span><div><h2>{selectedTextPart.label}</h2><p>Ubah teks, tarik langsung di pratinjau untuk menggeser, atau atur tampilannya di sini.</p></div></header>
+          <label className="cover-text-field">
+            <span>Isi tulisan</span>
+            <textarea value={selectedTextValue} rows={effectiveSelectedCoverText === 'brand' || effectiveSelectedCoverText === 'greeting' ? 2 : 1} onChange={(event) => updateCoverTextValue(event.target.value)} />
+          </label>
+          <label className="unified-select-label">Jenis font
+            <select value={selectedTextSettings.fontStyle || ''} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { fontStyle: event.target.value || null })}>
+              <option value="">Ikuti font sampul ({invitationFonts.find((font) => font.id === (form.fontStyle || 'anggun'))?.label || 'Anggun'})</option>
+              {invitationFonts.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
+            </select>
+          </label>
+          <label className="cover-text-field cover-text-size">
+            <span>Ukuran tulisan {selectedTextSettings.size ? `${selectedTextSettings.size}px` : '— otomatis'}</span>
+            <input type="range" min="8" max="64" step="1" value={selectedTextSettings.size || 32} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { size: Number(event.target.value) })} />
+          </label>
+          <label className="cover-text-field cover-text-position">
+            <span>Geser mendatar <output>{selectedTextSettings.x || 0}px</output></span>
+            <input type="range" min="-100" max="100" step="1" value={selectedTextSettings.x || 0} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { x: Number(event.target.value) })} />
+          </label>
+          <label className="cover-text-field cover-text-position">
+            <span>Geser vertikal <output>{selectedTextSettings.y || 0}px</output></span>
+            <input type="range" min="-160" max="160" step="1" value={selectedTextSettings.y || 0} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { y: Number(event.target.value) })} />
+          </label>
+          <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
+        </section>
+      </div>}
+
       {activePanel === 'data' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
           <header><span>01</span><div><h2>Nama pasangan</h2><p>Nama yang akan tampil di undangan.</p></div></header>
@@ -504,7 +701,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <section className="unified-section">
           <header><span>01</span><div><h2>Gaya tulisan undangan</h2><p>Pilih font yang paling sesuai dengan cerita kalian.</p></div></header>
           <div className="font-options" role="group" aria-label="Pilih font undangan">
-            {fontOptions.map((option) => <button
+            {invitationFonts.map((option) => <button
               key={option.id}
               type="button"
               className={`font-option ${form.fontStyle === option.id ? 'active' : ''}`}

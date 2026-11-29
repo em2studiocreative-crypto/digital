@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { invitationFonts } from './lib/invitationFonts.js'
 
 function formatDate(value) {
   if (!value) return ''
@@ -44,16 +45,13 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, onEditNames, editableCover = false, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onUpdateCoverTextSetting, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
-  const nameInput = useRef(null)
   const photoGesture = useRef(null)
-  const cancelNameEdit = useRef(false)
+  const textGesture = useRef(null)
   const [musicPlaying, setMusicPlaying] = useState(false)
-  const [editingNames, setEditingNames] = useState(false)
-  const [nameDraft, setNameDraft] = useState(couple)
   const palettes = {
     forest: ['#f3eddf', '#263c30', '#b8935b'],
     ivory: ['#f7f4ec', '#544b3e', '#a7895e'],
@@ -78,21 +76,65 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const initials = `${firstName[0] || 'M'} & ${secondName[0] || 'M'}`
   const menu = Array.isArray(draft?.menuOrder) ? draft.menuOrder : ['acara', 'keluarga', 'peta', 'doa']
   const menuLabels = { acara: 'Acara', keluarga: 'Keluarga', peta: 'Peta', doa: 'Doa' }
-  useEffect(() => {
-    if (!editingNames) setNameDraft(couple)
-  }, [couple, editingNames])
-  useEffect(() => {
-    if (editingNames) nameInput.current?.focus()
-  }, [editingNames])
-  const finishNameEdit = () => {
-    if (cancelNameEdit.current) {
-      cancelNameEdit.current = false
-      setEditingNames(false)
-      return
+  const editableText = editableCover && onSelectCoverText && onUpdateCoverTextSetting
+  const textSettings = coverTextSettings || draft?.coverTextSettings || {}
+  const renderCoverText = (id, value, className = '') => {
+    const isMenuText = id.startsWith('menu-')
+    const settings = textSettings[id] || {}
+    const font = invitationFonts.find((option) => option.id === settings.fontStyle)
+    const x = settings.x || 0
+    const y = settings.y || 0
+    const textStyle = {
+      ...(settings.size ? { fontSize: `${settings.size}px` } : {}),
+      ...(font ? { fontFamily: font.family } : {}),
+      transform: `translate(${x}px, ${y}px)`,
     }
-    const [groomName, brideName] = nameDraft.split('&').map((name) => name.trim())
-    if (groomName && brideName) onEditNames?.(groomName, brideName)
-    setEditingNames(false)
+    return <span
+      className={`cover-text-editable ${className} ${selectedCoverText === id ? 'is-selected' : ''}`}
+      style={textStyle}
+      role={editableText && !isMenuText ? 'button' : undefined}
+      tabIndex={editableText && !isMenuText ? 0 : undefined}
+      aria-label={editableText && !isMenuText ? `Pilih teks ${id}` : undefined}
+      onKeyDown={editableText && !isMenuText ? (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onSelectCoverText(id)
+        }
+      } : undefined}
+      onPointerDown={editableText ? (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const currentSettings = textSettings[id] || {}
+        textGesture.current = {
+          id,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          x: currentSettings.x || 0,
+          y: currentSettings.y || 0,
+          moved: false,
+        }
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } : undefined}
+      onPointerMove={editableText ? (event) => {
+        const gesture = textGesture.current
+        if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
+        const deltaX = event.clientX - gesture.startX
+        const deltaY = event.clientY - gesture.startY
+        if (Math.hypot(deltaX, deltaY) > 3) gesture.moved = true
+        if (gesture.moved) onUpdateCoverTextSetting(id, {
+          x: Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX))),
+          y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY))),
+        })
+      } : undefined}
+      onPointerUp={editableText ? (event) => {
+        const gesture = textGesture.current
+        if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
+        textGesture.current = null
+        onSelectCoverText(id)
+      } : undefined}
+      onPointerCancel={editableText ? () => { textGesture.current = null } : undefined}
+    >{value}</span>
   }
   const handlePhotoPointerDown = (event) => {
     if (!editableCover || !onPhotoTransform) return
@@ -283,7 +325,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         transformOrigin: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
       }}
     /> : <div className="wedding-couple-illustration" role="img" aria-label="Ilustrasi pasangan pengantin">
-      <span className="portrait-caption">HARI BAHAGIA KAMI</span>
+      <span className="portrait-caption">{renderCoverText('caption', textSettings.caption?.text ?? 'HARI BAHAGIA KAMI')}</span>
       <i className="portrait-sun" />
       <i className="portrait-person portrait-person-one" />
       <i className="portrait-person portrait-person-two" />
@@ -292,21 +334,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
   const coverDetails = <>
     <div className="wedding-cover-names">
-      <span className="wedding-cover-initials">{initials}</span>
-      <h1>{editableCover && editingNames
-        ? <input ref={nameInput} className="wedding-cover-name-input" value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} onBlur={finishNameEdit} onKeyDown={(event) => {
-          if (event.key === 'Enter') event.currentTarget.blur()
-          if (event.key === 'Escape') {
-            cancelNameEdit.current = true
-            setEditingNames(false)
-          }
-        }} aria-label="Nama pasangan, pisahkan dengan tanda ampersand" />
-        : editableCover
-          ? <button type="button" className="wedding-cover-name-edit" onClick={() => setEditingNames(true)} aria-label="Ketuk untuk mengedit nama pasangan">{couple}</button>
-          : couple}</h1>
-      <p>{formatDate(draft?.eventDate) || 'Tanggal acara'}</p>
+      {renderCoverText('initials', textSettings.initials?.text ?? initials, 'wedding-cover-initials')}
+      <h1>{renderCoverText('couple', textSettings.couple?.text ?? couple, 'wedding-cover-name-edit')}</h1>
+      <p>{renderCoverText('date', textSettings.date?.text ?? (formatDate(draft?.eventDate) || 'Tanggal acara'))}</p>
     </div>
-    <p className="wedding-cover-greeting">{draft?.guestMessage || `Kepada Yth. ${draft?.guestName || 'Nama tamu'}`}</p>
+    <p className="wedding-cover-greeting">{renderCoverText('greeting', textSettings.greeting?.text ?? (draft?.guestMessage || `Kepada Yth. ${draft?.guestName || 'Nama tamu'}`))}</p>
   </>
 
   const coverContent = <>
@@ -314,20 +346,28 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     {coverDetails}
   </>
 
-  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''}`
+  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''}`
   return <section className={`wedding-cover ${designClasses}`} style={style}>
     <header className="wedding-cover-heading">
-      <span>UNDANGAN<br />PERNIKAHAN</span>
+      <span>{renderCoverText('brand', textSettings.brand?.text ?? 'UNDANGAN\nPERNIKAHAN')}</span>
       <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
     </header>
+    {editableCover && <span className="wedding-cover-center-guide" aria-hidden="true"><span>TENGAH</span></span>}
     {scrollableCover && draft?.layout === 'full' ? <>
       {portrait}
       <div className="wedding-cover-scroll-content" role="region" aria-label="Informasi undangan" tabIndex={0}>{coverDetails}</div>
     </> : scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
     <nav className="wedding-cover-menu" aria-label="Menu undangan">
-      {menu.map((item) => <a key={item} href={`#wedding-${item}`} onClick={(event) => openSection(event, item)}>
+      {menu.map((item) => <a key={item} href={`#wedding-${item}`} onClick={(event) => {
+        if (editableText) {
+          event.preventDefault()
+          onSelectCoverText(`menu-${item}`)
+          return
+        }
+        openSection(event, item)
+      }}>
         <span aria-hidden="true">{item === 'acara' ? '▦' : item === 'keluarga' ? '♧' : item === 'peta' ? '⌖' : '♡'}</span>
-        {menuLabels[item] || item}
+        {renderCoverText(`menu-${item}`, textSettings[`menu-${item}`]?.text ?? (menuLabels[item] || item))}
       </a>)}
     </nav>
     {draft?.musicData && <audio ref={musicPlayer} src={draft.musicData} loop preload="none" />}
