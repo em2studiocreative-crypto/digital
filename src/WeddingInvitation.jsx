@@ -179,35 +179,36 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>
   </section>
 
-  const coverContent = <>
-    <div
-      className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${onChoosePhoto ? 'is-editable' : ''}`}
-      onClick={onChoosePhoto}
-      onKeyDown={onChoosePhoto ? (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onChoosePhoto()
-        }
-      } : undefined}
-      role={onChoosePhoto ? 'button' : undefined}
-      tabIndex={onChoosePhoto ? 0 : undefined}
-      aria-label={onChoosePhoto ? 'Pilih foto pasangan' : undefined}
-    >
-      {draft?.photo ? <img
-        src={draft.photo}
-        alt="Foto pasangan"
-        style={{
-          objectPosition: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
-          transform: `scale(${(draft.photoZoom || 100) / 100})`,
-          transformOrigin: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
-        }}
-      /> : <div className="wedding-couple-illustration" role="img" aria-label="Ilustrasi pasangan pengantin">
-        <span className="portrait-caption">HARI BAHAGIA KAMI</span>
-        <i className="portrait-sun" />
-        <i className="portrait-person portrait-person-one" />
-        <i className="portrait-person portrait-person-two" />
-      </div>}
-    </div>
+  const portrait = <div
+    className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${onChoosePhoto ? 'is-editable' : ''}`}
+    onClick={onChoosePhoto}
+    onKeyDown={onChoosePhoto ? (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        onChoosePhoto()
+      }
+    } : undefined}
+    role={onChoosePhoto ? 'button' : undefined}
+    tabIndex={onChoosePhoto ? 0 : undefined}
+    aria-label={onChoosePhoto ? 'Pilih foto pasangan' : undefined}
+  >
+    {draft?.photo ? <img
+      src={draft.photo}
+      alt="Foto pasangan"
+      style={{
+        objectPosition: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
+        transform: `scale(${(draft.photoZoom || 100) / 100})`,
+        transformOrigin: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
+      }}
+    /> : <div className="wedding-couple-illustration" role="img" aria-label="Ilustrasi pasangan pengantin">
+      <span className="portrait-caption">HARI BAHAGIA KAMI</span>
+      <i className="portrait-sun" />
+      <i className="portrait-person portrait-person-one" />
+      <i className="portrait-person portrait-person-two" />
+    </div>}
+  </div>
+
+  const coverDetails = <>
     <div className="wedding-cover-names">
       <span className="wedding-cover-initials">{initials}</span>
       <h1>{couple}</h1>
@@ -216,13 +217,21 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <p className="wedding-cover-greeting">{draft?.guestMessage || `Kepada Yth. ${draft?.guestName || 'Nama tamu'}`}</p>
   </>
 
+  const coverContent = <>
+    {portrait}
+    {coverDetails}
+  </>
+
   const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''}`
   return <section className={`wedding-cover ${designClasses}`} style={style}>
     <header className="wedding-cover-heading">
       <span>UNDANGAN<br />PERNIKAHAN</span>
       <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
     </header>
-    {scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
+    {scrollableCover && draft?.layout === 'full' ? <>
+      {portrait}
+      <div className="wedding-cover-scroll-content" role="region" aria-label="Informasi undangan" tabIndex={0}>{coverDetails}</div>
+    </> : scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
     <nav className="wedding-cover-menu" aria-label="Menu undangan">
       {menu.map((item) => <a key={item} href={`#wedding-${item}`} onClick={(event) => openSection(event, item)}>
         <span aria-hidden="true">{item === 'acara' ? '▦' : item === 'keluarga' ? '♧' : item === 'peta' ? '⌖' : '♡'}</span>
