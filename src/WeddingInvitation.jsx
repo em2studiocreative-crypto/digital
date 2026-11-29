@@ -45,13 +45,19 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onUpdateCoverTextSetting, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onUpdateCoverTextSetting, onUpdateMenuItemSetting, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
   const photoGesture = useRef(null)
   const textGesture = useRef(null)
+  const menuGesture = useRef(null)
+  const menuWasDragged = useRef(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
+  const [centerSnapped, setCenterSnapped] = useState(false)
+  const centerSnapActive = useRef(false)
+  const centerSnapTimer = useRef(null)
+  useEffect(() => () => window.clearTimeout(centerSnapTimer.current), [])
   const palettes = {
     forest: ['#f3eddf', '#263c30', '#b8935b'],
     ivory: ['#f7f4ec', '#544b3e', '#a7895e'],
@@ -78,6 +84,24 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const menuLabels = { acara: 'Acara', keluarga: 'Keluarga', peta: 'Peta', doa: 'Doa' }
   const editableText = editableCover && onSelectCoverText && onUpdateCoverTextSetting
   const textSettings = coverTextSettings || draft?.coverTextSettings || {}
+  const showCenterSnap = () => {
+    window.clearTimeout(centerSnapTimer.current)
+    centerSnapActive.current = true
+    setCenterSnapped(true)
+  }
+  const clearCenterSnap = () => {
+    window.clearTimeout(centerSnapTimer.current)
+    centerSnapActive.current = false
+    setCenterSnapped(false)
+  }
+  const finishCenterSnap = () => {
+    if (!centerSnapActive.current) return clearCenterSnap()
+    window.clearTimeout(centerSnapTimer.current)
+    centerSnapTimer.current = window.setTimeout(() => {
+      centerSnapActive.current = false
+      setCenterSnapped(false)
+    }, 550)
+  }
   const renderCoverText = (id, value, className = '') => {
     const isMenuText = id.startsWith('menu-')
     const settings = textSettings[id] || {}
@@ -90,7 +114,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       transform: `translate(${x}px, ${y}px)`,
     }
     return <span
-      className={`cover-text-editable ${className} ${selectedCoverText === id ? 'is-selected' : ''}`}
+      className={`cover-text-editable ${className} ${editableText && selectedCoverText === id ? 'is-selected' : ''}`}
       style={textStyle}
       role={editableText && !isMenuText ? 'button' : undefined}
       tabIndex={editableText && !isMenuText ? 0 : undefined}
@@ -101,9 +125,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           onSelectCoverText(id)
         }
       } : undefined}
-      onPointerDown={editableText ? (event) => {
+      onPointerDown={editableText && !isMenuText ? (event) => {
         event.preventDefault()
         event.stopPropagation()
+        clearCenterSnap()
         const currentSettings = textSettings[id] || {}
         textGesture.current = {
           id,
@@ -116,25 +141,69 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         }
         event.currentTarget.setPointerCapture(event.pointerId)
       } : undefined}
-      onPointerMove={editableText ? (event) => {
+      onPointerMove={editableText && !isMenuText ? (event) => {
         const gesture = textGesture.current
         if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
         const deltaX = event.clientX - gesture.startX
         const deltaY = event.clientY - gesture.startY
         if (Math.hypot(deltaX, deltaY) > 3) gesture.moved = true
-        if (gesture.moved) onUpdateCoverTextSetting(id, {
-          x: Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX))),
-          y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY))),
-        })
+        if (gesture.moved) {
+          const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX)))
+          const snappedX = Math.abs(nextX) <= 10 ? 0 : nextX
+          if (snappedX === 0) showCenterSnap()
+          else clearCenterSnap()
+          onUpdateCoverTextSetting(id, {
+            x: snappedX,
+            y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY))),
+          })
+        }
       } : undefined}
-      onPointerUp={editableText ? (event) => {
+      onPointerUp={editableText && !isMenuText ? (event) => {
         const gesture = textGesture.current
         if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
         textGesture.current = null
+        finishCenterSnap()
         onSelectCoverText(id)
       } : undefined}
-      onPointerCancel={editableText ? () => { textGesture.current = null } : undefined}
+      onPointerCancel={editableText && !isMenuText ? () => {
+        textGesture.current = null
+        finishCenterSnap()
+      } : undefined}
     >{value}</span>
+  }
+  const handleMenuPointerDown = (event, item) => {
+    if (!editableText || event.button !== 0) return
+    event.preventDefault()
+    const settings = draft?.menuItemSettings?.[item] || {}
+    menuGesture.current = {
+      item,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: settings.x || 0,
+      y: settings.y || 0,
+      moved: false,
+    }
+    menuWasDragged.current = false
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handleMenuPointerMove = (event, item) => {
+    const gesture = menuGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId || gesture.item !== item) return
+    const deltaX = event.clientX - gesture.startX
+    const deltaY = event.clientY - gesture.startY
+    if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
+    if (!gesture.moved) return
+    onUpdateMenuItemSetting?.(item, {
+      x: Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX))),
+      y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY))),
+    })
+  }
+  const handleMenuPointerEnd = (event, item) => {
+    const gesture = menuGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId || gesture.item !== item) return
+    menuWasDragged.current = gesture.moved
+    menuGesture.current = null
   }
   const handlePhotoPointerDown = (event) => {
     if (!editableCover || !onPhotoTransform) return
@@ -143,6 +212,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const gesture = photoGesture.current || { pointers: new Map() }
     gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (gesture.pointers.size === 1) {
+      clearCenterSnap()
       gesture.startX = event.clientX
       gesture.startY = event.clientY
       gesture.photoX = draft?.photoX ?? 50
@@ -172,6 +242,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       if (gesture.distance > 0) {
         const zoom = Math.min(250, Math.max(100, gesture.zoom * distance / gesture.distance))
         gesture.moved = true
+        clearCenterSnap()
         onPhotoTransform({ photoZoom: Math.round(zoom) })
       }
       return
@@ -181,8 +252,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
     if (gesture.moved && gesture.zoom > 100) {
       const overflow = gesture.zoom / 100 - 1
+      const nextPhotoX = Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * overflow) * 100))
+      const snappedPhotoX = Math.abs(nextPhotoX - 50) <= 3.5 ? 50 : nextPhotoX
+      if (snappedPhotoX === 50) showCenterSnap()
+      else clearCenterSnap()
       onPhotoTransform({
-        photoX: Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * overflow) * 100)),
+        photoX: snappedPhotoX,
         photoY: Math.min(100, Math.max(0, gesture.photoY - deltaY / (gesture.height * overflow) * 100)),
       })
     }
@@ -190,6 +265,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const handlePhotoPointerEnd = (event) => {
     const gesture = photoGesture.current
     if (!gesture?.pointers.has(event.pointerId)) return
+    finishCenterSnap()
     gesture.pointers.delete(event.pointerId)
     if (gesture.pointers.size === 1) {
       const [remaining] = gesture.pointers.values()
@@ -352,15 +428,31 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <span>{renderCoverText('brand', textSettings.brand?.text ?? 'UNDANGAN\nPERNIKAHAN')}</span>
       <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
     </header>
-    {editableCover && <span className="wedding-cover-center-guide" aria-hidden="true"><span>TENGAH</span></span>}
+    {editableCover && <span className={`wedding-cover-center-guide ${centerSnapped ? 'is-center-snapped' : ''}`} aria-hidden="true"><span>{centerSnapped ? 'CENTER' : 'TENGAH'}</span></span>}
     {scrollableCover && draft?.layout === 'full' ? <>
       {portrait}
       <div className="wedding-cover-scroll-content" role="region" aria-label="Informasi undangan" tabIndex={0}>{coverDetails}</div>
     </> : scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
     <nav className="wedding-cover-menu" aria-label="Menu undangan">
-      {menu.map((item) => <a key={item} href={`#wedding-${item}`} onClick={(event) => {
+      {menu.map((item) =>       <a
+        key={item}
+        href={`#wedding-${item}`}
+        className={editableText && selectedCoverText === `menu-${item}` ? 'is-selected' : ''}
+        style={editableCover ? {
+          translate: `${draft?.menuItemSettings?.[item]?.x || 0}px ${draft?.menuItemSettings?.[item]?.y || 0}px`,
+          scale: `${(draft?.menuItemSettings?.[item]?.scale || 100) / 100}`,
+        } : undefined}
+        onPointerDown={editableCover ? (event) => handleMenuPointerDown(event, item) : undefined}
+        onPointerMove={editableCover ? (event) => handleMenuPointerMove(event, item) : undefined}
+        onPointerUp={editableCover ? (event) => handleMenuPointerEnd(event, item) : undefined}
+        onPointerCancel={editableCover ? (event) => handleMenuPointerEnd(event, item) : undefined}
+        onClick={(event) => {
         if (editableText) {
           event.preventDefault()
+          if (menuWasDragged.current) {
+            menuWasDragged.current = false
+            return
+          }
           onSelectCoverText(`menu-${item}`)
           return
         }

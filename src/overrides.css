@@ -3006,6 +3006,15 @@
   transition: background .2s ease, transform .2s ease;
 }
 
+.studio-live-scroll .wedding-cover.is-editing-cover .wedding-cover-menu a {
+  touch-action: none;
+}
+
+.studio-live-scroll .wedding-cover.is-editing-cover .wedding-cover-menu a.is-selected {
+  outline: 1px dashed rgba(255, 224, 160, .95);
+  outline-offset: 3px;
+}
+
 .wedding-cover-menu a:hover {
   background: color-mix(in srgb, var(--invite-accent), transparent 86%);
 }
@@ -3925,6 +3934,12 @@
   border-left: 1px dashed color-mix(in srgb, var(--invite-accent), transparent 16%);
   filter: drop-shadow(0 0 2px rgba(0, 0, 0, .48));
   pointer-events: none;
+  transition: border-color .16s ease, filter .16s ease;
+}
+
+.studio-screen .studio-live-scroll.is-full-preview .wedding-cover-center-guide.is-center-snapped {
+  border-left-color: var(--invite-paper);
+  filter: drop-shadow(0 0 5px var(--invite-accent));
 }
 
 .wedding-cover-center-guide > span {
@@ -3940,6 +3955,12 @@
   letter-spacing: .08em;
   line-height: 1;
   transform: translateY(-50%);
+  transition: background .16s ease, color .16s ease;
+}
+
+.wedding-cover-center-guide.is-center-snapped > span {
+  background: var(--invite-accent);
+  color: var(--invite-paper);
 }
 
 @keyframes studio-overlay-in {
@@ -4501,6 +4522,26 @@
   color: #536258;
   font-size: 11px;
   font-weight: 650;
+}
+
+.menu-item-transform-controls {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e9e2;
+}
+
+.menu-item-transform-controls h3 {
+  margin: 0;
+  color: #34483a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.menu-item-transform-controls > p {
+  margin: 5px 0 2px;
+  color: #788176;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .wedding-cover .wedding-portrait.is-editable {

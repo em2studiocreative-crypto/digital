@@ -81,6 +81,13 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       [id]: { ...current.coverTextSettings?.[id], ...changes },
     },
   }))
+  const updateMenuItemSetting = (id, changes) => setForm((current) => ({
+    ...current,
+    menuItemSettings: {
+      ...current.menuItemSettings,
+      [id]: { ...current.menuItemSettings?.[id], ...changes },
+    },
+  }))
   const selectCoverText = (id) => {
     setSelectedCoverText(id)
     setActivePanel('text')
@@ -97,8 +104,12 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   }
   const resetCoverTextStyle = () => setForm((current) => {
     const coverTextSettings = { ...current.coverTextSettings }
+    const menuItemSettings = { ...current.menuItemSettings }
     delete coverTextSettings[effectiveSelectedCoverText]
-    return { ...current, coverTextSettings }
+    if (effectiveSelectedCoverText.startsWith('menu-')) {
+      delete menuItemSettings[effectiveSelectedCoverText.slice(5)]
+    }
+    return { ...current, coverTextSettings, menuItemSettings }
   })
   const adjustPhoto = (key, delta, min, max, fallback) => setForm((current) => ({
     ...current,
@@ -109,6 +120,8 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const effectiveSelectedCoverText = selectedCoverText || 'couple'
   const selectedTextPart = coverTextParts.find((part) => part.id === effectiveSelectedCoverText) || coverTextParts[0]
   const selectedTextSettings = form.coverTextSettings?.[effectiveSelectedCoverText] || {}
+  const selectedMenuId = effectiveSelectedCoverText.startsWith('menu-') ? effectiveSelectedCoverText.slice(5) : null
+  const selectedMenuSettings = selectedMenuId ? form.menuItemSettings?.[selectedMenuId] || {} : {}
   const selectedTextValue = selectedTextSettings.text ?? (({
     brand: 'UNDANGAN\nPERNIKAHAN',
     caption: 'HARI BAHAGIA KAMI',
@@ -515,6 +528,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           selectedCoverText={selectedCoverText}
           onSelectCoverText={selectCoverText}
           onUpdateCoverTextSetting={updateCoverTextSetting}
+          onUpdateMenuItemSetting={updateMenuItemSetting}
           onPhotoTransform={updatePhotoTransform}
           onMusicSettings={() => openSettings('music')}
         />
@@ -592,6 +606,22 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
             <span>Geser vertikal <output>{selectedTextSettings.y || 0}px</output></span>
             <input type="range" min="-160" max="160" step="1" value={selectedTextSettings.y || 0} onChange={(event) => updateCoverTextSetting(effectiveSelectedCoverText, { y: Number(event.target.value) })} />
           </label>
+          {selectedMenuId && <section className="menu-item-transform-controls">
+            <h3>Atur posisi dan ukuran tombol</h3>
+            <p>Tarik tombol menu di pratinjau untuk menggesernya. Susunan menu tidak berubah.</p>
+            <label className="cover-text-field">
+              <span>Ukuran tombol {selectedMenuSettings.scale || 100}%</span>
+              <input type="range" min="70" max="160" step="5" value={selectedMenuSettings.scale || 100} onChange={(event) => updateMenuItemSetting(selectedMenuId, { scale: Number(event.target.value) })} />
+            </label>
+            <label className="cover-text-field cover-text-position">
+              <span>Posisi mendatar <output>{selectedMenuSettings.x || 0}px</output></span>
+              <input type="range" min="-120" max="120" step="1" value={selectedMenuSettings.x || 0} onChange={(event) => updateMenuItemSetting(selectedMenuId, { x: Number(event.target.value) })} />
+            </label>
+            <label className="cover-text-field cover-text-position">
+              <span>Posisi vertikal <output>{selectedMenuSettings.y || 0}px</output></span>
+              <input type="range" min="-180" max="180" step="1" value={selectedMenuSettings.y || 0} onChange={(event) => updateMenuItemSetting(selectedMenuId, { y: Number(event.target.value) })} />
+            </label>
+          </section>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
       </div>}
