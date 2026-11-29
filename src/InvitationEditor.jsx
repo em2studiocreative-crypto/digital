@@ -9,6 +9,14 @@ const palettes = [
   { id: 'rose', label: 'Mawar', paper: '#f2e8e5', ink: '#694d52', accent: '#b78477' },
 ]
 
+const coverAnimations = [
+  { id: 'none', label: 'Tanpa animasi', detail: 'Tampilan tetap tenang.', symbol: '—' },
+  { id: 'snow', label: 'Salju', detail: 'Butiran putih turun perlahan.', symbol: '❄' },
+  { id: 'petals', label: 'Kelopak bunga', detail: 'Kelopak lembut berjatuhan.', symbol: '✿' },
+  { id: 'hearts', label: 'Hati', detail: 'Hati kecil melayang naik.', symbol: '♥' },
+  { id: 'sparkles', label: 'Kilau emas', detail: 'Kilau hangat muncul bergantian.', symbol: '✦' },
+]
+
 const coverTextParts = [
   { id: 'brand', label: 'Judul undangan', fallback: 'UNDANGAN\nPERNIKAHAN' },
   { id: 'caption', label: 'Tulisan pada ilustrasi', fallback: 'HARI BAHAGIA KAMI' },
@@ -591,6 +599,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           ['theme', 'Tema', 'palette'],
           ['font', 'Font', 'type'],
           ['music', 'Musik', 'play'],
+          ['animation', 'Animasi', 'sparkle'],
         ].map(([id, label, icon]) => <button key={id} type="button" className={panelOpen && activePanel === id ? 'active' : ''} onClick={() => id === 'photo' ? pickPhoto() : openSettings(id)} aria-expanded={panelOpen && activePanel === id}>
           <Icon name={icon} size={19} /><span>{label}</span>
         </button>)}
@@ -621,7 +630,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     {panelOpen && <div className="studio-panel-overlay" role="presentation" onClick={() => { if (!saving) setPanelOpen(false) }}>
       <section className="studio-settings-panel" role="dialog" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
         <header className="studio-panel-header">
-          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{activePanel === 'text' ? `Edit ${selectedTextPart.label.toLowerCase()}` : ({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', font: 'Pilih font', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
+          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{activePanel === 'text' ? `Edit ${selectedTextPart.label.toLowerCase()}` : ({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', font: 'Pilih font', music: 'Musik undangan', animation: 'Animasi undangan' })[activePanel] || 'Atur undangan'}</h1></div>
           <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving} aria-label="Tutup popup">
             <Icon name="close" size={18} />
           </button>
@@ -777,6 +786,26 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           {form.musicData && <audio className="unified-audio-player" controls src={form.musicData}>Browser tidak mendukung pemutar audio.</audio>}
           {uploadError && <p className="field-error" role="alert">{uploadError}</p>}
           <p className="unified-note">File musik maksimal 10 MB dan tersimpan bersama rancangan pada sesi ini.</p>
+        </section>
+      </div>}
+
+      {activePanel === 'animation' && <div className="unified-panel" role="tabpanel">
+        <section className="unified-section">
+          <header><span><Icon name="sparkle" size={17} /></span><div><h2>Animasi sampul</h2><p>Pilih hiasan bergerak yang tampil di pratinjau dan undangan yang dibagikan.</p></div></header>
+          <div className="animation-picker" role="group" aria-label="Pilih animasi sampul">
+            {coverAnimations.map((choice) => <button
+              key={choice.id}
+              type="button"
+              className={`animation-choice ${((form.coverAnimation || 'none') === choice.id) ? 'active' : ''}`}
+              onClick={() => update('coverAnimation', choice.id)}
+              aria-pressed={(form.coverAnimation || 'none') === choice.id}
+            >
+              <span className={`animation-sample animation-sample-${choice.id}`} aria-hidden="true"><i>{choice.symbol}</i><i>{choice.symbol}</i><i>{choice.symbol}</i></span>
+              <span className="animation-choice-copy"><strong>{choice.label}</strong><small>{choice.detail}</small></span>
+              <span className="animation-check" aria-hidden="true">{(form.coverAnimation || 'none') === choice.id ? '✓' : ''}</span>
+            </button>)}
+          </div>
+          <p className="unified-note">Animasi tidak bersuara dan bisa dimatikan kapan saja.</p>
         </section>
       </div>}
         </div>

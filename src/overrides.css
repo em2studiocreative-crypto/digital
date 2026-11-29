@@ -2763,6 +2763,77 @@
   text-align: center;
 }
 
+.wedding-cover-animation {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wedding-animation-particle {
+  position: absolute;
+  left: var(--particle-x);
+  font-size: var(--particle-size);
+  line-height: 1;
+  will-change: transform, opacity;
+}
+
+.wedding-cover-animation.is-snow .wedding-animation-particle {
+  top: -24px;
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, .8);
+  animation: wedding-snowfall var(--particle-duration) linear var(--particle-delay) infinite;
+}
+
+.wedding-cover-animation.is-petals .wedding-animation-particle {
+  top: -24px;
+  color: #f0c1c5;
+  text-shadow: 0 1px 5px rgba(72, 32, 40, .35);
+  animation: wedding-petal-fall var(--particle-duration) ease-in-out var(--particle-delay) infinite;
+}
+
+.wedding-cover-animation.is-hearts .wedding-animation-particle {
+  bottom: -24px;
+  color: #e9a6a8;
+  text-shadow: 0 1px 6px rgba(72, 32, 40, .4);
+  animation: wedding-heart-rise var(--particle-duration) ease-in var(--particle-delay) infinite;
+}
+
+.wedding-cover-animation.is-sparkles .wedding-animation-particle {
+  top: 22%;
+  color: #e8cf8c;
+  text-shadow: 0 0 9px rgba(232, 207, 140, .9);
+  animation: wedding-sparkle-drift var(--particle-duration) ease-in-out var(--particle-delay) infinite;
+}
+
+@keyframes wedding-snowfall {
+  0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(0deg); }
+  12%, 86% { opacity: .8; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), 110vh, 0) rotate(300deg); }
+}
+
+@keyframes wedding-petal-fall {
+  0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(-35deg); }
+  12%, 86% { opacity: .75; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), 110vh, 0) rotate(380deg); }
+}
+
+@keyframes wedding-heart-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+  12%, 80% { opacity: .7; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), -110vh, 0) scale(1.15); }
+}
+
+@keyframes wedding-sparkle-drift {
+  0%, 100% { opacity: .15; transform: translate3d(0, 0, 0) scale(.65) rotate(0deg); }
+  50% { opacity: .9; transform: translate3d(var(--particle-drift), 16px, 0) scale(1.1) rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedding-cover-animation { display: none; }
+}
+
 .wedding-cover::after {
   z-index: -1;
   background:

@@ -68,6 +68,7 @@ const emptyForm = {
   photoZoom: 100, photoX: 50, photoY: 50,
   coverTextSettings: {},
   menuGroupSettings: {},
+  coverAnimation: 'none',
   palette: 'forest', fontColor: '#263c30', fontStyle: 'anggun', buttonStyle: 'capsule',
   layout: 'gate', menuOrder: ['acara', 'keluarga', 'peta', 'doa'],
   music: 'none', musicName: '', musicData: '',

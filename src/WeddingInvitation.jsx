@@ -51,6 +51,14 @@ function ResizeArrow() {
   </svg>
 }
 
+const animationParticles = Array.from({ length: 18 }, (_, index) => ({
+  x: `${(index * 47 + 11) % 100}%`,
+  delay: `${-((index * 173) % 950) / 100}s`,
+  duration: `${9 + ((index * 7) % 7)}s`,
+  size: `${10 + ((index * 13) % 10)}px`,
+  drift: `${((index * 31) % 100) - 50}px`,
+}))
+
 export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
@@ -757,6 +765,21 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     {portrait}
     {coverDetails}
   </>
+  const animationSymbols = { snow: '❄', petals: '✿', hearts: '♥', sparkles: '✦' }
+  const coverAnimation = ['snow', 'petals', 'hearts', 'sparkles'].includes(draft?.coverAnimation) ? draft.coverAnimation : 'none'
+  const animationLayer = coverAnimation !== 'none' && <div className={`wedding-cover-animation is-${coverAnimation}`} aria-hidden="true">
+    {animationParticles.map((particle, index) => <span
+      key={`${coverAnimation}-${index}`}
+      className="wedding-animation-particle"
+      style={{
+        '--particle-x': particle.x,
+        '--particle-delay': particle.delay,
+        '--particle-duration': particle.duration,
+        '--particle-size': particle.size,
+        '--particle-drift': particle.drift,
+      }}
+    >{animationSymbols[coverAnimation]}</span>)}
+  </div>
 
   const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''}`
   return <section className={`wedding-cover ${designClasses}`} style={style}>
@@ -764,6 +787,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <span>{renderCoverText('brand', textSettings.brand?.text ?? 'UNDANGAN\nPERNIKAHAN')}</span>
       <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
     </header>
+    {animationLayer}
     {editableCover && <span className={`wedding-cover-center-guide ${centerSnapped ? 'is-center-snapped' : ''}`} aria-hidden="true"><span>{centerSnapped ? 'CENTER' : 'TENGAH'}</span></span>}
     {scrollableCover && draft?.layout === 'full' ? <>
       {portrait}
