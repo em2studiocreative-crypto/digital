@@ -4,101 +4,6 @@ function formatDate(value) {
   if (!value) return ''
   return new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
-useEffect(() => {
-  if (!editingNames) setNameDraft(couple)
-}, [couple, editingNames])
-useEffect(() => {
-  if (editingNames) nameInput.current?.focus()
-}, [editingNames])
-const finishNameEdit = () => {
-  if (cancelNameEdit.current) {
-    cancelNameEdit.current = false
-    setEditingNames(false)
-    return
-  }
-  const [groomName, brideName] = nameDraft.split('&').map((name) => name.trim())
-  if (groomName && brideName) onEditNames?.(groomName, brideName)
-  setEditingNames(false)
-}
-const handlePhotoPointerDown = (event) => {
-  if (!editableCover || !onPhotoTransform) return
-  const element = event.currentTarget
-  const rect = element.getBoundingClientRect()
-  const gesture = photoGesture.current || { pointers: new Map() }
-  gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-  if (gesture.pointers.size === 1) {
-    gesture.startX = event.clientX
-    gesture.startY = event.clientY
-    gesture.photoX = draft?.photoX ?? 50
-    gesture.photoY = draft?.photoY ?? 50
-    gesture.zoom = draft?.photoZoom || 100
-    gesture.width = rect.width
-    gesture.height = rect.height
-    gesture.moved = false
-  } else if (gesture.pointers.size === 2) {
-    const [first, second] = gesture.pointers.values()
-    gesture.distance = Math.hypot(second.x - first.x, second.y - first.y)
-    gesture.zoom = draft?.photoZoom || 100
-    gesture.photoX = draft?.photoX ?? 50
-    gesture.photoY = draft?.photoY ?? 50
-    gesture.moved = true
-  }
-  photoGesture.current = gesture
-  element.setPointerCapture(event.pointerId)
-}
-const handlePhotoPointerMove = (event) => {
-  const gesture = photoGesture.current
-  if (!editableCover || !gesture?.pointers.has(event.pointerId)) return
-  gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-  if (gesture.pointers.size > 1) {
-    const [first, second] = gesture.pointers.values()
-    const distance = Math.hypot(second.x - first.x, second.y - first.y)
-    if (gesture.distance > 0) {
-      const zoom = Math.min(250, Math.max(100, gesture.zoom * distance / gesture.distance))
-      gesture.moved = true
-      onPhotoTransform({ photoZoom: Math.round(zoom) })
-    }
-    return
-  }
-  const deltaX = event.clientX - gesture.startX
-  const deltaY = event.clientY - gesture.startY
-  if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
-  if (gesture.moved && gesture.zoom > 100) {
-    const overflow = gesture.zoom / 100 - 1
-    onPhotoTransform({
-      photoX: Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * overflow) * 100)),
-      photoY: Math.min(100, Math.max(0, gesture.photoY - deltaY / (gesture.height * overflow) * 100)),
-    })
-  }
-}
-const handlePhotoPointerEnd = (event) => {
-  const gesture = photoGesture.current
-  if (!gesture?.pointers.has(event.pointerId)) return
-  if (gesture.moved) {
-    suppressPhotoClick.current = true
-    window.setTimeout(() => { suppressPhotoClick.current = false }, 0)
-  }
-  gesture.pointers.delete(event.pointerId)
-  if (gesture.pointers.size === 1) {
-    const [remaining] = gesture.pointers.values()
-    gesture.startX = remaining.x
-    gesture.startY = remaining.y
-    gesture.photoX = draft?.photoX ?? 50
-    gesture.photoY = draft?.photoY ?? 50
-    gesture.zoom = draft?.photoZoom || 100
-    gesture.distance = 0
-  } else if (!gesture.pointers.size) {
-    photoGesture.current = null
-  }
-}
-const handlePortraitClick = (event) => {
-  if (suppressPhotoClick.current) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-  onChoosePhoto?.()
-}
 
 function makeMapsSearchLink(location, city) {
   const query = [location, city].filter(Boolean).join(', ')
@@ -174,6 +79,101 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const initials = `${firstName[0] || 'M'} & ${secondName[0] || 'M'}`
   const menu = Array.isArray(draft?.menuOrder) ? draft.menuOrder : ['acara', 'keluarga', 'peta', 'doa']
   const menuLabels = { acara: 'Acara', keluarga: 'Keluarga', peta: 'Peta', doa: 'Doa' }
+  useEffect(() => {
+    if (!editingNames) setNameDraft(couple)
+  }, [couple, editingNames])
+  useEffect(() => {
+    if (editingNames) nameInput.current?.focus()
+  }, [editingNames])
+  const finishNameEdit = () => {
+    if (cancelNameEdit.current) {
+      cancelNameEdit.current = false
+      setEditingNames(false)
+      return
+    }
+    const [groomName, brideName] = nameDraft.split('&').map((name) => name.trim())
+    if (groomName && brideName) onEditNames?.(groomName, brideName)
+    setEditingNames(false)
+  }
+  const handlePhotoPointerDown = (event) => {
+    if (!editableCover || !onPhotoTransform) return
+    const element = event.currentTarget
+    const rect = element.getBoundingClientRect()
+    const gesture = photoGesture.current || { pointers: new Map() }
+    gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (gesture.pointers.size === 1) {
+      gesture.startX = event.clientX
+      gesture.startY = event.clientY
+      gesture.photoX = draft?.photoX ?? 50
+      gesture.photoY = draft?.photoY ?? 50
+      gesture.zoom = draft?.photoZoom || 100
+      gesture.width = rect.width
+      gesture.height = rect.height
+      gesture.moved = false
+    } else if (gesture.pointers.size === 2) {
+      const [first, second] = gesture.pointers.values()
+      gesture.distance = Math.hypot(second.x - first.x, second.y - first.y)
+      gesture.zoom = draft?.photoZoom || 100
+      gesture.photoX = draft?.photoX ?? 50
+      gesture.photoY = draft?.photoY ?? 50
+      gesture.moved = true
+    }
+    photoGesture.current = gesture
+    element.setPointerCapture(event.pointerId)
+  }
+  const handlePhotoPointerMove = (event) => {
+    const gesture = photoGesture.current
+    if (!editableCover || !gesture?.pointers.has(event.pointerId)) return
+    gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (gesture.pointers.size > 1) {
+      const [first, second] = gesture.pointers.values()
+      const distance = Math.hypot(second.x - first.x, second.y - first.y)
+      if (gesture.distance > 0) {
+        const zoom = Math.min(250, Math.max(100, gesture.zoom * distance / gesture.distance))
+        gesture.moved = true
+        onPhotoTransform({ photoZoom: Math.round(zoom) })
+      }
+      return
+    }
+    const deltaX = event.clientX - gesture.startX
+    const deltaY = event.clientY - gesture.startY
+    if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
+    if (gesture.moved && gesture.zoom > 100) {
+      const overflow = gesture.zoom / 100 - 1
+      onPhotoTransform({
+        photoX: Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * overflow) * 100)),
+        photoY: Math.min(100, Math.max(0, gesture.photoY - deltaY / (gesture.height * overflow) * 100)),
+      })
+    }
+  }
+  const handlePhotoPointerEnd = (event) => {
+    const gesture = photoGesture.current
+    if (!gesture?.pointers.has(event.pointerId)) return
+    if (gesture.moved) {
+      suppressPhotoClick.current = true
+      window.setTimeout(() => { suppressPhotoClick.current = false }, 0)
+    }
+    gesture.pointers.delete(event.pointerId)
+    if (gesture.pointers.size === 1) {
+      const [remaining] = gesture.pointers.values()
+      gesture.startX = remaining.x
+      gesture.startY = remaining.y
+      gesture.photoX = draft?.photoX ?? 50
+      gesture.photoY = draft?.photoY ?? 50
+      gesture.zoom = draft?.photoZoom || 100
+      gesture.distance = 0
+    } else if (!gesture.pointers.size) {
+      photoGesture.current = null
+    }
+  }
+  const handlePortraitClick = (event) => {
+    if (suppressPhotoClick.current) {
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    onChoosePhoto?.()
+  }
   const toggleMusic = async () => {
     if (!draft?.musicData) {
       onMusicSettings?.()
