@@ -4098,7 +4098,7 @@
 }
 
 .studio-screen {
-  --studio-rail-width: 66px;
+  --studio-rail-width: 0px;
 }
 
 .studio-canvas {
@@ -4107,7 +4107,7 @@
 
 .studio-screen .studio-live-scroll.is-full-preview {
   right: 0;
-  left: var(--studio-rail-width);
+  left: 0;
 }
 
 .studio-screen .studio-canvas.tools-hidden .studio-live-scroll.is-full-preview {
@@ -4132,11 +4132,12 @@
   gap: 5px;
   overflow: auto;
   padding: 7px 4px;
-  border: 1px solid rgba(38, 60, 48, .1);
+  border: 1px solid rgba(255, 255, 255, .36);
   border-radius: 18px;
-  background: rgba(247, 245, 239, .94);
-  box-shadow: 0 8px 26px rgba(20, 32, 25, .16);
-  backdrop-filter: blur(12px);
+  background: rgba(247, 245, 239, .58);
+  box-shadow: 0 8px 26px rgba(20, 32, 25, .2), inset 0 1px rgba(255, 255, 255, .38);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
   scrollbar-width: none;
 }
 
@@ -4225,7 +4226,7 @@
 .studio-screen.is-settings-open .studio-panel-overlay {
   position: absolute;
   z-index: 12;
-  inset: auto 0 0 var(--studio-rail-width);
+  inset: auto 0 0;
   display: flex;
   width: auto;
   height: min(43dvh, 430px);
@@ -4352,7 +4353,7 @@
 
 @media (min-width: 700px) {
   .studio-screen {
-    --studio-rail-width: 76px;
+    --studio-rail-width: 0px;
   }
 
   .studio-tool-rail {
@@ -4361,8 +4362,8 @@
   }
 
   .studio-screen .studio-live-scroll.is-full-preview {
-    left: max(var(--studio-rail-width), calc((100% - 600px) / 2 + var(--studio-rail-width)));
-    width: min(calc(100% - var(--studio-rail-width)), 524px);
+    left: max(0px, calc((100% - 600px) / 2));
+    width: min(100%, 600px);
   }
 
   .studio-screen .studio-canvas.tools-hidden .studio-live-scroll.is-full-preview {
@@ -4372,8 +4373,8 @@
 
   .studio-panel-overlay,
   .studio-screen.is-settings-open .studio-panel-overlay {
-    left: max(var(--studio-rail-width), calc((100% - 600px) / 2 + var(--studio-rail-width)));
-    width: min(calc(100% - var(--studio-rail-width)), 524px);
+    left: max(0px, calc((100% - 600px) / 2));
+    width: min(100%, 600px);
   }
 
   .studio-screen.tools-hidden .studio-panel-overlay,
