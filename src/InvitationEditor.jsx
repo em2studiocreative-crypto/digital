@@ -53,6 +53,58 @@ const orderedMenu = (order) => {
 
 const pinchHintStorageKey = 'undanganku-pinch-preview-hint-seen'
 
+async function createEditedCoverPhotoFile(photoUrl, photoSettings, previewElement) {
+  const response = await fetch(photoUrl)
+  if (!response.ok) throw new Error(`Layanan foto merespons ${response.status}`)
+  const imageBlob = await response.blob()
+  const imageUrl = URL.createObjectURL(imageBlob)
+
+  try {
+    const image = new Image()
+    await new Promise((resolve, reject) => {
+      image.onload = resolve
+      image.onerror = () => reject(new Error('Foto tersimpan tidak dapat dibaca.'))
+      image.src = imageUrl
+    })
+
+    const displayedImage = previewElement?.querySelector('.wedding-portrait > img')
+    const imageStyle = displayedImage ? window.getComputedStyle(displayedImage) : null
+    const boxWidth = Number.parseFloat(imageStyle?.width) || image.naturalWidth
+    const boxHeight = Number.parseFloat(imageStyle?.height) || image.naturalHeight
+    const outputScale = 2000 / Math.max(boxWidth, boxHeight)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(boxWidth * outputScale))
+    canvas.height = Math.max(1, Math.round(boxHeight * outputScale))
+
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Foto edit tidak dapat dibuat di browser ini.')
+
+    const coverScale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)
+    const imageWidth = image.naturalWidth * coverScale
+    const imageHeight = image.naturalHeight * coverScale
+    const imageX = (canvas.width - imageWidth) * ((photoSettings.photoX ?? 50) / 100)
+    const imageY = (canvas.height - imageHeight) * ((photoSettings.photoY ?? 50) / 100)
+    const originX = canvas.width * ((photoSettings.photoX ?? 50) / 100)
+    const originY = canvas.height * ((photoSettings.photoY ?? 50) / 100)
+    const zoom = Math.max(1, (photoSettings.photoZoom || 100) / 100)
+
+    context.translate(originX, originY)
+    context.scale(zoom, zoom)
+    context.translate(-originX, -originY)
+    context.drawImage(image, imageX, imageY, imageWidth, imageHeight)
+
+    const editedBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob)
+        else reject(new Error('Foto edit tidak dapat disimpan sebagai gambar.'))
+      }, 'image/jpeg', 0.9)
+    })
+    return new File([editedBlob], 'foto-sampul-undangan.jpg', { type: 'image/jpeg' })
+  } finally {
+    URL.revokeObjectURL(imageUrl)
+  }
+}
+
 function Field({ id, label, value, onChange, type = 'text', placeholder, required = false, multiline = false }) {
   const Tag = multiline ? 'textarea' : 'input'
   return <label className={`unified-field ${value ? 'has-value' : ''}`} htmlFor={id}>
@@ -359,16 +411,14 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       setShareMessage(makeShareMessage(form.guestName, makeShareUrl(linkBase, form.guestName)))
       if (saved.photo && typeof File !== 'undefined') {
         try {
-          const response = await fetch(saved.photo)
-          if (!response.ok) throw new Error(`Layanan foto merespons ${response.status}`)
-          const blob = await response.blob()
-          const mimeType = blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
-          const extension = mimeType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg'
-          setSharePhotoFile(new File([blob], `foto-undangan.${extension}`, { type: mimeType }))
-          setShareStatus('Foto dan tautan pratinjau siap dibagikan. Tautan berlaku selama 7 hari.')
+          const editedPhoto = await createEditedCoverPhotoFile(saved.photo, saved, previewCanvas.current)
+          setSharePhotoFile(editedPhoto)
+          setSharePhotoUrl('')
+          setShareStatus('Foto sampul hasil edit dan tautan pratinjau siap dibagikan. Tautan berlaku selama 7 hari.')
         } catch (error) {
-          console.error('Gagal menyiapkan lampiran foto undangan:', error)
-          setShareStatus('Tautan siap. Jika foto tidak dapat dilampirkan otomatis, gunakan tautan foto di pesan WhatsApp.')
+          console.error('Gagal menyiapkan foto sampul hasil edit:', error)
+          setSharePhotoUrl('')
+          setShareStatus('Tautan undangan siap, tetapi foto hasil edit tidak dapat disiapkan untuk lampiran.')
         }
       } else {
         setShareStatus('Tautan pratinjau siap dibagikan dan berlaku selama 7 hari.')
@@ -396,7 +446,8 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     setShareError('')
     const message = shareMessage.trim()
     try {
-      if (sharePhotoFile && navigator.share && navigator.canShare?.({ files: [sharePhotoFile] })) {
+      const canShareEditedPhoto = sharePhotoFile && navigator.share && navigator.canShare?.({ files: [sharePhotoFile] })
+      if (canShareEditedPhoto) {
         await navigator.share({ files: [sharePhotoFile], title: 'Undangan pernikahan', text: message })
         setShareOpen(false)
         return
@@ -404,7 +455,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
       const fallbackMessage = sharePhotoUrl ? `${message}\n\nFoto sampul: ${sharePhotoUrl}` : message
       window.open(`https://wa.me/?text=${encodeURIComponent(fallbackMessage)}`, '_blank', 'noopener,noreferrer')
-      setShareStatus(sharePhotoUrl
+      setShareStatus(sharePhotoFile
+        ? 'Browser ini tidak dapat melampirkan foto hasil edit. WhatsApp terbuka dengan tautan undangan saja.'
+        : sharePhotoUrl
         ? 'Jika foto tidak ikut terkirim, gunakan menu berbagi perangkat untuk melampirkan foto sampul.'
         : 'WhatsApp terbuka dengan tautan undangan.')
     } catch (error) {
@@ -940,7 +993,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         {shareStatus && <p className="studio-share-status" role="status">{shareStatus}</p>}
         <div className="studio-share-actions">
           <button type="button" className="unified-secondary-button" onClick={copyShareLink} disabled={!shareLinkBase || shareBusy}>Salin tautan</button>
-          <button type="button" className="unified-primary-button" onClick={shareToWhatsApp} disabled={!shareLinkBase || shareBusy}>{shareBusy ? 'Menyiapkan…' : sharePhotoUrl ? 'Bagikan foto + link' : 'Bagikan ke WhatsApp'}</button>
+          <button type="button" className="unified-primary-button" onClick={shareToWhatsApp} disabled={!shareLinkBase || shareBusy}>{shareBusy ? 'Menyiapkan…' : sharePhotoFile ? 'Bagikan foto + link' : 'Bagikan ke WhatsApp'}</button>
         </div>
       </section>
     </div>}
