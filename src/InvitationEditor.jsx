@@ -367,7 +367,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         </button>)}
         <span className="studio-rail-divider" />
         <button type="button" onClick={openShare}><Icon name="share" size={19} /><span>Bagikan</span></button>
-        <button type="button" className="studio-rail-save" onClick={save} disabled={saving}><Icon name={saving ? 'clock' : 'check'} size={19} /><span>{saving ? 'Simpan…' : 'Simpan'}</span></button>
+        <button type="button" className="studio-rail-save" onClick={save} disabled={saving} aria-label={saving ? 'Menyimpan rancangan' : 'Simpan rancangan'} title={saving ? 'Menyimpan rancangan' : 'Simpan rancangan'}>
+          <Icon name={saving ? 'clock' : 'save'} size={21} />
+        </button>
       </nav>
       : <button type="button" className="studio-rail-reopen" onClick={() => setNavOpen(true)} aria-label="Tampilkan menu alat"><Icon name="chevron" size={18} /></button>}
 
