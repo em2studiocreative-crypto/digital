@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { invitationFonts } from './lib/invitationFonts.js'
 
 function formatDate(value) {
@@ -69,6 +69,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const [selectedTextSize, setSelectedTextSize] = useState(null)
   const centerSnapActive = useRef(false)
   const centerSnapTimer = useRef(null)
+  const previousCoverLayout = useRef(draft?.layout)
   useEffect(() => () => window.clearTimeout(centerSnapTimer.current), [])
   const palettes = {
     forest: ['#f3eddf', '#263c30', '#b8935b'],
@@ -101,6 +102,33 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const element = textElementRefs.current.get(selectedCoverText)
     if (element) setSelectedTextSize(Math.round(Number.parseFloat(window.getComputedStyle(element).fontSize)))
   }, [selectedCoverText, textSettings])
+  useLayoutEffect(() => {
+    if (previousCoverLayout.current === draft?.layout) return
+    previousCoverLayout.current = draft?.layout
+    if (!editableCover || !onUpdateCoverTextSetting) return
+    const greeting = textElementRefs.current.get('greeting')
+    const greetingContainer = greeting?.closest('.wedding-cover-greeting')
+    if (!greetingContainer || !greeting) return
+    const containerRect = greetingContainer.getBoundingClientRect()
+    const textRect = greeting.getBoundingClientRect()
+    const safeInset = 4
+    const shiftX = textRect.left < containerRect.left + safeInset
+      ? containerRect.left + safeInset - textRect.left
+      : textRect.right > containerRect.right - safeInset
+        ? containerRect.right - safeInset - textRect.right
+        : 0
+    const shiftY = textRect.top < containerRect.top + safeInset
+      ? containerRect.top + safeInset - textRect.top
+      : textRect.bottom > containerRect.bottom - safeInset
+        ? containerRect.bottom - safeInset - textRect.bottom
+        : 0
+    if (shiftX || shiftY) {
+      onUpdateCoverTextSetting('greeting', {
+        x: (textSettings.greeting?.x || 0) + shiftX,
+        y: (textSettings.greeting?.y || 0) + shiftY,
+      })
+    }
+  }, [draft?.layout])
   const showCenterSnap = () => {
     window.clearTimeout(centerSnapTimer.current)
     centerSnapActive.current = true
@@ -132,18 +160,18 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           if (otherId === id || otherId.startsWith('menu-')) return false
           return element.getBoundingClientRect().top >= selectedRect.bottom
         })
-        .map(([otherId, element]) => ({
-          id: otherId,
-          top: element.getBoundingClientRect().top,
-          left: element.getBoundingClientRect().left,
-          right: element.getBoundingClientRect().right,
-        }))
+        .map(([otherId, element]) => {
+          const rect = element.getBoundingClientRect()
+          return { id: otherId, top: rect.top, left: rect.left, right: rect.right, height: rect.height, baseY: textSettings[otherId]?.y || 0 }
+        })
 
-      const placedNeighbors = []
-      for (const neighbor of neighbors) {
-        const element = textElementRefs.current.get(neighbor.id)
-        if (!element) continue
-        const currentRect = element.getBoundingClientRect()
+    const placedNeighbors = []
+    for (const neighbor of neighbors) {
+      const element = textElementRefs.current.get(neighbor.id)
+      if (!element) continue
+      const currentRect = element.getBoundingClientRect()
+      const appliedY = gesture?.appliedY.get(neighbor.id) ?? neighbor.baseY
+      const naturalTop = currentRect.top - (appliedY - neighbor.baseY)
         const overlapsHorizontally = selectedRect.left < neighbor.right && selectedRect.right > neighbor.left
         let targetTop = overlapsHorizontally
           ? Math.max(neighbor.top, selectedRect.bottom + 4)
@@ -153,10 +181,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
             targetTop = Math.max(targetTop, placed.bottom + 4)
           }
         }
-        const correction = Math.round(targetTop - currentRect.top)
-        if (correction !== 0) {
-          const currentY = textSettings[neighbor.id]?.y || 0
-          onUpdateCoverTextSetting(neighbor.id, { y: currentY + correction })
+        const nextY = Math.round((neighbor.baseY + targetTop - naturalTop) * 10) / 10
+        if (Math.abs(nextY - appliedY) >= 0.1) {
+          gesture?.appliedY.set(neighbor.id, nextY)
+          onUpdateCoverTextSetting(neighbor.id, { y: nextY })
         }
         placedNeighbors.push({
           left: neighbor.left,
@@ -180,10 +208,24 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       })
       .map(([otherId, otherElement]) => {
         const rect = otherElement.getBoundingClientRect()
-        return { id: otherId, top: rect.top, left: rect.left, right: rect.right, height: rect.height }
+        return {
+          id: otherId,
+          top: rect.top,
+          left: rect.left,
+          right: rect.right,
+          height: rect.height,
+          baseY: textSettings[otherId]?.y || 0,
+        }
       })
       .sort((first, second) => first.top - second.top)
-    textResizeGesture.current = { id, pointerId: event.pointerId, startX: event.clientX, initialSize, neighbors }
+    textResizeGesture.current = {
+      id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      initialSize,
+      neighbors,
+      appliedY: new Map(neighbors.map((neighbor) => [neighbor.id, neighbor.baseY])),
+    }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
   const handleTextResizeMove = (event, id) => {

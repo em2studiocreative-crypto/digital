@@ -4547,6 +4547,7 @@ button:focus-visible,
   outline-offset: 4px;
   border-radius: 2px;
   background: rgba(184, 147, 91, .12);
+  white-space: pre;
 }
 
 .cover-resize-handle {
