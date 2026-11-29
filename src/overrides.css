@@ -4263,6 +4263,22 @@
   z-index: 1;
 }
 
+.public-share-preview.studio-live-scroll.is-full-preview .wedding-cover.layout-full:not(.is-editing-cover) > .wedding-cover-menu {
+  position: absolute;
+  right: clamp(16px, 5vw, 26px);
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: clamp(16px, 5vw, 26px);
+  z-index: 2;
+  width: auto;
+  margin: 0;
+  transform: translateY(-18px);
+}
+
+.public-share-preview .wedding-cover.layout-full .wedding-cover-scroll-content {
+  justify-content: space-between;
+  padding-bottom: clamp(216px, 38vw, 244px);
+}
+
 .wedding-cover.layout-full .wedding-cover-names,
 .wedding-cover.layout-full.has-font-color .wedding-cover-names {
   padding: 0;
