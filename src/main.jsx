@@ -46,6 +46,7 @@ const Icon = ({ name, size = 20, stroke = 'currentColor', className = '' }) => {
     search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
     play: <path d="m9 6 9 6-9 6Z"/>,
     share: <><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/></>,
+    type: <><path d="M4 5h16M12 5v14M8 19h8"/></>,
     clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
     camera: <><path d="M4 7h3l1.5-2h7L17 7h3v11H4Z"/><circle cx="12" cy="12" r="3.5"/></>,
     phone: <><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></>,

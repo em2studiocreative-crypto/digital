@@ -95,7 +95,7 @@
   margin: 0 0 4px;
   color: #fffdf8;
   font-family: 'Playfair Display', serif;
-  font-size: 23px;
+  font-size: clamp(16px, 4vw, 20px);
   line-height: 1.15;
 }
 
@@ -2210,6 +2210,72 @@
 
 .unified-choice-row label { margin-top: 0; }
 
+.font-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.font-option {
+  display: grid;
+  min-width: 0;
+  min-height: 104px;
+  align-content: center;
+  justify-items: start;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid #e2e6df;
+  border-radius: 13px;
+  background: #fffdf8;
+  color: #647066;
+  text-align: left;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.font-option.active {
+  border-color: #b8935b;
+  background: #fbf7ee;
+  box-shadow: inset 0 0 0 1px rgba(184, 147, 91, .16);
+  color: var(--forest);
+}
+
+.font-option:active {
+  transform: scale(.98);
+}
+
+.font-option:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 2px;
+}
+
+.font-option-sample {
+  width: 100%;
+  overflow: hidden;
+  color: #263c30;
+  font-family: var(--font-option-family);
+  font-size: 23px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.font-option strong {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.font-option small {
+  color: #7a8079;
+  font-size: 9px;
+}
+
+.font-options-note {
+  margin: 10px 0 0;
+  color: #7a8079;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
 .menu-order-list {
   display: grid;
   gap: 7px;
@@ -2474,10 +2540,51 @@
   font-family: 'DM Sans', sans-serif;
 }
 
+.wedding-cover.font-anggun .wedding-cover-names h1,
+.wedding-cover.font-anggun .wedding-cover-initials {
+  font-family: 'Playfair Display', serif;
+}
+
+.wedding-cover.font-klasik {
+  font-family: 'Cormorant Garamond', serif;
+}
+
 .wedding-cover.font-klasik .wedding-cover-names h1,
 .wedding-cover.font-klasik .wedding-cover-initials {
-  font-family: Georgia, serif;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
   letter-spacing: .025em;
+}
+
+.wedding-cover.font-romantis {
+  font-family: 'Lora', serif;
+}
+
+.wedding-cover.font-romantis .wedding-cover-names h1,
+.wedding-cover.font-romantis .wedding-cover-initials {
+  font-family: 'Lora', serif;
+}
+
+.wedding-cover.font-kaligrafi {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.wedding-cover.font-kaligrafi .wedding-cover-names h1,
+.wedding-cover.font-kaligrafi .wedding-cover-initials {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+}
+
+.wedding-cover.font-kaligrafi .wedding-cover-names h1 {
+  font-size: clamp(30px, 8vw, 46px);
+  line-height: 1.15;
+}
+
+.wedding-cover.font-mewah .wedding-cover-names h1,
+.wedding-cover.font-mewah .wedding-cover-initials {
+  font-family: 'Cinzel', serif;
+  font-weight: 500;
+  letter-spacing: .045em;
 }
 
 .wedding-page.font-klasik .wedding-couple-names h2,

@@ -8,6 +8,15 @@ const palettes = [
   { id: 'rose', label: 'Mawar', paper: '#f2e8e5', ink: '#694d52', accent: '#b78477' },
 ]
 
+const fontOptions = [
+  { id: 'anggun', label: 'Anggun', family: "'Playfair Display', serif", sample: 'Andry & Avni', description: 'Elegan dan lembut' },
+  { id: 'klasik', label: 'Klasik', family: "'Cormorant Garamond', serif", sample: 'Andry & Avni', description: 'Serif berkarakter' },
+  { id: 'romantis', label: 'Romantis', family: "'Lora', serif", sample: 'Andry & Avni', description: 'Hangat dan akrab' },
+  { id: 'kaligrafi', label: 'Kaligrafi', family: "'Great Vibes', cursive", sample: 'Andry & Avni', description: 'Sentuhan tulisan tangan' },
+  { id: 'mewah', label: 'Mewah', family: "'Cinzel', serif", sample: 'ANDRY & AVNI', description: 'Tegas dan berkelas' },
+  { id: 'modern', label: 'Modern', family: "'DM Sans', sans-serif", sample: 'Andry & Avni', description: 'Bersih dan sederhana' },
+]
+
 const menuItems = [
   { id: 'acara', label: 'Acara' },
   { id: 'keluarga', label: 'Keluarga' },
@@ -49,6 +58,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const photoInput = useRef(null)
   const guestNameInput = useRef(null)
   const audioInput = useRef(null)
+  const panelContent = useRef(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
   const updatePhotoTransform = (transform) => setForm((current) => ({ ...current, ...transform }))
   const adjustPhoto = (key, delta, min, max, fallback) => setForm((current) => ({
@@ -57,6 +67,10 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   }))
   const palette = palettes.find((item) => item.id === form.palette) || palettes[0]
   const menuOrder = orderedMenu(form.menuOrder)
+
+  useEffect(() => {
+    if (panelOpen && panelContent.current) panelContent.current.scrollTop = 0
+  }, [activePanel, panelOpen])
 
   const openSettings = (panel) => {
     if (panelOpen && activePanel === panel) {
@@ -361,6 +375,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           ['photo', 'Foto', 'camera'],
           ['data', 'Isi', 'file'],
           ['theme', 'Tema', 'palette'],
+          ['font', 'Font', 'type'],
           ['music', 'Musik', 'play'],
         ].map(([id, label, icon]) => <button key={id} type="button" className={panelOpen && activePanel === id ? 'active' : ''} onClick={() => id === 'photo' ? pickPhoto() : openSettings(id)} aria-expanded={panelOpen && activePanel === id}>
           <Icon name={icon} size={19} /><span>{label}</span>
@@ -376,14 +391,14 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     {panelOpen && <div className="studio-panel-overlay" role="presentation" onClick={() => { if (!saving) setPanelOpen(false) }}>
       <section className="studio-settings-panel" role="dialog" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
         <header className="studio-panel-header">
-          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
+          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', font: 'Pilih font', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
           <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving} aria-label="Tutup popup">
             <Icon name="close" size={18} />
           </button>
         </header>
 
         {formError && <p className="field-error unified-form-error studio-inline-error" role="alert">{formError}</p>}
-        <div className="studio-panel-content">
+        <div className="studio-panel-content" ref={panelContent}>
       {activePanel === 'data' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
           <header><span>01</span><div><h2>Nama pasangan</h2><p>Nama yang akan tampil di undangan.</p></div></header>
@@ -485,6 +500,27 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         </section>
       </div>}
 
+      {activePanel === 'font' && <div className="unified-panel" role="tabpanel">
+        <section className="unified-section">
+          <header><span>01</span><div><h2>Gaya tulisan undangan</h2><p>Pilih font yang paling sesuai dengan cerita kalian.</p></div></header>
+          <div className="font-options" role="group" aria-label="Pilih font undangan">
+            {fontOptions.map((option) => <button
+              key={option.id}
+              type="button"
+              className={`font-option ${form.fontStyle === option.id ? 'active' : ''}`}
+              style={{ '--font-option-family': option.family }}
+              aria-pressed={(form.fontStyle || 'anggun') === option.id}
+              onClick={() => update('fontStyle', option.id)}
+            >
+              <span className="font-option-sample">{option.sample}</span>
+              <strong>{option.label}</strong>
+              <small>{option.description}</small>
+            </button>)}
+          </div>
+          <p className="font-options-note">Font akan dimuat otomatis saat undangan dibuka, tanpa perlu diinstal.</p>
+        </section>
+      </div>}
+
       {activePanel === 'theme' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
           <header><span>02</span><div><h2>Tata letak</h2><p>Pilih susunan sampul, tanpa galeri template terpisah.</p></div></header>
@@ -500,8 +536,8 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           <label className="unified-select-label">Warna tulisan<select value={form.fontColor || palette.ink} onChange={(event) => update('fontColor', event.target.value)}><option value={palette.ink}>Hijau / warna utama</option><option value="#765b4a">Cokelat klasik</option><option value="#414442">Abu arang</option><option value="#743f49">Merah marun</option></select></label>
         </section>
         <section className="unified-section">
-          <header><span>04</span><div><h2>Gaya tulisan dan tombol</h2><p>Pilih karakter tipografi dan bentuk tombol.</p></div></header>
-          <div className="unified-choice-row"><label>Gaya huruf<select value={form.fontStyle || 'anggun'} onChange={(event) => update('fontStyle', event.target.value)}><option value="anggun">Anggun</option><option value="klasik">Klasik</option><option value="modern">Modern</option></select></label><label>Bentuk tombol<select value={form.buttonStyle || 'capsule'} onChange={(event) => update('buttonStyle', event.target.value)}><option value="capsule">Kapsul</option><option value="square">Kotak</option><option value="icon">Ikon</option></select></label></div>
+          <header><span>04</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>
+          <label className="unified-select-label">Bentuk tombol<select value={form.buttonStyle || 'capsule'} onChange={(event) => update('buttonStyle', event.target.value)}><option value="capsule">Kapsul</option><option value="square">Kotak</option><option value="icon">Ikon</option></select></label>
         </section>
         <section className="unified-section">
           <header><span>05</span><div><h2>Urutan menu</h2><p>Atur susunan bagian yang dilihat tamu.</p></div></header>
