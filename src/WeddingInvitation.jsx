@@ -206,13 +206,18 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         event.stopPropagation()
         clearCenterSnap()
         const currentSettings = textSettings[id] || {}
+        const coverBounds = event.currentTarget.closest('.wedding-cover')?.getBoundingClientRect()
+        const textBounds = event.currentTarget.getBoundingClientRect()
+        const currentY = currentSettings.y || 0
         textGesture.current = {
           id,
           pointerId: event.pointerId,
           startX: event.clientX,
           startY: event.clientY,
           x: currentSettings.x || 0,
-          y: currentSettings.y || 0,
+          y: currentY,
+          minY: coverBounds ? currentY + coverBounds.top + 12 - textBounds.top : -180,
+          maxY: coverBounds ? currentY + coverBounds.bottom - 12 - textBounds.bottom : 180,
           moved: false,
         }
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -230,7 +235,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           else clearCenterSnap()
           onUpdateCoverTextSetting(id, {
             x: snappedX,
-            y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY))),
+            y: Math.min(gesture.maxY, Math.max(gesture.minY, Math.round(gesture.y + deltaY))),
           })
         }
       } : undefined}
@@ -394,7 +399,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }
   const handlePhotoClick = (event) => {
     onDismissPinchHint?.()
-    if (editableCover && selectedCoverText === 'menu-group') {
+    if (editableCover && selectedCoverText && selectedCoverText !== 'photo') {
       event.preventDefault()
       event.stopPropagation()
       onClearCoverSelection?.()

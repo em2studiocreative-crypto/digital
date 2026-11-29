@@ -548,11 +548,11 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
             setPreviewMode(false)
             return
           }
-          if (selectedCoverText === 'menu-group' && !event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
+          if (selectedCoverText && selectedCoverText !== 'photo' && !event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
             clearCoverSelection()
             return
           }
-          if (!panelOpen || event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait')) return
+          if ((!panelOpen && !selectedCoverText) || event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait')) return
           event.preventDefault()
           event.stopPropagation()
           clearCoverSelection()
