@@ -3019,6 +3019,44 @@
   outline-offset: 4px;
 }
 
+.menu-group-move-handle {
+  position: absolute;
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  place-items: center;
+  border: 1px solid rgba(255, 224, 160, .88);
+  border-radius: 50%;
+  background: rgba(31, 48, 39, .82);
+  color: rgba(255, 224, 160, .98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .34), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  cursor: grab;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.menu-group-move-handle:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(.94);
+}
+
+.menu-group-move-handle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .studio-live-scroll .wedding-cover.is-editing-cover .wedding-cover-menu a.is-selected {
   position: relative;
   outline: 1px dashed rgba(255, 224, 160, .95);

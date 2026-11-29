@@ -621,6 +621,26 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         translate: `${draft?.menuGroupSettings?.x || 0}px ${draft?.menuGroupSettings?.y || 0}px`,
       } : undefined}
     >
+      {editableCover && selectedCoverText === 'menu-group' && <button
+        type="button"
+        className="menu-group-move-handle"
+        aria-label="Geser grup empat menu"
+        title="Geser grup menu"
+        onPointerDown={handleMenuPointerDown}
+        onPointerMove={handleMenuPointerMove}
+        onPointerUp={handleMenuPointerEnd}
+        onPointerCancel={handleMenuPointerEnd}
+        onClick={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+        onContextMenu={(event) => event.preventDefault()}
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+      </button>}
       {editableCover && selectedCoverText === 'menu-group' && <span className="cover-resize-handle menu-group-resize-handle"><output>{draft?.menuGroupSettings?.scale || 100}%</output>
         <span
           className="cover-resize-grip"
