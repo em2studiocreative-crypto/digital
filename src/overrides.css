@@ -2644,7 +2644,7 @@
   font-size: clamp(14px, 4vw, 16px);
 }
 
-.wedding-cover.buttons-icon .wedding-cover-menu a > span {
+.wedding-cover.buttons-icon .wedding-cover-menu a > span[aria-hidden="true"] {
   display: grid;
   width: clamp(60px, 18vw, 74px);
   aspect-ratio: 1;
@@ -3075,7 +3075,7 @@
   transform: scale(.98);
 }
 
-.wedding-cover-menu a > span {
+.wedding-cover-menu a > span[aria-hidden="true"] {
   color: var(--invite-accent);
   font-size: 20px;
   line-height: 1;
@@ -3386,7 +3386,7 @@
   font-size: clamp(14px, 4vw, 16px);
 }
 
-.studio-live-scroll .wedding-cover.buttons-icon .wedding-cover-menu a > span {
+.studio-live-scroll .wedding-cover.buttons-icon .wedding-cover-menu a > span[aria-hidden="true"] {
   width: clamp(60px, 18vw, 74px);
   font-size: clamp(25px, 6.8vw, 31px);
 }
@@ -3406,7 +3406,7 @@
   padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
-.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-cover-menu a > span {
+.studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-cover-menu a > span[aria-hidden="true"] {
   border-width: 1.7px;
   font-weight: 700;
   -webkit-text-stroke: .55px currentColor;
@@ -3773,7 +3773,7 @@
   font-size: clamp(14px, 4vw, 16px);
 }
 
-.public-share-preview .wedding-cover.buttons-icon .wedding-cover-menu a > span {
+.public-share-preview .wedding-cover.buttons-icon .wedding-cover-menu a > span[aria-hidden="true"] {
   width: clamp(60px, 18vw, 74px);
   font-size: clamp(25px, 6.8vw, 31px);
 }
