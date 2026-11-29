@@ -67,7 +67,7 @@ const emptyForm = {
   poetic: '', prayer: '', guestName: '', guestMessage: '', photo: '',
   photoZoom: 100, photoX: 50, photoY: 50,
   coverTextSettings: {},
-  menuItemSettings: {},
+  menuGroupSettings: {},
   palette: 'forest', fontColor: '#263c30', fontStyle: 'anggun', buttonStyle: 'capsule',
   layout: 'gate', menuOrder: ['acara', 'keluarga', 'peta', 'doa'],
   music: 'none', musicName: '', musicData: '',

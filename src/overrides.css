@@ -4524,20 +4524,20 @@
   font-weight: 650;
 }
 
-.menu-item-transform-controls {
+.menu-group-transform-controls {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid #e5e9e2;
 }
 
-.menu-item-transform-controls h3 {
+.menu-group-transform-controls h3 {
   margin: 0;
   color: #34483a;
   font-size: 13px;
   font-weight: 700;
 }
 
-.menu-item-transform-controls > p {
+.menu-group-transform-controls > p {
   margin: 5px 0 2px;
   color: #788176;
   font-size: 11px;
