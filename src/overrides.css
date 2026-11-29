@@ -4093,7 +4093,7 @@
   pointer-events: none;
 }
 
-.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-scroll-content):not(.wedding-cover-animation) {
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-scroll-content):not(.wedding-cover-animation):not(.wedding-cover-center-guide) {
   position: relative;
   z-index: 1;
 }
