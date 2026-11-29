@@ -3097,7 +3097,7 @@
   min-height: 100%;
 }
 
-.studio-live-scroll.is-full-preview {
+.studio-screen .studio-live-scroll.is-full-preview {
   position: absolute;
   inset: 0;
   display: flex;
@@ -4095,4 +4095,290 @@
   position: relative;
   margin-top: 0;
   transform: none;
+}
+
+.studio-screen {
+  --studio-rail-width: 66px;
+}
+
+.studio-canvas {
+  position: relative;
+}
+
+.studio-screen .studio-live-scroll.is-full-preview {
+  right: 0;
+  left: var(--studio-rail-width);
+}
+
+.studio-screen .studio-canvas.tools-hidden .studio-live-scroll.is-full-preview {
+  left: 0;
+}
+
+.studio-back-button {
+  top: max(16px, env(safe-area-inset-top));
+  left: 14px;
+}
+
+.studio-tool-rail {
+  position: absolute;
+  z-index: 9;
+  top: max(74px, calc(env(safe-area-inset-top) + 66px));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 7px;
+  display: flex;
+  width: 52px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  overflow: auto;
+  padding: 7px 4px;
+  border: 1px solid rgba(38, 60, 48, .1);
+  border-radius: 18px;
+  background: rgba(247, 245, 239, .94);
+  box-shadow: 0 8px 26px rgba(20, 32, 25, .16);
+  backdrop-filter: blur(12px);
+  scrollbar-width: none;
+}
+
+.studio-tool-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.studio-tool-rail button,
+.studio-rail-reopen {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 1px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #536258;
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.studio-tool-rail button.active {
+  background: #e4ebe2;
+  color: #1d5b47;
+}
+
+.studio-tool-rail button:active,
+.studio-rail-reopen:active {
+  transform: scale(.96);
+}
+
+.studio-tool-rail button:focus-visible,
+.studio-rail-reopen:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 2px;
+}
+
+.studio-tool-rail .studio-rail-hide {
+  min-height: 32px;
+  color: #68766d;
+}
+
+.studio-rail-hide svg {
+  transform: rotate(180deg);
+}
+
+.studio-tool-rail .studio-rail-divider {
+  height: 1px;
+  flex: 0 0 auto;
+  margin: 3px 4px;
+  background: rgba(38, 60, 48, .14);
+}
+
+.studio-tool-rail .studio-rail-save {
+  background: #1d5b47;
+  color: #fffdf8;
+}
+
+.studio-tool-rail .studio-rail-save:disabled {
+  opacity: .65;
+}
+
+.studio-rail-reopen {
+  position: absolute;
+  z-index: 9;
+  top: max(88px, calc(env(safe-area-inset-top) + 80px));
+  left: 8px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(38, 60, 48, .12);
+  border-radius: 14px;
+  background: rgba(247, 245, 239, .94);
+  box-shadow: 0 6px 20px rgba(20, 32, 25, .14);
+}
+
+.studio-screen.tools-hidden {
+  --studio-rail-width: 0px;
+}
+
+.studio-panel-overlay,
+.studio-screen.is-settings-open .studio-panel-overlay {
+  position: absolute;
+  z-index: 12;
+  inset: auto 0 0 var(--studio-rail-width);
+  display: flex;
+  width: auto;
+  height: min(43dvh, 430px);
+  max-height: 66dvh;
+  align-items: stretch;
+  justify-content: center;
+  margin: 0;
+  background: transparent;
+  animation: none;
+  pointer-events: none;
+}
+
+.studio-settings-panel,
+.studio-screen.is-settings-open .studio-settings-panel {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: 1px solid rgba(38, 60, 48, .1);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -12px 36px rgba(20, 32, 25, .18);
+  pointer-events: auto;
+}
+
+.studio-panel-header {
+  min-height: 62px;
+  padding: 8px 14px 8px 18px;
+}
+
+.studio-panel-header h1 {
+  font-size: 20px;
+}
+
+.studio-panel-header .eyebrow {
+  margin-bottom: 2px;
+}
+
+.studio-hide-button {
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.studio-panel-content {
+  padding: 0 12px max(16px, env(safe-area-inset-bottom));
+}
+
+.studio-panel-content .unified-panel {
+  width: 100%;
+}
+
+.studio-screen.is-settings-open .studio-canvas {
+  height: 100%;
+  overflow: hidden;
+}
+
+.studio-screen.is-settings-open .studio-live-scroll.is-full-preview {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.studio-screen.is-settings-open .studio-live-scroll.is-full-preview .wedding-cover {
+  height: 100%;
+  min-height: 0;
+  gap: clamp(4px, 1dvh, 10px);
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 5vw, 26px) max(12px, env(safe-area-inset-bottom));
+  border-radius: 0;
+}
+
+.studio-screen.is-settings-open .studio-live-scroll .wedding-cover-heading {
+  min-height: clamp(34px, 7dvh, 58px);
+}
+
+.studio-screen.is-settings-open .studio-live-scroll .wedding-portrait {
+  min-height: 0;
+}
+
+.studio-inline-error {
+  margin: 8px 16px 0;
+}
+
+.photo-gesture-hint {
+  margin: 10px 0 0;
+  color: #6a756c;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.wedding-cover .wedding-portrait.is-editable {
+  touch-action: none;
+}
+
+.wedding-cover-name-edit {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: center;
+  text-wrap: inherit;
+}
+
+.wedding-cover-name-input {
+  width: min(100%, 440px);
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--invite-accent), transparent 25%);
+  border-radius: 8px;
+  outline: none;
+  background: color-mix(in srgb, var(--invite-ink), transparent 18%);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: center;
+}
+
+.wedding-cover-name-input:focus {
+  border-color: var(--invite-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--invite-accent), transparent 72%);
+}
+
+@media (min-width: 700px) {
+  .studio-screen {
+    --studio-rail-width: 76px;
+  }
+
+  .studio-tool-rail {
+    left: max(8px, calc((100% - 600px) / 2 + 8px));
+    width: 60px;
+  }
+
+  .studio-screen .studio-live-scroll.is-full-preview {
+    left: max(var(--studio-rail-width), calc((100% - 600px) / 2 + var(--studio-rail-width)));
+    width: min(calc(100% - var(--studio-rail-width)), 524px);
+  }
+
+  .studio-screen .studio-canvas.tools-hidden .studio-live-scroll.is-full-preview {
+    left: max(0px, calc((100% - 600px) / 2));
+    width: min(100%, 600px);
+  }
+
+  .studio-panel-overlay,
+  .studio-screen.is-settings-open .studio-panel-overlay {
+    left: max(var(--studio-rail-width), calc((100% - 600px) / 2 + var(--studio-rail-width)));
+    width: min(calc(100% - var(--studio-rail-width)), 524px);
+  }
+
+  .studio-screen.tools-hidden .studio-panel-overlay,
+  .studio-screen.tools-hidden.is-settings-open .studio-panel-overlay {
+    left: max(0px, calc((100% - 600px) / 2));
+    width: min(100%, 600px);
+  }
 }

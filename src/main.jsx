@@ -88,7 +88,6 @@ function App() {
   const [draftLoadVersion, setDraftLoadVersion] = useState(0)
   const [editingDraftId, setEditingDraftId] = useState(null)
   const [draftLimitMessage, setDraftLimitMessage] = useState('')
-  const [editorInitialPreview, setEditorInitialPreview] = useState(false)
   const [form, setForm] = useState({ ...emptyForm })
   const [sharedInvitation, setSharedInvitation] = useState(null)
   const [sharePreviewError, setSharePreviewError] = useState('')
@@ -286,7 +285,6 @@ function App() {
     }
     setDraftLimitMessage('')
     setEditingDraftId(null)
-    setEditorInitialPreview(false)
     setForm({ ...emptyForm })
     go('editor')
   }
@@ -309,11 +307,10 @@ function App() {
     const preview = await createInvitationSharePreview(supabase, draftId)
     return `${window.location.origin}${import.meta.env.BASE_URL}?share=${preview.token}`
   }
-  const openDraft = (draft, preview = false) => {
+  const openDraft = (draft) => {
     setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
     setForm({ ...emptyForm, ...draft, palette: draft.palette || 'forest', layout: draft.layout || 'gate' })
     setEditingDraftId(draft.id)
-    setEditorInitialPreview(preview)
     setDraftLimitMessage('')
     go('editor')
   }
@@ -322,7 +319,7 @@ function App() {
       {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} onStart={startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
       {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} />}
-      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} initialPreview={editorInitialPreview} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
+      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
       {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
       {screen === 'home' && <BottomNav active="home" setActive={() => go('home')} />}
     </main>

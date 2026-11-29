@@ -28,10 +28,10 @@ function Field({ id, label, value, onChange, type = 'text', placeholder, require
   </label>
 }
 
-export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, initialPreview = false, Icon, VenueMapPicker }) {
-  const [activePanel, setActivePanel] = useState('appearance')
+export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, Icon, VenueMapPicker }) {
+  const [activePanel, setActivePanel] = useState('photo')
   const [panelOpen, setPanelOpen] = useState(false)
-  const [previewOpen, setPreviewOpen] = useState(initialPreview)
+  const [navOpen, setNavOpen] = useState(true)
   const [shareOpen, setShareOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState('')
   const [shareLinkBase, setShareLinkBase] = useState('')
@@ -50,6 +50,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const guestNameInput = useRef(null)
   const audioInput = useRef(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const updatePhotoTransform = (transform) => setForm((current) => ({ ...current, ...transform }))
   const adjustPhoto = (key, delta, min, max, fallback) => setForm((current) => ({
     ...current,
     [key]: Math.min(max, Math.max(min, (current[key] ?? fallback) + delta)),
@@ -58,14 +59,23 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const menuOrder = orderedMenu(form.menuOrder)
 
   const openSettings = (panel) => {
+    if (panelOpen && activePanel === panel) {
+      setPanelOpen(false)
+      return
+    }
     setActivePanel(panel)
     setPanelOpen(true)
   }
   const pickPhoto = () => {
-    setActivePanel('appearance')
+    setActivePanel('photo')
     setPanelOpen(true)
     photoInput.current?.click()
   }
+  const editNames = (groomNickname, brideNickname) => setForm((current) => ({
+    ...current,
+    groomNickname,
+    brideNickname,
+  }))
   const makeShareUrl = (baseUrl, guestName = form.guestName) => {
     if (!baseUrl) return ''
     const url = new URL(baseUrl)
@@ -327,45 +337,49 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
   const couple = `${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}`
 
-  return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink }}>
+  return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''} ${navOpen ? '' : 'tools-hidden'}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink }}>
     <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handlePhoto} />
-    <div className="studio-canvas">
-      {previewOpen
-        ? <button type="button" className="studio-preview-exit" onClick={() => setPreviewOpen(false)} aria-label="Tutup pratinjau"><Icon name="close" size={19} /></button>
-        : <button type="button" className="studio-back-button" onClick={onBack} disabled={saving} aria-label="Kembali ke beranda"><Icon name="back" size={19} /></button>}
-      <div className={`live-scroll studio-live-scroll ${previewOpen ? 'is-full-preview' : ''}`}>
+    <div className={`studio-canvas ${navOpen ? '' : 'tools-hidden'}`}>
+      <button type="button" className="studio-back-button" onClick={onBack} disabled={saving} aria-label="Kembali ke beranda"><Icon name="back" size={19} /></button>
+      <div className="live-scroll studio-live-scroll is-full-preview">
         <WeddingInvitation
           couple={couple}
           draft={form}
-          opened={previewOpen}
-          onChoosePhoto={previewOpen ? undefined : pickPhoto}
-          onMusicSettings={previewOpen ? undefined : () => openSettings('music')}
+          opened={false}
+          editableCover
+          onEditNames={editNames}
+          onPhotoTransform={updatePhotoTransform}
+          onChoosePhoto={pickPhoto}
+          onMusicSettings={() => openSettings('music')}
         />
       </div>
     </div>
 
-    {!previewOpen && <nav className="live-toolbar" aria-label="Alat undangan">
-      <button type="button" onClick={pickPhoto}><Icon name="camera" size={18} /><span>Foto</span></button>
-      <button type="button" onClick={() => openSettings('appearance')}><Icon name="palette" size={18} /><span>Atur tema</span></button>
-      <button type="button" onClick={() => setPreviewOpen(true)}><Icon name="eye" size={18} /><span>Pratinjau</span></button>
-      <button type="button" className="live-share-button" onClick={openShare}><Icon name="share" size={18} /><span>Bagikan</span></button>
-      <button type="button" className="live-save-button" onClick={save} disabled={saving}><Icon name={saving ? 'clock' : 'check'} size={17} /><span>{saving ? 'Menyimpan…' : 'Simpan'}</span></button>
-    </nav>}
+    {navOpen
+      ? <nav className="studio-tool-rail" aria-label="Alat undangan">
+        <button type="button" className="studio-rail-hide" onClick={() => setNavOpen(false)} aria-label="Sembunyikan menu alat"><Icon name="chevron" size={17} /></button>
+        {[
+          ['photo', 'Foto', 'camera'],
+          ['data', 'Isi', 'file'],
+          ['theme', 'Tema', 'palette'],
+          ['music', 'Musik', 'play'],
+        ].map(([id, label, icon]) => <button key={id} type="button" className={panelOpen && activePanel === id ? 'active' : ''} onClick={() => openSettings(id)} aria-expanded={panelOpen && activePanel === id}>
+          <Icon name={icon} size={19} /><span>{label}</span>
+        </button>)}
+        <span className="studio-rail-divider" />
+        <button type="button" onClick={openShare}><Icon name="share" size={19} /><span>Bagikan</span></button>
+        <button type="button" className="studio-rail-save" onClick={save} disabled={saving}><Icon name={saving ? 'clock' : 'check'} size={19} /><span>{saving ? 'Simpan…' : 'Simpan'}</span></button>
+      </nav>
+      : <button type="button" className="studio-rail-reopen" onClick={() => setNavOpen(true)} aria-label="Tampilkan menu alat"><Icon name="chevron" size={18} /></button>}
 
     {panelOpen && <div className="studio-panel-overlay" role="presentation" onClick={() => { if (!saving) setPanelOpen(false) }}>
-      <section className="studio-settings-panel" role="dialog" aria-modal="true" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
+      <section className="studio-settings-panel" role="dialog" aria-labelledby="studio-panel-title" onClick={(event) => event.stopPropagation()}>
         <header className="studio-panel-header">
-          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">Atur undangan</h1></div>
+          <div><p className="eyebrow">Undanganmu</p><h1 id="studio-panel-title">{({ photo: 'Foto sampul', data: 'Isi undangan', theme: 'Tema undangan', music: 'Musik undangan' })[activePanel] || 'Atur undangan'}</h1></div>
           <button type="button" className="studio-hide-button" onClick={() => setPanelOpen(false)} disabled={saving}>Sembunyikan</button>
         </header>
-        <div className="unified-panel-tabs" role="tablist" aria-label="Pengaturan undangan">
-        {[
-          ['data', 'Isi data', 'file'],
-          ['appearance', 'Tampilan', 'palette'],
-          ['music', 'Musik', 'play'],
-        ].map(([id, label, icon]) => <button key={id} type="button" role="tab" aria-selected={activePanel === id} className={activePanel === id ? 'active' : ''} onClick={() => setActivePanel(id)}><Icon name={icon} size={17} />{label}</button>)}
-        </div>
 
+        {formError && <p className="field-error unified-form-error studio-inline-error" role="alert">{formError}</p>}
         <div className="studio-panel-content">
       {activePanel === 'data' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
@@ -430,12 +444,13 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         </section>
       </div>}
 
-      {activePanel === 'appearance' && <div className="unified-panel" role="tabpanel">
+      {activePanel === 'photo' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
           <header><span>01</span><div><h2>Foto sampul</h2><p>Tambahkan foto atau gunakan ornamen tanpa foto.</p></div></header>
           <button type="button" className="unified-upload" onClick={() => photoInput.current?.click()}><Icon name="camera" size={20} /><span><strong>{form.photo ? 'Ganti foto pasangan' : 'Unggah foto pasangan'}</strong><small>JPG, PNG, WebP · maksimal 5 MB</small></span><Icon name="chevron" size={18} /></button>
           {photoStatus && <p className="photo-upload-status" role="status">{photoStatus}</p>}
           {form.photo && <>
+            <p className="photo-gesture-hint">Geser foto langsung di kanvas. Cubit dua jari untuk memperbesar atau memperkecil.</p>
             <div className="photo-adjustments" role="group" aria-label="Atur posisi foto">
               <div className="photo-adjustment">
                 <span>Perbesar</span>
@@ -466,6 +481,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           </>}
           {uploadError && <p className="field-error" role="alert">{uploadError}</p>}
         </section>
+      </div>}
+
+      {activePanel === 'theme' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
           <header><span>02</span><div><h2>Tata letak</h2><p>Pilih susunan sampul, tanpa galeri template terpisah.</p></div></header>
           <div className="layout-options" role="group" aria-label="Tata letak sampul">
@@ -503,10 +521,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         </section>
       </div>}
         </div>
-        <footer className="studio-panel-footer">
-          {formError && <p className="field-error unified-form-error" role="alert">{formError}</p>}
-          <button type="button" className="studio-save-button" onClick={save} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan'}</button>
-        </footer>
       </section>
     </div>}
 

@@ -4,6 +4,101 @@ function formatDate(value) {
   if (!value) return ''
   return new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
+useEffect(() => {
+  if (!editingNames) setNameDraft(couple)
+}, [couple, editingNames])
+useEffect(() => {
+  if (editingNames) nameInput.current?.focus()
+}, [editingNames])
+const finishNameEdit = () => {
+  if (cancelNameEdit.current) {
+    cancelNameEdit.current = false
+    setEditingNames(false)
+    return
+  }
+  const [groomName, brideName] = nameDraft.split('&').map((name) => name.trim())
+  if (groomName && brideName) onEditNames?.(groomName, brideName)
+  setEditingNames(false)
+}
+const handlePhotoPointerDown = (event) => {
+  if (!editableCover || !onPhotoTransform) return
+  const element = event.currentTarget
+  const rect = element.getBoundingClientRect()
+  const gesture = photoGesture.current || { pointers: new Map() }
+  gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  if (gesture.pointers.size === 1) {
+    gesture.startX = event.clientX
+    gesture.startY = event.clientY
+    gesture.photoX = draft?.photoX ?? 50
+    gesture.photoY = draft?.photoY ?? 50
+    gesture.zoom = draft?.photoZoom || 100
+    gesture.width = rect.width
+    gesture.height = rect.height
+    gesture.moved = false
+  } else if (gesture.pointers.size === 2) {
+    const [first, second] = gesture.pointers.values()
+    gesture.distance = Math.hypot(second.x - first.x, second.y - first.y)
+    gesture.zoom = draft?.photoZoom || 100
+    gesture.photoX = draft?.photoX ?? 50
+    gesture.photoY = draft?.photoY ?? 50
+    gesture.moved = true
+  }
+  photoGesture.current = gesture
+  element.setPointerCapture(event.pointerId)
+}
+const handlePhotoPointerMove = (event) => {
+  const gesture = photoGesture.current
+  if (!editableCover || !gesture?.pointers.has(event.pointerId)) return
+  gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  if (gesture.pointers.size > 1) {
+    const [first, second] = gesture.pointers.values()
+    const distance = Math.hypot(second.x - first.x, second.y - first.y)
+    if (gesture.distance > 0) {
+      const zoom = Math.min(250, Math.max(100, gesture.zoom * distance / gesture.distance))
+      gesture.moved = true
+      onPhotoTransform({ photoZoom: Math.round(zoom) })
+    }
+    return
+  }
+  const deltaX = event.clientX - gesture.startX
+  const deltaY = event.clientY - gesture.startY
+  if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
+  if (gesture.moved && gesture.zoom > 100) {
+    const overflow = gesture.zoom / 100 - 1
+    onPhotoTransform({
+      photoX: Math.min(100, Math.max(0, gesture.photoX - deltaX / (gesture.width * overflow) * 100)),
+      photoY: Math.min(100, Math.max(0, gesture.photoY - deltaY / (gesture.height * overflow) * 100)),
+    })
+  }
+}
+const handlePhotoPointerEnd = (event) => {
+  const gesture = photoGesture.current
+  if (!gesture?.pointers.has(event.pointerId)) return
+  if (gesture.moved) {
+    suppressPhotoClick.current = true
+    window.setTimeout(() => { suppressPhotoClick.current = false }, 0)
+  }
+  gesture.pointers.delete(event.pointerId)
+  if (gesture.pointers.size === 1) {
+    const [remaining] = gesture.pointers.values()
+    gesture.startX = remaining.x
+    gesture.startY = remaining.y
+    gesture.photoX = draft?.photoX ?? 50
+    gesture.photoY = draft?.photoY ?? 50
+    gesture.zoom = draft?.photoZoom || 100
+    gesture.distance = 0
+  } else if (!gesture.pointers.size) {
+    photoGesture.current = null
+  }
+}
+const handlePortraitClick = (event) => {
+  if (suppressPhotoClick.current) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+  onChoosePhoto?.()
+}
 
 function makeMapsSearchLink(location, city) {
   const query = [location, city].filter(Boolean).join(', ')
@@ -44,11 +139,17 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onChoosePhoto, onPhotoTransform, onEditNames, editableCover = false, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
+  const nameInput = useRef(null)
+  const photoGesture = useRef(null)
+  const suppressPhotoClick = useRef(false)
+  const cancelNameEdit = useRef(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
+  const [editingNames, setEditingNames] = useState(false)
+  const [nameDraft, setNameDraft] = useState(couple)
   const palettes = {
     forest: ['#f3eddf', '#263c30', '#b8935b'],
     ivory: ['#f7f4ec', '#544b3e', '#a7895e'],
@@ -181,7 +282,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
   const portrait = <div
     className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${onChoosePhoto ? 'is-editable' : ''}`}
-    onClick={onChoosePhoto}
+    onClick={handlePortraitClick}
+    onPointerDown={handlePhotoPointerDown}
+    onPointerMove={handlePhotoPointerMove}
+    onPointerUp={handlePhotoPointerEnd}
+    onPointerCancel={handlePhotoPointerEnd}
     onKeyDown={onChoosePhoto ? (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
@@ -211,7 +316,17 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const coverDetails = <>
     <div className="wedding-cover-names">
       <span className="wedding-cover-initials">{initials}</span>
-      <h1>{couple}</h1>
+      <h1>{editableCover && editingNames
+        ? <input ref={nameInput} className="wedding-cover-name-input" value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} onBlur={finishNameEdit} onKeyDown={(event) => {
+          if (event.key === 'Enter') event.currentTarget.blur()
+          if (event.key === 'Escape') {
+            cancelNameEdit.current = true
+            setEditingNames(false)
+          }
+        }} aria-label="Nama pasangan, pisahkan dengan tanda ampersand" />
+        : editableCover
+          ? <button type="button" className="wedding-cover-name-edit" onClick={() => setEditingNames(true)} aria-label="Ketuk untuk mengedit nama pasangan">{couple}</button>
+          : couple}</h1>
       <p>{formatDate(draft?.eventDate) || 'Tanggal acara'}</p>
     </div>
     <p className="wedding-cover-greeting">{draft?.guestMessage || `Kepada Yth. ${draft?.guestName || 'Nama tamu'}`}</p>
