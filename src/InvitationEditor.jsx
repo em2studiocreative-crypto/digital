@@ -97,6 +97,10 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     setSelectedCoverText('menu-group')
     setPanelOpen(false)
   }
+  const clearCoverSelection = () => {
+    setSelectedCoverText(null)
+    setPanelOpen(false)
+  }
   const updateCoverTextValue = (value) => {
     updateCoverTextSetting(effectiveSelectedCoverText, { text: value })
     if (effectiveSelectedCoverText === 'couple') {
@@ -544,11 +548,14 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
             setPreviewMode(false)
             return
           }
+          if (selectedCoverText === 'menu-group' && !event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
+            clearCoverSelection()
+            return
+          }
           if (!panelOpen || event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait')) return
           event.preventDefault()
           event.stopPropagation()
-          setSelectedCoverText(null)
-          setPanelOpen(false)
+          clearCoverSelection()
         }}
         onKeyDownCapture={previewMode ? (event) => {
           if (event.key === 'Escape') {
@@ -566,6 +573,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           selectedCoverText={selectedCoverText}
           onSelectCoverText={selectCoverText}
           onSelectMenuGroup={selectMenuGroup}
+          onClearCoverSelection={clearCoverSelection}
           onUpdateCoverTextSetting={updateCoverTextSetting}
           onUpdateMenuGroupSetting={updateMenuGroupSetting}
           onPhotoTransform={updatePhotoTransform}

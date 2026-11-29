@@ -51,7 +51,7 @@ function ResizeArrow() {
   </svg>
 }
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onSelectMenuGroup, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -394,6 +394,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }
   const handlePhotoClick = (event) => {
     onDismissPinchHint?.()
+    if (editableCover && selectedCoverText === 'menu-group') {
+      event.preventDefault()
+      event.stopPropagation()
+      onClearCoverSelection?.()
+      return
+    }
     if (!editableCover || !draft?.photo || selectedCoverText === 'photo') return
     event.preventDefault()
     event.stopPropagation()
