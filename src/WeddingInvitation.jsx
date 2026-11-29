@@ -455,7 +455,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     if (!editableCover || !draft?.photo || selectedCoverText === 'photo') return
     event.preventDefault()
     event.stopPropagation()
-    onSelectCoverText?.('photo')
+    onFocusCoverText?.('photo')
   }
   const handlePhotoResizeDown = (event) => {
     event.preventDefault()

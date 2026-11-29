@@ -271,8 +271,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   }
   const pickPhoto = () => {
     setSelectedCoverText('photo')
-    setActivePanel('photo')
-    setPanelOpen(true)
+    setPanelOpen(false)
     photoInput.current?.click()
   }
   const makeShareUrl = (baseUrl, guestName = form.guestName) => {
