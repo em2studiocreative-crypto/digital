@@ -303,6 +303,13 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         const currentSettings = textSettings[id] || {}
         const coverBounds = event.currentTarget.closest('.wedding-cover')?.getBoundingClientRect()
         const textBounds = event.currentTarget.getBoundingClientRect()
+        const blockers = id === 'greeting' && coverBounds
+          ? [...event.currentTarget.closest('.wedding-cover').querySelectorAll('.wedding-cover-heading, .wedding-cover-names, .wedding-cover-menu a')]
+            .map((element) => {
+              const rect = element.getBoundingClientRect()
+              return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
+            })
+          : []
         const currentY = currentSettings.y || 0
         textGesture.current = {
           id,
@@ -313,6 +320,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           y: currentY,
           minY: coverBounds ? currentY + coverBounds.top + 12 - textBounds.top : -180,
           maxY: coverBounds ? currentY + coverBounds.bottom - 12 - textBounds.bottom : 180,
+          bounds: { top: textBounds.top, bottom: textBounds.bottom, left: textBounds.left, right: textBounds.right },
+          blockers,
           moved: false,
         }
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -326,11 +335,29 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         if (gesture.moved) {
           const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX)))
           const snappedX = Math.abs(nextX) <= 10 ? 0 : nextX
+          const appliedDeltaX = snappedX - gesture.x
+          let minDeltaY = gesture.minY - gesture.y
+          let maxDeltaY = gesture.maxY - gesture.y
+          for (const blocker of gesture.blockers) {
+            const nextLeft = gesture.bounds.left + appliedDeltaX
+            const nextRight = gesture.bounds.right + appliedDeltaX
+            if (nextLeft >= blocker.right || nextRight <= blocker.left) continue
+            if (gesture.bounds.bottom <= blocker.top) {
+              maxDeltaY = Math.min(maxDeltaY, blocker.top - gesture.bounds.bottom - 8)
+            } else if (gesture.bounds.top >= blocker.bottom) {
+              minDeltaY = Math.max(minDeltaY, blocker.bottom - gesture.bounds.top + 8)
+            } else if ((gesture.bounds.top + gesture.bounds.bottom) / 2 < (blocker.top + blocker.bottom) / 2) {
+              maxDeltaY = Math.min(maxDeltaY, 0)
+            } else {
+              minDeltaY = Math.max(minDeltaY, 0)
+            }
+          }
+          const boundedDeltaY = Math.min(maxDeltaY, Math.max(minDeltaY, deltaY))
           if (snappedX === 0) showCenterSnap()
           else clearCenterSnap()
           onUpdateCoverTextSetting(id, {
             x: snappedX,
-            y: Math.min(gesture.maxY, Math.max(gesture.minY, Math.round(gesture.y + deltaY))),
+            y: Math.round(gesture.y + boundedDeltaY),
           })
         }
       } : undefined}
