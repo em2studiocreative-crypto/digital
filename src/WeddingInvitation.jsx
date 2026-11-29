@@ -79,6 +79,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const centerSnapActive = useRef(false)
   const centerSnapTimer = useRef(null)
   const previousCoverLayout = useRef(draft?.layout)
+  useEffect(() => {
+    if (!opened || editableCover || !draft?.musicData || !musicPlayer.current) return undefined
+    const player = musicPlayer.current
+    player.play().catch((error) => {
+      if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
+        console.error('Gagal memulai musik otomatis:', error)
+      }
+    })
+    return () => player.pause()
+  }, [draft?.musicData, editableCover, opened])
   useEffect(() => () => window.clearTimeout(centerSnapTimer.current), [])
   const palettes = {
     forest: ['#f3eddf', '#263c30', '#b8935b'],
@@ -787,7 +797,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   return <section className={`wedding-cover ${designClasses}`} style={style}>
     <header className="wedding-cover-heading">
       <span>{renderCoverText('brand', textSettings.brand?.text ?? 'UNDANGAN\nPERNIKAHAN')}</span>
-      <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>{musicPlaying ? 'Ⅱ' : '♪'}</button>
+      <button type="button" className={`wedding-cover-music ${draft?.musicData ? 'has-track' : ''} ${musicPlaying ? 'is-playing' : 'is-inactive'}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : draft?.musicName ? `Putar musik: ${draft.musicName}` : 'Atur musik undangan'}>
+        <span className="wedding-cover-music-icon" aria-hidden="true">♪</span>
+        {!musicPlaying && <span className="wedding-cover-music-slash" aria-hidden="true" />}
+      </button>
     </header>
     {animationLayer}
     {editableCover && <span className={`wedding-cover-center-guide ${centerSnapped ? 'is-center-snapped' : ''}`} aria-hidden="true"><span>{centerSnapped ? 'CENTER' : 'TENGAH'}</span></span>}
@@ -878,7 +891,15 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         {renderCoverText(`menu-${item}`, textSettings[`menu-${item}`]?.text ?? (menuLabels[item] || item))}
       </a>)}
     </nav>
-    {draft?.musicData && <audio ref={musicPlayer} src={draft.musicData} loop preload="none" />}
+    {draft?.musicData && <audio
+      ref={musicPlayer}
+      src={draft.musicData}
+      loop
+      preload="none"
+      onPlay={() => setMusicPlaying(true)}
+      onPause={() => setMusicPlaying(false)}
+      onError={() => setMusicPlaying(false)}
+    />}
     {sectionSheet}
   </section>
 }

@@ -2965,6 +2965,30 @@
   font-size: 25px;
 }
 
+.wedding-cover-music-icon {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+.wedding-cover-music.is-inactive {
+  opacity: .78;
+}
+
+.wedding-cover-music-slash {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 31px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+
 .wedding-cover-music:disabled {
   opacity: .8;
 }
