@@ -770,7 +770,9 @@
   isolation: isolate;
   background: var(--invite-ink);
   color: var(--invite-paper);
-  animation: wedding-sheet-in .28s ease;
+  animation: wedding-sheet-in .46s cubic-bezier(.22, 1, .36, 1) both;
+  backface-visibility: hidden;
+  will-change: opacity, transform;
 }
 
 .wedding-section-photo {
@@ -800,8 +802,8 @@
 }
 
 @keyframes wedding-sheet-in {
-  from { opacity: .3; transform: translateY(8%); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 3%, 0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .wedding-section-sheet > h2 {
