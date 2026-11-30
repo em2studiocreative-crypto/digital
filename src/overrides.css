@@ -770,7 +770,8 @@
   isolation: isolate;
   background: var(--invite-ink);
   color: var(--invite-paper);
-  animation: wedding-sheet-in .46s cubic-bezier(.22, 1, .36, 1) both;
+  transform-origin: center bottom;
+  animation: wedding-sheet-in .88s cubic-bezier(.2, .78, .22, 1) both;
   backface-visibility: hidden;
   will-change: opacity, transform;
 }
@@ -802,8 +803,36 @@
 }
 
 @keyframes wedding-sheet-in {
-  from { opacity: 0; transform: translate3d(0, 3%, 0) scale(.99); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(0, 7%, 0) rotateX(3deg) scale(.965);
+  }
+  68% { opacity: 1; }
+  to { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0) scale(1); }
+}
+
+.wedding-section-sheet > h2,
+.wedding-section-sheet > .wedding-sheet-content,
+.wedding-section-sheet > .wedding-sheet-back {
+  opacity: 0;
+  animation: wedding-sheet-detail-in .72s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.wedding-section-sheet > h2 {
+  animation-delay: .18s;
+}
+
+.wedding-section-sheet > .wedding-sheet-content {
+  animation-delay: .3s;
+}
+
+.wedding-section-sheet > .wedding-sheet-back {
+  animation-delay: .4s;
+}
+
+@keyframes wedding-sheet-detail-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .wedding-section-sheet > h2 {
@@ -917,7 +946,16 @@
 }
 
 .wedding-sheet-back:hover { background: color-mix(in srgb, var(--invite-accent), transparent 88%); }
-@media (prefers-reduced-motion: reduce) { .wedding-section-sheet { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wedding-section-sheet,
+  .wedding-section-sheet > h2,
+  .wedding-section-sheet > .wedding-sheet-content,
+  .wedding-section-sheet > .wedding-sheet-back {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
 .wedding-map-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; color: var(--invite-ink); font-size: 11px; font-weight: 700; text-decoration-color: var(--invite-accent); text-underline-offset: 4px; }
 .wedding-closing { background: var(--invite-ink); color: #fffdf8; }
 .wedding-closing > p { color: rgba(255, 253, 248, .84); }
