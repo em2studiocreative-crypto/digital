@@ -45,6 +45,20 @@ function WeddingFamilyIcon({ bride }) {
   </svg>
 }
 
+function WeddingMapIllustration({ label }) {
+  return <div className="wedding-location-map" role="img" aria-label={`Ilustrasi peta untuk ${label}; buka Google Maps untuk petunjuk lokasi`}>
+    <svg viewBox="0 0 720 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="720" height="420" fill="var(--invite-map-base)" />
+      <path className="wedding-location-road" d="M-35 106H755M-30 327 755 175M240-28l99 478M565-26l-74 474" />
+      <path className="wedding-location-road wedding-location-road-minor" d="m-20 235 220-38 75 29 155-28 68-46 238-44M90-18l32 126-44 66 40 95-35 178m486-474-42 121 32 67-35 91 44 156" />
+      <path className="wedding-location-route" d="M360 210c52 0 80 20 80 66" />
+      <path className="wedding-location-pin" d="M360 109c-27.6 0-50 22.4-50 50 0 37.5 50 84 50 84s50-46.5 50-84c0-27.6-22.4-50-50-50Z" />
+      <circle className="wedding-location-pin-center" cx="360" cy="158" r="13" />
+    </svg>
+    <span className="wedding-location-map-caption">Peta {label}</span>
+  </div>
+}
+
 function ResizeArrow() {
   return <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M4 4 12 12M6 12h6V6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -746,10 +760,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     if (activeSection === 'peta') return <div className="wedding-sheet-event-list">
       {events.map((event) => {
         const mapLink = event.mapLink || makeMapsSearchLink(event.address || event.venue, draft?.city)
-        return <section className="wedding-sheet-event" key={event.title}>
-          <strong>{event.title}</strong>
-          <p>{event.venue || 'Tempat belum diatur'}</p>
-          {(event.address || draft?.city) && <p>{[event.address, draft?.city].filter(Boolean).join(', ')}</p>}
+        return <section className="wedding-sheet-event wedding-location-event" key={event.title}>
+          <WeddingMapIllustration label={event.title} />
+          <div className="wedding-location-details">
+            <strong>{event.venue || event.title}</strong>
+            {(event.address || draft?.city) && <p>{[event.address, draft?.city].filter(Boolean).join(', ')}</p>}
+          </div>
           {mapLink && <a className="wedding-sheet-link" href={mapLink} target="_blank" rel="noreferrer">Buka di Google Maps</a>}
         </section>
       })}

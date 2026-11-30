@@ -999,6 +999,79 @@
   background: color-mix(in srgb, var(--invite-ink), white 8%);
 }
 
+.wedding-location-event {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.wedding-location-map {
+  --invite-map-base: color-mix(in srgb, var(--invite-ink), white 7%);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.72;
+  border-radius: 28px;
+  background: var(--invite-map-base);
+  text-align: left;
+}
+
+.wedding-location-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wedding-location-road {
+  fill: none;
+  stroke: color-mix(in srgb, var(--invite-paper), transparent 58%);
+  stroke-width: 13px;
+}
+
+.wedding-location-road-minor {
+  stroke-width: 7px;
+  opacity: .46;
+}
+
+.wedding-location-route {
+  fill: none;
+  stroke: var(--invite-accent);
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  stroke-width: 4px;
+  opacity: .8;
+}
+
+.wedding-location-pin { fill: var(--invite-accent); }
+.wedding-location-pin-center { fill: var(--invite-ink); }
+
+.wedding-location-map-caption {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  color: var(--invite-paper);
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 5px color-mix(in srgb, var(--invite-ink), transparent 16%);
+}
+
+.wedding-location-details {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--invite-ink), white 8%);
+}
+
+.wedding-location-details > strong {
+  color: var(--invite-accent);
+  font: 700 22px/1.2 'Playfair Display', serif;
+}
+
+.wedding-location-details > p { line-height: 1.45; }
+
 .wedding-sheet-event-icon {
   display: block;
   width: clamp(48px, 13vw, 64px);
