@@ -345,7 +345,10 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
     ? draft.backgroundColor || shareThemeColors[draft.palette] || shareThemeColors.forest
     : shareThemeColors[draft.palette] || shareThemeColors.forest
   const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
-  return <section className="public-invitation-page">
+  return <section
+    className={`public-invitation-page ${hasMotifBackground ? 'has-motif-background' : ''}`}
+    style={hasMotifBackground ? { '--share-theme-color': shareThemeColor } : undefined}
+  >
     <div className={`studio-live-scroll is-full-preview public-share-preview ${hasMotifBackground ? 'has-motif-background' : ''}`} style={{ '--share-theme-color': shareThemeColor }}>
       {!hasMotifBackground && draft.photo && <div
         className="public-share-backdrop"

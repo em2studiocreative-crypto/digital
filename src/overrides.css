@@ -4275,6 +4275,10 @@
   background: var(--invite-paper, #f8f3e8);
 }
 
+.public-invitation-page.has-motif-background {
+  background: var(--share-theme-color, #263c30);
+}
+
 .public-invitation-page > .wedding-cover {
   width: min(100%, 600px);
   height: 100dvh;
@@ -4322,11 +4326,15 @@
   pointer-events: none;
 }
 
-.public-share-preview.has-motif-background {
+.public-share-preview.studio-live-scroll.is-full-preview.has-motif-background {
   background: var(--share-theme-color, #263c30);
 }
 
 .public-share-preview.has-motif-background::after {
+  display: none;
+}
+
+.public-share-preview.has-motif-background .public-share-backdrop {
   display: none;
 }
 
