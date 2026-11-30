@@ -5152,6 +5152,10 @@ button:focus-visible,
   gap: clamp(8px, 1.3cqh, 12px);
 }
 
+.wedding-cover.is-fixed-canvas .wedding-cover-menu {
+  margin-top: 0;
+}
+
 .studio-live-scroll.is-full-preview .wedding-cover.is-fixed-canvas:is(.layout-gate, .layout-circle) .wedding-portrait {
   width: min(90cqw, 430px);
   height: min(54cqh, 580px);
