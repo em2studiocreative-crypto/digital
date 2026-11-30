@@ -4327,7 +4327,7 @@
   inset: 0;
   background: var(--share-theme-color, #263c30);
   content: '';
-  opacity: .72;
+  opacity: .9;
   mix-blend-mode: color;
 }
 
