@@ -841,23 +841,23 @@
 }
 
 .wedding-section-sheet.is-guest-preview > .wedding-sheet-content {
-  animation: wedding-sheet-content-in .64s cubic-bezier(.22, 1, .36, 1) .24s both;
+  animation: wedding-sheet-content-in 1.5s cubic-bezier(.22, 1, .36, 1) .3s both;
 }
 
 .wedding-section-sheet.is-guest-preview .wedding-sheet-content .wedding-sheet-event {
-  animation: wedding-sheet-card-in .64s cubic-bezier(.22, 1, .36, 1) .3s both;
+  animation: wedding-sheet-card-in 1.5s cubic-bezier(.22, 1, .36, 1) .38s both;
 }
 
 .wedding-section-sheet.is-guest-preview .wedding-sheet-content .wedding-sheet-event:nth-child(2) {
-  animation-delay: .4s;
+  animation-delay: .63s;
 }
 
 .wedding-section-sheet.is-guest-preview .wedding-sheet-content .wedding-sheet-event:nth-child(3) {
-  animation-delay: .5s;
+  animation-delay: .88s;
 }
 
 .wedding-section-sheet.is-guest-preview .wedding-sheet-content .wedding-sheet-event:nth-child(4) {
-  animation-delay: .6s;
+  animation-delay: 1.13s;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing .wedding-sheet-content .wedding-sheet-event {
