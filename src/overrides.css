@@ -5153,6 +5153,7 @@ button:focus-visible,
 }
 
 .wedding-cover.is-fixed-canvas .wedding-cover-menu {
+  gap: 1cqh;
   margin-top: 0;
 }
 
