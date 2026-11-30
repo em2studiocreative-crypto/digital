@@ -340,6 +340,11 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
   const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
   return <section className="public-invitation-page">
     <div className="studio-live-scroll is-full-preview public-share-preview">
+      {draft.photo && <div
+        className="public-share-backdrop"
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${JSON.stringify(draft.photo)})` }}
+      />}
       <Suspense fallback={<div className="public-share-message" role="status">Memuat tampilan undangan…</div>}>
         <WeddingInvitation couple={couple} draft={draft} opened fixedCanvas />
       </Suspense>

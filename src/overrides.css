@@ -4039,6 +4039,18 @@
     linear-gradient(135deg, #17251d, #263c30 48%, #19271f);
 }
 
+.public-share-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: -18px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(18px) saturate(.72) brightness(.62);
+  opacity: .8;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
 .public-share-preview::after {
   position: absolute;
   z-index: -1;
@@ -5111,93 +5123,15 @@ button:focus-visible,
 }
 
 .public-share-preview.studio-live-scroll.is-full-preview {
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
 }
 
 .public-share-preview.studio-live-scroll.is-full-preview > .wedding-cover.is-fixed-canvas {
-  width: 100%;
+  width: min(100%, 46.1538dvh);
   height: auto;
   min-height: 0;
-  max-height: none;
+  max-height: 100%;
   aspect-ratio: 9 / 19.5;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: flex-start;
-  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 4.6cqw, 26px) max(16px, env(safe-area-inset-bottom));
-  gap: clamp(4px, 1cqh, 10px);
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide) {
-  position: relative;
-  z-index: 1;
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-portrait {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  width: auto;
-  height: auto;
-  min-height: 0;
   flex: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-portrait::before {
-  display: none;
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-portrait::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(18, 30, 22, .45), rgba(18, 30, 22, .08) 42%, rgba(18, 30, 22, .3) 72%, rgba(18, 30, 22, .76));
-  content: '';
-  pointer-events: none;
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-cover-names,
-.public-share-preview .wedding-cover.is-fixed-canvas.layout-gate .wedding-cover-names,
-.public-share-preview .wedding-cover.is-fixed-canvas.layout-circle .wedding-cover-names {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--invite-paper);
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-cover-names h1,
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-cover-names p,
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-cover-initials,
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-cover-greeting {
-  color: var(--invite-paper);
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas.layout-gate .wedding-cover-greeting,
-.public-share-preview .wedding-cover.is-fixed-canvas.layout-circle .wedding-cover-greeting {
-  padding: .95cqh 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas .wedding-cover-menu {
-  position: fixed;
-  z-index: 5;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  width: min(calc(100vw - 24px), 600px);
-  margin: 0;
-  flex: 0 0 auto;
-  transform: translateX(-50%);
-}
-
-.public-share-preview .wedding-cover.is-fixed-canvas.buttons-icon.layout-full .wedding-cover-menu {
-  transform: translateX(-50%) translateY(-2.13cqh);
 }
