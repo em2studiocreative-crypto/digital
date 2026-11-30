@@ -340,11 +340,14 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
 
   const draft = { ...invitation, guestName: guestName?.trim().slice(0, 40) || invitation.guestName }
   const shareThemeColors = { forest: '#263c30', ivory: '#544b3e', sage: '#3e5a48', rose: '#694d52' }
-  const shareThemeColor = shareThemeColors[draft.palette] || shareThemeColors.forest
+  const hasMotifBackground = draft.layout !== 'full' && draft.backgroundMotif !== 'none'
+  const shareThemeColor = hasMotifBackground
+    ? draft.backgroundColor || shareThemeColors[draft.palette] || shareThemeColors.forest
+    : shareThemeColors[draft.palette] || shareThemeColors.forest
   const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
   return <section className="public-invitation-page">
-    <div className="studio-live-scroll is-full-preview public-share-preview" style={{ '--share-theme-color': shareThemeColor }}>
-      {draft.photo && <div
+    <div className={`studio-live-scroll is-full-preview public-share-preview ${hasMotifBackground ? 'has-motif-background' : ''}`} style={{ '--share-theme-color': shareThemeColor }}>
+      {!hasMotifBackground && draft.photo && <div
         className="public-share-backdrop"
         aria-hidden="true"
         style={{ backgroundImage: `url(${JSON.stringify(draft.photo)})`, backgroundColor: shareThemeColor }}
