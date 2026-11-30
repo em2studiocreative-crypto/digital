@@ -3949,7 +3949,40 @@
   justify-content: center;
   overflow: hidden;
   padding: 0;
-  background: var(--invite-ink);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(184, 147, 91, .2), transparent 36%),
+    radial-gradient(ellipse at 88% 82%, rgba(218, 227, 208, .16), transparent 34%),
+    linear-gradient(135deg, #17251d, #263c30 48%, #19271f);
+}
+
+.public-share-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: -18px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(18px) saturate(.72) brightness(.62);
+  opacity: .8;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+.public-share-preview::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 8% 30%, rgba(228, 199, 141, .1), transparent 30%),
+    radial-gradient(ellipse at 92% 68%, rgba(228, 199, 141, .08), transparent 32%),
+    repeating-linear-gradient(135deg, transparent 0 26px, rgba(255, 253, 248, .018) 27px 28px);
+  content: '';
+  pointer-events: none;
+}
+
+.public-share-preview > .wedding-cover {
+  position: relative;
+  z-index: 1;
 }
 
 .studio-screen.is-settings-open .live-toolbar {
