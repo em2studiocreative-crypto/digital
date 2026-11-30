@@ -135,33 +135,47 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     }
   }, [selectedCoverText, textSettings])
   useLayoutEffect(() => {
-    if (previousCoverLayout.current === draft?.layout) return
     previousCoverLayout.current = draft?.layout
-    if (!editableCover || !onUpdateCoverTextSetting) return
     const greeting = textElementRefs.current.get('greeting')
     const greetingContainer = greeting?.closest('.wedding-cover-greeting')
-    if (!greetingContainer || !greeting) return
+    const menu = greeting?.closest('.wedding-cover')?.querySelector('.wedding-cover-menu')
+    if (!greetingContainer || !greeting || !menu) return
+
     const { x, y } = getCanvasScale()
     const containerRect = greetingContainer.getBoundingClientRect()
     const textRect = greeting.getBoundingClientRect()
+    const menuRect = menu.getBoundingClientRect()
     const safeInset = 4
-    const shiftX = textRect.left < containerRect.left + safeInset
+    let shiftX = textRect.left < containerRect.left + safeInset
       ? containerRect.left + safeInset - textRect.left
       : textRect.right > containerRect.right - safeInset
         ? containerRect.right - safeInset - textRect.right
         : 0
-    const shiftY = textRect.top < containerRect.top + safeInset
+
+    const overlapsMenuHorizontally = textRect.right > menuRect.left && textRect.left < menuRect.right
+    let shiftY = textRect.top < containerRect.top + safeInset
       ? containerRect.top + safeInset - textRect.top
       : textRect.bottom > containerRect.bottom - safeInset
         ? containerRect.bottom - safeInset - textRect.bottom
         : 0
-    if (shiftX || shiftY) {
-      onUpdateCoverTextSetting('greeting', {
-        x: (textSettings.greeting?.x || 0) + shiftX / x,
-        y: (textSettings.greeting?.y || 0) + shiftY / y,
-      })
+
+    if (overlapsMenuHorizontally && textRect.bottom > menuRect.top - 8) {
+      const targetTop = menuRect.top - textRect.height - 8
+      shiftY = targetTop - textRect.top
     }
-  }, [draft?.layout])
+
+    if (Math.abs(shiftX) >= 0.5 || Math.abs(shiftY) >= 0.5) {
+      const nextX = (textSettings.greeting?.x || 0) + shiftX / x
+      const nextY = (textSettings.greeting?.y || 0) + shiftY / y
+      if (onUpdateCoverTextSetting) {
+        onUpdateCoverTextSetting('greeting', { x: nextX, y: nextY })
+      } else {
+        greeting.style.transform = fixedCanvas
+          ? `translate(${nextX * 100 / 390}cqw, ${nextY * 100 / 845}cqh)`
+          : `translate(${nextX}px, ${nextY}px)`
+      }
+    }
+  }, [draft?.layout, draft?.buttonStyle, draft?.menuGroupSettings?.x, draft?.menuGroupSettings?.y, draft?.menuGroupSettings?.scale, textSettings.greeting?.x, textSettings.greeting?.y])
   const showCenterSnap = () => {
     window.clearTimeout(centerSnapTimer.current)
     centerSnapActive.current = true
