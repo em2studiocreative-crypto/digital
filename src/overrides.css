@@ -3055,6 +3055,22 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--invite-accent), transparent 88%);
 }
 
+.wedding-cover-music-error {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(280px, calc(100vw - 48px));
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--invite-accent), transparent 45%);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--invite-ink), transparent 8%);
+  color: #fff8e9;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+}
+
 .wedding-portrait {
   position: relative;
   width: min(82%, 390px);

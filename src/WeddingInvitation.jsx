@@ -74,6 +74,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const menuWasDragged = useRef(false)
   const textWasDragged = useRef(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
+  const [musicPlaybackError, setMusicPlaybackError] = useState('')
   const [centerSnapped, setCenterSnapped] = useState(false)
   const [selectedTextSize, setSelectedTextSize] = useState(null)
   const centerSnapActive = useRef(false)
@@ -85,6 +86,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     player.play().catch((error) => {
       if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
         console.error('Gagal memulai musik otomatis:', error)
+        setMusicPlaybackError('Musik tidak dapat dimuat. Periksa koneksi atau file musik.')
       }
     })
     return () => player.pause()
@@ -602,17 +604,29 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       return
     }
     if (!musicPlayer.current) return
+    setMusicPlaybackError('')
     try {
       if (musicPlaying) {
         musicPlayer.current.pause()
-        setMusicPlaying(false)
       } else {
         await musicPlayer.current.play()
-        setMusicPlaying(true)
       }
     } catch (error) {
       console.error('Gagal memutar musik undangan:', error)
+      setMusicPlaybackError(error?.name === 'NotAllowedError'
+        ? 'Browser memblokir pemutaran musik. Buka tautan di browser utama lalu coba lagi.'
+        : error?.name === 'NotSupportedError'
+          ? 'Format file musik ini tidak didukung browser.'
+          : 'Musik tidak dapat diputar. Periksa koneksi atau file musik.')
     }
+  }
+  const handleMusicError = (event) => {
+    const errorCode = event.currentTarget.error?.code
+    console.error('File musik undangan gagal dimuat:', { code: errorCode, source: event.currentTarget.currentSrc })
+    setMusicPlaying(false)
+    setMusicPlaybackError(errorCode === 4
+      ? 'Format file musik ini tidak didukung browser.'
+      : 'Musik tidak dapat dimuat. Periksa koneksi atau file musik.')
   }
   const openSection = (event, item) => {
     event.preventDefault()
@@ -801,6 +815,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         <span className="wedding-cover-music-icon" aria-hidden="true">♪</span>
         {!musicPlaying && <span className="wedding-cover-music-slash" aria-hidden="true" />}
       </button>}
+      {musicPlaybackError && <span className="wedding-cover-music-error" role="status">{musicPlaybackError}</span>}
     </header>
     {animationLayer}
     {editableCover && <span className={`wedding-cover-center-guide ${centerSnapped ? 'is-center-snapped' : ''}`} aria-hidden="true"><span>{centerSnapped ? 'CENTER' : 'TENGAH'}</span></span>}
@@ -898,7 +913,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       preload="none"
       onPlay={() => setMusicPlaying(true)}
       onPause={() => setMusicPlaying(false)}
-      onError={() => setMusicPlaying(false)}
+      onPlaying={() => setMusicPlaybackError('')}
+      onError={handleMusicError}
     />}
     {sectionSheet}
   </section>
