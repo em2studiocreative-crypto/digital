@@ -960,7 +960,7 @@
   margin-top: clamp(42px, 8dvh, 68px);
   padding: 14px 22px 16px;
   border-radius: 28px;
-  background: color-mix(in srgb, var(--invite-ink), white 14%);
+  background: color-mix(in srgb, var(--invite-ink), white 8%);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--invite-paper), transparent 82%);
 }
 
