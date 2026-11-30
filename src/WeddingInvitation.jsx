@@ -64,6 +64,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
+  const sectionCloseTimer = useRef(null)
   const photoGesture = useRef(null)
   const photoResizeGesture = useRef(null)
   const textGesture = useRef(null)
@@ -91,7 +92,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     })
     return () => player.pause()
   }, [draft?.musicData, editableCover, opened])
-  useEffect(() => () => window.clearTimeout(centerSnapTimer.current), [])
+  useEffect(() => () => {
+    window.clearTimeout(centerSnapTimer.current)
+    window.clearTimeout(sectionCloseTimer.current)
+  }, [])
   const palettes = {
     forest: ['#f3eddf', '#263c30', '#b8935b'],
     ivory: ['#f7f4ec', '#544b3e', '#a7895e'],
@@ -100,6 +104,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }
   const [paper, ink, accent] = palettes[draft?.palette] || palettes.forest
   const [activeSection, setActiveSection] = useState(null)
+  const [sectionClosing, setSectionClosing] = useState(false)
   const style = {
     '--invite-paper': paper,
     '--invite-ink': ink,
@@ -670,12 +675,25 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }
   const openSection = (event, item) => {
     event.preventDefault()
+    window.clearTimeout(sectionCloseTimer.current)
+    setSectionClosing(false)
     sectionTrigger.current = event.currentTarget
     setActiveSection(item)
   }
   const closeSection = () => {
-    setActiveSection(null)
-    sectionTrigger.current?.focus()
+    if (sectionClosing) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!opened || reducedMotion) {
+      setActiveSection(null)
+      sectionTrigger.current?.focus()
+      return
+    }
+    setSectionClosing(true)
+    sectionCloseTimer.current = window.setTimeout(() => {
+      setActiveSection(null)
+      setSectionClosing(false)
+      sectionTrigger.current?.focus()
+    }, 420)
   }
   useEffect(() => {
     if (!activeSection) return undefined
@@ -746,7 +764,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
     return null
   }
-  const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
+  const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''} ${sectionClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
     {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" /></div>}
     <h2 id="wedding-sheet-title">
       <span className="wedding-sheet-title-kicker">{sectionKickers[activeSection] || 'Undangan istimewa'}</span>
