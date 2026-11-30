@@ -781,7 +781,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     return null
   }
   const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''} ${sectionClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
-    {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" /></div>}
+    {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" draggable={false} /></div>}
     <h2 id="wedding-sheet-title">
       <span className="wedding-sheet-title-kicker">{sectionKickers[activeSection] || 'Undangan istimewa'}</span>
       <span className="wedding-sheet-title-main">{sectionTitles[activeSection] || 'Undangan'}</span>
@@ -801,6 +801,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     {draft?.photo ? <img
       src={draft.photo}
       alt="Foto pasangan"
+      draggable={false}
       style={{
         objectPosition: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
         transform: `scale(${(draft.photoZoom || 100) / 100})`,
@@ -882,7 +883,13 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   </div>
 
   const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
-  return <section className={`wedding-cover ${designClasses}`} style={style}>
+  return <section
+    className={`wedding-cover ${designClasses}`}
+    style={style}
+    onContextMenu={(event) => {
+      if (event.target.closest('.wedding-portrait img, .wedding-section-photo img')) event.preventDefault()
+    }}
+  >
     <header className="wedding-cover-heading">
       <span>{renderCoverText('brand', textSettings.brand?.text ?? 'UNDANGAN\nPERNIKAHAN')}</span>
       {draft?.musicData && <button type="button" className={`wedding-cover-music has-track ${musicPlaying ? 'is-playing' : 'is-inactive'}`} onClick={toggleMusic} aria-label={musicPlaying ? 'Jeda musik' : `Putar musik: ${draft.musicName || 'undangan'}`}>

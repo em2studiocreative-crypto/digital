@@ -602,6 +602,14 @@
   object-fit: cover;
 }
 
+.wedding-cover .wedding-portrait > img,
+.wedding-cover .wedding-section-photo img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .wedding-cover-art {
   position: absolute;
   z-index: -1;
