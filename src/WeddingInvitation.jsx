@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { invitationFonts } from './lib/invitationFonts.js'
+import { backgroundMotifs } from './lib/backgroundMotifs.js'
 
 function formatDate(value) {
   if (!value) return ''
@@ -123,6 +124,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     '--invite-paper': paper,
     '--invite-ink': ink,
     '--invite-accent': accent,
+    '--invite-background-color': draft?.backgroundColor || ink,
+    '--invite-motif-image': `url("${backgroundMotifs.find((motif) => motif.id === draft?.backgroundMotif)?.image || backgroundMotifs[0].image}")`,
     ...(draft?.fontColor ? { '--invite-font-color': draft.fontColor } : {}),
   }
   const hasReception = Boolean(draft?.receptionDate || draft?.receptionTime || draft?.receptionVenue || draft?.receptionAddress)
@@ -882,7 +885,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     >{animationSymbols[coverAnimation]}</span>)}
   </div>
 
-  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
+  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.backgroundMotif !== 'none' && draft?.layout !== 'full' ? 'has-background-motif' : ''} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
   return <section
     className={`wedding-cover ${designClasses}`}
     style={style}

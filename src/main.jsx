@@ -68,6 +68,8 @@ const emptyForm = {
   photoZoom: 100, photoX: 50, photoY: 50,
   coverTextSettings: {},
   menuGroupSettings: {},
+  backgroundMotif: 'pattern-1',
+  backgroundColor: '',
   coverAnimation: 'none',
   palette: 'forest', fontColor: '#263c30', fontStyle: 'anggun', buttonStyle: 'capsule',
   layout: 'gate', menuOrder: ['acara', 'keluarga', 'peta', 'doa'],
@@ -337,13 +339,15 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
   if (error || !invitation) return <div className="public-share-message" role="alert">{error || 'Undangan tidak tersedia.'}</div>
 
   const draft = { ...invitation, guestName: guestName?.trim().slice(0, 40) || invitation.guestName }
+  const shareThemeColors = { forest: '#263c30', ivory: '#544b3e', sage: '#3e5a48', rose: '#694d52' }
+  const shareThemeColor = shareThemeColors[draft.palette] || shareThemeColors.forest
   const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
   return <section className="public-invitation-page">
-    <div className="studio-live-scroll is-full-preview public-share-preview">
+    <div className="studio-live-scroll is-full-preview public-share-preview" style={{ '--share-theme-color': shareThemeColor }}>
       {draft.photo && <div
         className="public-share-backdrop"
         aria-hidden="true"
-        style={{ backgroundImage: `url(${JSON.stringify(draft.photo)})` }}
+        style={{ backgroundImage: `url(${JSON.stringify(draft.photo)})`, backgroundColor: shareThemeColor }}
       />}
       <Suspense fallback={<div className="public-share-message" role="status">Memuat tampilan undangan…</div>}>
         <WeddingInvitation couple={couple} draft={draft} opened fixedCanvas />

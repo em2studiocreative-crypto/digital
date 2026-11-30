@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import WeddingInvitation from './WeddingInvitation.jsx'
 import { invitationFonts } from './lib/invitationFonts.js'
+import { backgroundMotifs } from './lib/backgroundMotifs.js'
 
 const palettes = [
   { id: 'forest', label: 'Rimbun', paper: '#f3eddf', ink: '#263c30', accent: '#b8935b' },
@@ -229,6 +230,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   })
   const palette = palettes.find((item) => item.id === form.palette) || palettes[0]
   const menuOrder = orderedMenu(form.menuOrder)
+  const backgroundMotifActive = form.layout !== 'full' && (form.backgroundMotif || 'pattern-1') !== 'none'
   const effectiveSelectedCoverText = selectedCoverText || 'couple'
   const selectedTextPart = coverTextParts.find((part) => part.id === effectiveSelectedCoverText) || coverTextParts[0]
   const selectedTextSettings = form.coverTextSettings?.[effectiveSelectedCoverText] || {}
@@ -870,11 +872,33 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           <label className="unified-select-label">Warna tulisan<select value={form.fontColor || palette.ink} onChange={(event) => update('fontColor', event.target.value)}><option value={palette.ink}>Hijau / warna utama</option><option value="#765b4a">Cokelat klasik</option><option value="#414442">Abu arang</option><option value="#743f49">Merah marun</option></select></label>
         </section>
         <section className="unified-section">
-          <header><span>04</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>
+          <header><span>04</span><div><h2>Background motif</h2><p>Pilih motif dan warna latar untuk Gapura atau Lingkar.</p></div></header>
+          <div className="background-motif-options" role="group" aria-label="Pilih motif latar">
+            {[...backgroundMotifs, { id: 'none', label: 'Tanpa motif' }].map((motif) => <button
+              key={motif.id}
+              type="button"
+              className={((form.backgroundMotif || 'pattern-1') === motif.id) ? 'active' : ''}
+              aria-pressed={(form.backgroundMotif || 'pattern-1') === motif.id}
+              disabled={form.layout === 'full'}
+              onClick={() => update('backgroundMotif', motif.id)}
+            >
+              <span className={`background-motif-swatch ${motif.image ? 'has-motif-image' : ''}`} style={motif.image ? { '--motif-preview-image': `url("${motif.image}")`, '--motif-preview-color': form.backgroundColor || palette.ink } : undefined} aria-hidden="true" />
+              <strong>{motif.label}</strong>
+            </button>)}
+          </div>
+          <label className="background-color-field">
+            <span>Warna latar</span>
+            <input type="color" value={form.backgroundColor || palette.ink} disabled={!backgroundMotifActive} onChange={(event) => update('backgroundColor', event.target.value)} />
+          </label>
+          <button type="button" className="background-color-reset" disabled={!backgroundMotifActive} onClick={() => update('backgroundColor', '')}>Gunakan warna tema</button>
+          <p className="background-motif-note" role="status">{form.layout === 'full' ? 'Background motif tersedia untuk Gapura dan Lingkar, tidak untuk Foto penuh.' : backgroundMotifActive ? 'Background motif aktif pada tata letak ini. Pilih warna latar sesuai tema.' : 'Pilih Motif 1 atau Motif 2 untuk mengaktifkan background.'}</p>
+        </section>
+        <section className="unified-section">
+          <header><span>05</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>
           <label className="unified-select-label">Bentuk tombol<select value={form.buttonStyle || 'capsule'} onChange={(event) => update('buttonStyle', event.target.value)}><option value="capsule">Kapsul</option><option value="square">Kotak</option><option value="icon">Ikon</option></select></label>
         </section>
         <section className="unified-section">
-          <header><span>05</span><div><h2>Urutan menu</h2><p>Atur susunan bagian yang dilihat tamu.</p></div></header>
+          <header><span>06</span><div><h2>Urutan menu</h2><p>Atur susunan bagian yang dilihat tamu.</p></div></header>
           <ol className="menu-order-list">{menuOrder.map((id, index) => <li key={id}><span>{index + 1}</span><strong>{menuItems.find((item) => item.id === id)?.label}</strong><button type="button" aria-label={`Pindahkan ${id} ke atas`} disabled={index === 0} onClick={() => moveMenu(index, -1)}>↑</button><button type="button" aria-label={`Pindahkan ${id} ke bawah`} disabled={index === menuOrder.length - 1} onClick={() => moveMenu(index, 1)}>↓</button></li>)}</ol>
         </section>
       </div>}

@@ -2251,6 +2251,106 @@
   line-height: 1.5;
 }
 
+.background-motif-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.background-motif-options > button {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  justify-items: center;
+  padding: 8px 5px;
+  border: 1px solid #e3e7df;
+  border-radius: 12px;
+  background: #fff;
+  color: #536258;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.background-motif-options > button.active {
+  border-color: var(--invite-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--invite-accent), transparent 82%);
+}
+
+.background-motif-options > button:disabled,
+.background-color-field > input:disabled,
+.background-color-reset:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.background-motif-swatch {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, transparent 0 46%, rgba(255,255,255,.28) 46% 48%, transparent 48%),
+    var(--motif-preview-color, color-mix(in srgb, #263c30, white 10%));
+}
+
+.background-motif-swatch.has-motif-image::before {
+  position: absolute;
+  inset: 0;
+  background: var(--invite-paper, #f3eddf);
+  content: '';
+  -webkit-mask-image: var(--motif-preview-image);
+  mask-image: var(--motif-preview-image);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+}
+
+.background-color-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+  color: #3d4c40;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.background-color-field > input {
+  width: 48px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid #dfe5dc;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.background-color-reset {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #627465;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.background-motif-note {
+  margin: 9px 0 0;
+  color: #7a8079;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
 .unified-fields {
   display: grid;
   gap: 13px;
@@ -3223,6 +3323,28 @@
     repeating-linear-gradient(45deg, transparent 0 34px, rgba(255, 255, 255, .012) 34px 35px);
 }
 
+.wedding-cover.has-background-motif:not(.layout-full) {
+  background-color: var(--invite-background-color, var(--invite-ink));
+}
+
+.wedding-cover.has-background-motif:not(.layout-full)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--invite-paper), transparent 34%);
+  content: '';
+  opacity: .44;
+  pointer-events: none;
+  -webkit-mask-image: var(--invite-motif-image);
+  mask-image: var(--invite-motif-image);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 100% auto;
+  mask-size: 100% auto;
+}
+
 .wedding-cover-heading {
   position: relative;
   z-index: 2;
@@ -4183,9 +4305,9 @@
   padding: 0;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 12% 18%, rgba(184, 147, 91, .2), transparent 36%),
-    radial-gradient(ellipse at 88% 82%, rgba(218, 227, 208, .16), transparent 34%),
-    linear-gradient(135deg, #17251d, #263c30 48%, #19271f);
+    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--share-theme-color, #263c30), transparent 78%), transparent 36%),
+    radial-gradient(ellipse at 88% 82%, color-mix(in srgb, var(--share-theme-color, #263c30), white 12%), transparent 34%),
+    linear-gradient(135deg, color-mix(in srgb, var(--share-theme-color, #263c30), black 10%), var(--share-theme-color, #263c30) 48%, color-mix(in srgb, var(--share-theme-color, #263c30), black 18%));
 }
 
 .public-share-backdrop {
@@ -4198,6 +4320,15 @@
   opacity: .8;
   transform: scale(1.05);
   pointer-events: none;
+}
+
+.public-share-backdrop::after {
+  position: absolute;
+  inset: 0;
+  background: var(--share-theme-color, #263c30);
+  content: '';
+  opacity: .72;
+  mix-blend-mode: color;
 }
 
 .public-share-preview::after {
