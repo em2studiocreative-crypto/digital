@@ -60,7 +60,7 @@ const animationParticles = Array.from({ length: 18 }, (_, index) => ({
   drift: `${((index * 31) % 100) - 50}px`,
 }))
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, coverTextSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp, scrollableCover = false }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, fixedCanvas = false, coverTextSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -118,10 +118,21 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const menuLabels = { acara: 'Acara', keluarga: 'Keluarga', peta: 'Peta', doa: 'Doa' }
   const editableText = editableCover && onSelectCoverText && onUpdateCoverTextSetting
   const textSettings = coverTextSettings || draft?.coverTextSettings || {}
+  const getCanvasScale = () => {
+    if (!fixedCanvas) return { x: 1, y: 1 }
+    const cover = textElementRefs.current.get('couple')?.closest('.wedding-cover')
+    const bounds = cover?.getBoundingClientRect()
+    return bounds?.width && bounds?.height
+      ? { x: bounds.width / 390, y: bounds.height / 845 }
+      : { x: 1, y: 1 }
+  }
   useEffect(() => {
     if (!selectedCoverText || selectedCoverText === 'menu-group' || selectedCoverText === 'photo') return
     const element = textElementRefs.current.get(selectedCoverText)
-    if (element) setSelectedTextSize(Math.round(Number.parseFloat(window.getComputedStyle(element).fontSize)))
+    if (element) {
+      const { y } = getCanvasScale()
+      setSelectedTextSize(Math.round(Number.parseFloat(window.getComputedStyle(element).fontSize) / y))
+    }
   }, [selectedCoverText, textSettings])
   useLayoutEffect(() => {
     if (previousCoverLayout.current === draft?.layout) return
@@ -130,6 +141,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const greeting = textElementRefs.current.get('greeting')
     const greetingContainer = greeting?.closest('.wedding-cover-greeting')
     if (!greetingContainer || !greeting) return
+    const { x, y } = getCanvasScale()
     const containerRect = greetingContainer.getBoundingClientRect()
     const textRect = greeting.getBoundingClientRect()
     const safeInset = 4
@@ -145,8 +157,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         : 0
     if (shiftX || shiftY) {
       onUpdateCoverTextSetting('greeting', {
-        x: (textSettings.greeting?.x || 0) + shiftX,
-        y: (textSettings.greeting?.y || 0) + shiftY,
+        x: (textSettings.greeting?.x || 0) + shiftX / x,
+        y: (textSettings.greeting?.y || 0) + shiftY / y,
       })
     }
   }, [draft?.layout])
@@ -173,8 +185,9 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     setSelectedTextSize(size)
     const selectedElement = textElementRefs.current.get(id)
     if (selectedElement) {
+      const { y } = getCanvasScale()
       const gesture = textResizeGesture.current?.id === id ? textResizeGesture.current : null
-      selectedElement.style.fontSize = `${size}px`
+      selectedElement.style.fontSize = fixedCanvas ? `${size * 100 / 845}cqh` : `${size}px`
       const selectedRect = selectedElement.getBoundingClientRect()
       const neighbors = gesture?.neighbors || [...textElementRefs.current.entries()]
         .filter(([otherId, element]) => {
@@ -192,7 +205,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       if (!element) continue
       const currentRect = element.getBoundingClientRect()
       const appliedY = gesture?.appliedY.get(neighbor.id) ?? neighbor.baseY
-      const naturalTop = currentRect.top - (appliedY - neighbor.baseY)
+      const naturalTop = currentRect.top - (appliedY - neighbor.baseY) * y
         const overlapsHorizontally = selectedRect.left < neighbor.right && selectedRect.right > neighbor.left
         let targetTop = overlapsHorizontally
           ? Math.max(neighbor.top, selectedRect.bottom + 4)
@@ -202,7 +215,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
             targetTop = Math.max(targetTop, placed.bottom + 4)
           }
         }
-        const nextY = Math.round((neighbor.baseY + targetTop - naturalTop) * 10) / 10
+        const nextY = Math.round((neighbor.baseY + (targetTop - naturalTop) / y) * 10) / 10
         if (Math.abs(nextY - appliedY) >= 0.1) {
           gesture?.appliedY.set(neighbor.id, nextY)
           onUpdateCoverTextSetting(neighbor.id, { y: nextY })
@@ -220,7 +233,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.preventDefault()
     event.stopPropagation()
     const element = textElementRefs.current.get(id)
-    const initialSize = Number.parseFloat(window.getComputedStyle(element).fontSize)
+    const { y } = getCanvasScale()
+    const initialSize = Number.parseFloat(window.getComputedStyle(element).fontSize) / y
     const selectedRect = element.getBoundingClientRect()
     const neighbors = [...textElementRefs.current.entries()]
       .filter(([otherId, otherElement]) => {
@@ -243,6 +257,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       id,
       pointerId: event.pointerId,
       startX: event.clientX,
+      scaleX: getCanvasScale().x,
       initialSize,
       neighbors,
       appliedY: new Map(neighbors.map((neighbor) => [neighbor.id, neighbor.baseY])),
@@ -254,7 +269,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
     event.preventDefault()
     event.stopPropagation()
-    resizeCoverText(id, event.clientX - gesture.startX, gesture.initialSize)
+    resizeCoverText(id, (event.clientX - gesture.startX) / gesture.scaleX, gesture.initialSize)
   }
   const handleTextResizeEnd = (event, id) => {
     if (textResizeGesture.current?.pointerId !== event.pointerId || textResizeGesture.current.id !== id) return
@@ -293,9 +308,9 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const x = settings.x || 0
     const y = settings.y || 0
     const textStyle = {
-      ...(settings.size ? { fontSize: `${settings.size}px` } : {}),
+      ...(settings.size ? { fontSize: fixedCanvas ? `${settings.size * 100 / 845}cqh` : `${settings.size}px` } : {}),
       ...(font ? { fontFamily: font.family } : {}),
-      transform: `translate(${x}px, ${y}px)`,
+      transform: fixedCanvas ? `translate(${x * 100 / 390}cqw, ${y * 100 / 845}cqh)` : `translate(${x}px, ${y}px)`,
     }
     const selected = editableText && selectedCoverText === id
     const displayedSize = `${settings.size || selectedTextSize || 16}px`
@@ -324,6 +339,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         const currentSettings = textSettings[id] || {}
         const coverBounds = event.currentTarget.closest('.wedding-cover')?.getBoundingClientRect()
         const textBounds = event.currentTarget.getBoundingClientRect()
+        const scaleX = coverBounds?.width ? coverBounds.width / 390 : 1
+        const scaleY = coverBounds?.height ? coverBounds.height / 845 : 1
         const blockers = id === 'greeting' && coverBounds
           ? [...event.currentTarget.closest('.wedding-cover').querySelectorAll('.wedding-cover-heading, .wedding-cover-names, .wedding-cover-menu a')]
             .map((element) => {
@@ -337,10 +354,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           pointerId: event.pointerId,
           startX: event.clientX,
           startY: event.clientY,
+          scaleX,
+          scaleY,
           x: currentSettings.x || 0,
           y: currentY,
-          minY: coverBounds ? currentY + coverBounds.top + 12 - textBounds.top : -180,
-          maxY: coverBounds ? currentY + coverBounds.bottom - 12 - textBounds.bottom : 180,
+          minY: coverBounds ? coverBounds.top + 12 - textBounds.top : -180,
+          maxY: coverBounds ? coverBounds.bottom - 12 - textBounds.bottom : 180,
           bounds: { top: textBounds.top, bottom: textBounds.bottom, left: textBounds.left, right: textBounds.right },
           blockers,
           moved: false,
@@ -354,11 +373,11 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         const deltaY = event.clientY - gesture.startY
         if (Math.hypot(deltaX, deltaY) > 3) gesture.moved = true
         if (gesture.moved) {
-          const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX)))
+          const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX / gesture.scaleX)))
           const snappedX = Math.abs(nextX) <= 10 ? 0 : nextX
-          const appliedDeltaX = snappedX - gesture.x
-          let minDeltaY = gesture.minY - gesture.y
-          let maxDeltaY = gesture.maxY - gesture.y
+          const appliedDeltaX = (snappedX - gesture.x) * gesture.scaleX
+          let minDeltaY = gesture.minY
+          let maxDeltaY = gesture.maxY
           for (const blocker of gesture.blockers) {
             const nextLeft = gesture.bounds.left + appliedDeltaX
             const nextRight = gesture.bounds.right + appliedDeltaX
@@ -378,7 +397,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           else clearCenterSnap()
           onUpdateCoverTextSetting(id, {
             x: snappedX,
-            y: Math.round(gesture.y + boundedDeltaY),
+            y: Math.round(gesture.y + boundedDeltaY / gesture.scaleY),
           })
         }
       } : undefined}
@@ -442,7 +461,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         event.preventDefault()
         event.stopPropagation()
         const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1
-        resizeCoverText(id, direction * 2, Number.parseFloat(window.getComputedStyle(textElementRefs.current.get(id)).fontSize))
+        resizeCoverText(id, direction * 2, Number.parseFloat(window.getComputedStyle(textElementRefs.current.get(id)).fontSize) / getCanvasScale().y)
       }}
     ><ResizeArrow /></span></span>}</span>
   }
@@ -452,10 +471,13 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.preventDefault()
     clearCenterSnap()
     const settings = draft?.menuGroupSettings || {}
+    const coverBounds = event.currentTarget.closest('.wedding-cover')?.getBoundingClientRect()
     menuGroupGesture.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      scaleX: coverBounds?.width ? coverBounds.width / 390 : 1,
+      scaleY: coverBounds?.height ? coverBounds.height / 845 : 1,
       x: settings.x || 0,
       y: settings.y || 0,
       moved: false,
@@ -470,13 +492,13 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const deltaY = event.clientY - gesture.startY
     if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
     if (!gesture.moved) return
-    const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX)))
+    const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX / gesture.scaleX)))
     const snappedX = Math.abs(nextX) <= 10 ? 0 : nextX
     if (snappedX === 0) showCenterSnap()
     else clearCenterSnap()
     onUpdateMenuGroupSetting?.({
       x: snappedX,
-      y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY))),
+      y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY / gesture.scaleY))),
     })
   }
   const handleMenuPointerEnd = (event) => {
@@ -807,7 +829,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     >{animationSymbols[coverAnimation]}</span>)}
   </div>
 
-  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''}`
+  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
   return <section className={`wedding-cover ${designClasses}`} style={style}>
     <header className="wedding-cover-heading">
       <span>{renderCoverText('brand', textSettings.brand?.text ?? 'UNDANGAN\nPERNIKAHAN')}</span>
@@ -819,15 +841,14 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     </header>
     {animationLayer}
     {editableCover && <span className={`wedding-cover-center-guide ${centerSnapped ? 'is-center-snapped' : ''}`} aria-hidden="true"><span>{centerSnapped ? 'CENTER' : 'TENGAH'}</span></span>}
-    {scrollableCover && draft?.layout === 'full' ? <>
-      {portrait}
-      <div className="wedding-cover-scroll-content" role="region" aria-label="Informasi undangan" tabIndex={0}>{coverDetails}</div>
-    </> : scrollableCover ? <div className="wedding-cover-scroll-content" role="region" aria-label="Foto dan informasi undangan" tabIndex={0}>{coverContent}</div> : coverContent}
+    {coverContent}
     <nav
       className={`wedding-cover-menu ${editableCover && selectedCoverText === 'menu-group' ? 'is-group-selected' : ''}`}
       aria-label="Menu undangan"
       style={{
-        translate: `${draft?.menuGroupSettings?.x || 0}px ${draft?.menuGroupSettings?.y || 0}px`,
+        translate: fixedCanvas
+          ? `${(draft?.menuGroupSettings?.x || 0) * 100 / 390}cqw ${(draft?.menuGroupSettings?.y || 0) * 100 / 845}cqh`
+          : `${draft?.menuGroupSettings?.x || 0}px ${draft?.menuGroupSettings?.y || 0}px`,
       }}
     >
       {editableCover && selectedCoverText === 'menu-group' && <button

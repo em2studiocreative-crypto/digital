@@ -341,7 +341,7 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
   return <section className="public-invitation-page">
     <div className="studio-live-scroll is-full-preview public-share-preview">
       <Suspense fallback={<div className="public-share-message" role="status">Memuat tampilan undangan…</div>}>
-        <WeddingInvitation couple={couple} draft={draft} opened scrollableCover />
+        <WeddingInvitation couple={couple} draft={draft} opened fixedCanvas />
       </Suspense>
     </div>
   </section>

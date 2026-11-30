@@ -677,6 +677,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           couple={couple}
           draft={form}
           opened={previewMode}
+          fixedCanvas
           editableCover={!previewMode}
           coverTextSettings={form.coverTextSettings}
           selectedCoverText={selectedCoverText}
