@@ -817,9 +817,8 @@
 
 .wedding-section-sheet.is-guest-preview .wedding-section-photo {
   opacity: 0;
-  transform: scale(1.015);
   animation: wedding-sheet-photo-in .82s cubic-bezier(.22, 1, .36, 1) .08s both;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing {
@@ -851,8 +850,8 @@
 }
 
 @keyframes wedding-sheet-share-in {
-  from { opacity: 0; transform: translate3d(0, 2%, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes wedding-sheet-background-in {
@@ -861,12 +860,12 @@
 }
 
 @keyframes wedding-sheet-photo-in {
-  from { opacity: 0; transform: scale(1.015); }
-  to { opacity: .36; transform: scale(1); }
+  from { opacity: 0; }
+  to { opacity: .36; }
 }
 
 @keyframes wedding-sheet-share-out {
-  to { opacity: 0; transform: translate3d(0, 1.5%, 0); }
+  to { opacity: 0; }
 }
 
 @keyframes wedding-sheet-background-out {
@@ -874,7 +873,7 @@
 }
 
 @keyframes wedding-sheet-photo-out {
-  to { opacity: 0; transform: scale(1.01); }
+  to { opacity: 0; }
 }
 
 @keyframes wedding-sheet-detail-out {
