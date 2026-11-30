@@ -1020,7 +1020,7 @@
   position: relative;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 1.72;
+  aspect-ratio: 2.05;
   border-radius: 28px;
   background: var(--invite-map-base);
   text-align: left;
@@ -1067,15 +1067,15 @@
 
 .wedding-location-details {
   display: grid;
-  gap: 5px;
-  padding: 16px;
-  border-radius: 20px;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--invite-ink), white 8%);
 }
 
 .wedding-location-details > strong {
   color: var(--invite-accent);
-  font: 700 22px/1.2 'Playfair Display', serif;
+  font: 700 20px/1.2 'Playfair Display', serif;
 }
 
 .wedding-location-details > p { line-height: 1.45; }
@@ -5375,6 +5375,35 @@ button:focus-visible,
 
 .wedding-cover.is-fixed-canvas .wedding-sheet-event-list {
   gap: 1.42cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-location-event {
+  gap: 1cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-location-map {
+  aspect-ratio: 2.1;
+  border-radius: 2.2cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-location-map-caption {
+  bottom: 1cqh;
+  left: 2.4cqw;
+  font-size: 1.42cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-location-details {
+  gap: .48cqh;
+  padding: 1.25cqh 3cqw;
+  border-radius: 1.7cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-location-details > strong {
+  font-size: 2.2cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-location-details > p {
+  font-size: 1.6cqh;
 }
 
 .wedding-cover.is-fixed-canvas .wedding-sheet-event {
