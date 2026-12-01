@@ -4319,10 +4319,10 @@
   background-color: var(--share-theme-color, #263c30);
   background-image: var(--share-backdrop-image);
   background-position: center;
-  background-size: cover;
-  filter: blur(22px) saturate(.72) brightness(.66);
-  opacity: .62;
-  transform: scale(1.05);
+  background-size: 100% 100%;
+  filter: blur(5px) saturate(.82) brightness(.72);
+  opacity: .76;
+  transform: scale(1.02);
   pointer-events: none;
 }
 
