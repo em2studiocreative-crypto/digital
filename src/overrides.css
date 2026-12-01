@@ -3891,6 +3891,10 @@
   overflow: hidden;
   padding: 0;
   background: var(--invite-ink);
+  background-image:
+    radial-gradient(ellipse at 8% 50%, color-mix(in srgb, var(--invite-accent) 18%, transparent), transparent 34%),
+    radial-gradient(ellipse at 92% 50%, color-mix(in srgb, var(--invite-paper) 10%, transparent), transparent 36%),
+    linear-gradient(115deg, color-mix(in srgb, var(--invite-ink), black 12%), var(--invite-ink) 34%, var(--invite-ink) 66%, color-mix(in srgb, var(--invite-ink), black 12%));
 }
 
 .studio-preview-topbar {

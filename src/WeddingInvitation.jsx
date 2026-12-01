@@ -524,10 +524,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       scaleY,
       x: settings.x || 0,
       y: settings.y || 0,
-      minX: coverBounds && menuBounds ? (coverBounds.left + 12 - menuBounds.left) / scaleX : -120,
-      maxX: coverBounds && menuBounds ? (coverBounds.right - 12 - menuBounds.right) / scaleX : 120,
-      minY: coverBounds && menuBounds ? (coverBounds.top + 12 - menuBounds.top) / scaleY : -180,
-      maxY: coverBounds && menuBounds ? (coverBounds.bottom - 12 - menuBounds.bottom) / scaleY : 180,
+      minX: coverBounds && menuBounds ? (settings.x || 0) + (coverBounds.left + 12 - menuBounds.left) / scaleX : -120,
+      maxX: coverBounds && menuBounds ? (settings.x || 0) + (coverBounds.right - 12 - menuBounds.right) / scaleX : 120,
+      minY: coverBounds && menuBounds ? (settings.y || 0) + (coverBounds.top + 12 - menuBounds.top) / scaleY : -180,
+      maxY: coverBounds && menuBounds ? (settings.y || 0) + (coverBounds.bottom - 12 - menuBounds.bottom) / scaleY : 180,
       moved: false,
     }
     menuWasDragged.current = false
