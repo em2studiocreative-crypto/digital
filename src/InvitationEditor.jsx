@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import WeddingInvitation from './WeddingInvitation.jsx'
 import { invitationFonts } from './lib/invitationFonts.js'
 import { backgroundMotifs } from './lib/backgroundMotifs.js'
+import { getGuestGreeting } from './lib/invitationText.js'
 
 const palettes = [
   { id: 'forest', label: 'Rimbun', paper: '#f3eddf', ink: '#263c30', accent: '#b8935b' },
@@ -240,7 +241,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     initials: `${(form.groomNickname || form.groom || 'M')[0] || 'M'} & ${(form.brideNickname || form.bride || 'M')[0] || 'M'}`,
     couple: `${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}`,
     date: form.eventDate ? new Date(`${form.eventDate}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Tanggal acara',
-    greeting: form.guestMessage || `Kepada Yth. ${form.guestName || 'Nama tamu'}`,
+    greeting: getGuestGreeting(form.guestName, form.guestMessage),
     'menu-acara': 'Acara',
     'menu-keluarga': 'Keluarga',
     'menu-peta': 'Peta',

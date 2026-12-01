@@ -3594,6 +3594,7 @@
   border-top: 1px solid color-mix(in srgb, var(--invite-accent), transparent 30%);
   color: #eee9dc;
   font-size: 12px;
+  white-space: pre-line;
 }
 
 .wedding-cover-menu {

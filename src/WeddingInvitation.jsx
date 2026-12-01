@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { invitationFonts } from './lib/invitationFonts.js'
 import { backgroundMotifs } from './lib/backgroundMotifs.js'
+import { getGuestGreeting } from './lib/invitationText.js'
 
 function formatDate(value) {
   if (!value) return ''
@@ -874,7 +875,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <h1>{renderCoverText('couple', textSettings.couple?.text ?? couple, 'wedding-cover-name-edit')}</h1>
       <p>{renderCoverText('date', textSettings.date?.text ?? (formatDate(draft?.eventDate) || 'Tanggal acara'))}</p>
     </div>
-    <p className="wedding-cover-greeting">{renderCoverText('greeting', textSettings.greeting?.text ?? (draft?.guestMessage || `Kepada Yth. ${draft?.guestName || 'Nama tamu'}`))}</p>
+    <p className="wedding-cover-greeting">{renderCoverText('greeting', textSettings.greeting?.text ?? getGuestGreeting(draft?.guestName, draft?.guestMessage))}</p>
   </>
 
   const coverContent = <>
