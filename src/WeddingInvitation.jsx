@@ -511,15 +511,23 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.preventDefault()
     clearCenterSnap()
     const settings = draft?.menuGroupSettings || {}
-    const coverBounds = event.currentTarget.closest('.wedding-cover')?.getBoundingClientRect()
+    const cover = event.currentTarget.closest('.wedding-cover')
+    const coverBounds = cover?.getBoundingClientRect()
+    const menuBounds = event.currentTarget.closest('.wedding-cover-menu')?.getBoundingClientRect()
+    const scaleX = coverBounds?.width ? coverBounds.width / 390 : 1
+    const scaleY = coverBounds?.height ? coverBounds.height / 845 : 1
     menuGroupGesture.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      scaleX: coverBounds?.width ? coverBounds.width / 390 : 1,
-      scaleY: coverBounds?.height ? coverBounds.height / 845 : 1,
+      scaleX,
+      scaleY,
       x: settings.x || 0,
       y: settings.y || 0,
+      minX: coverBounds && menuBounds ? (coverBounds.left + 12 - menuBounds.left) / scaleX : -120,
+      maxX: coverBounds && menuBounds ? (coverBounds.right - 12 - menuBounds.right) / scaleX : 120,
+      minY: coverBounds && menuBounds ? (coverBounds.top + 12 - menuBounds.top) / scaleY : -180,
+      maxY: coverBounds && menuBounds ? (coverBounds.bottom - 12 - menuBounds.bottom) / scaleY : 180,
       moved: false,
     }
     menuWasDragged.current = false
@@ -532,13 +540,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const deltaY = event.clientY - gesture.startY
     if (Math.hypot(deltaX, deltaY) > 4) gesture.moved = true
     if (!gesture.moved) return
-    const nextX = Math.min(120, Math.max(-120, Math.round(gesture.x + deltaX / gesture.scaleX)))
+    const rawX = gesture.x + deltaX / gesture.scaleX
+    const boundedX = Math.min(gesture.maxX, Math.max(gesture.minX, rawX))
+    const nextX = Math.round(boundedX)
     const snappedX = Math.abs(nextX) <= 10 ? 0 : nextX
     if (snappedX === 0) showCenterSnap()
     else clearCenterSnap()
+    const boundedY = Math.min(gesture.maxY, Math.max(gesture.minY, gesture.y + deltaY / gesture.scaleY))
     onUpdateMenuGroupSetting?.({
       x: snappedX,
-      y: Math.min(180, Math.max(-180, Math.round(gesture.y + deltaY / gesture.scaleY))),
+      y: Math.round(boundedY),
     })
   }
   const handleMenuPointerEnd = (event) => {
