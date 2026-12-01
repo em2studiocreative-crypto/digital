@@ -3947,7 +3947,7 @@
   container-type: size;
   gap: clamp(4px, 1cqh, 10px);
   padding: clamp(12px, 1.4cqh, 12px) clamp(16px, 4.6cqw, 26px);
-  border-radius: 0;
+  border-radius: clamp(10px, 1.4cqw, 16px);
   box-shadow: none;
 }
 
