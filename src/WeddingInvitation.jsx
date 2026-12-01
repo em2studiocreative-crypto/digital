@@ -158,6 +158,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }, [selectedCoverText, textSettings])
   useLayoutEffect(() => {
     previousCoverLayout.current = draft?.layout
+    const greetingSettings = textSettings.greeting || {}
+    if (Number.isFinite(greetingSettings.x) || Number.isFinite(greetingSettings.y)) return
     const greeting = textElementRefs.current.get('greeting')
     const greetingContainer = greeting?.closest('.wedding-cover-greeting')
     const menu = greeting?.closest('.wedding-cover')?.querySelector('.wedding-cover-menu')
