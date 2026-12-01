@@ -4379,6 +4379,17 @@
   height: 100%;
   max-height: none;
   border-radius: 18px 18px 0 0;
+  background: rgba(247, 245, 239, .84);
+  -webkit-backdrop-filter: blur(12px) saturate(.9);
+  backdrop-filter: blur(12px) saturate(.9);
+}
+
+.studio-screen.is-settings-open .studio-panel-header {
+  background: rgba(247, 245, 239, .88);
+}
+
+.studio-screen.is-settings-open .studio-settings-panel .unified-section {
+  background: rgba(255, 253, 249, .86);
 }
 
 .photo-upload-status {
