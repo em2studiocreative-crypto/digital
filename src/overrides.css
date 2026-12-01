@@ -3890,10 +3890,8 @@
   justify-content: center;
   overflow: hidden;
   padding: 0;
-  background:
-    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--share-theme-color, #263c30), transparent 78%), transparent 36%),
-    radial-gradient(ellipse at 88% 82%, color-mix(in srgb, var(--share-theme-color, #263c30), white 12%), transparent 34%),
-    linear-gradient(135deg, color-mix(in srgb, var(--share-theme-color, #263c30), black 10%), var(--share-theme-color, #263c30) 48%, color-mix(in srgb, var(--share-theme-color, #263c30), black 18%));
+  isolation: isolate;
+  background: var(--share-theme-color, #263c30);
 }
 
 .studio-preview-topbar {
@@ -4311,20 +4309,19 @@
   overflow: hidden;
   padding: 0;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--share-theme-color, #263c30), transparent 78%), transparent 36%),
-    radial-gradient(ellipse at 88% 82%, color-mix(in srgb, var(--share-theme-color, #263c30), white 12%), transparent 34%),
-    linear-gradient(135deg, color-mix(in srgb, var(--share-theme-color, #263c30), black 10%), var(--share-theme-color, #263c30) 48%, color-mix(in srgb, var(--share-theme-color, #263c30), black 18%));
+  background: var(--share-theme-color, #263c30);
 }
 
 .public-share-backdrop {
   position: absolute;
   z-index: -1;
   inset: -18px;
+  background-color: var(--share-theme-color, #263c30);
+  background-image: var(--share-backdrop-image);
   background-position: center;
   background-size: cover;
-  filter: blur(18px) saturate(.72) brightness(.62);
-  opacity: .8;
+  filter: blur(22px) saturate(.72) brightness(.66);
+  opacity: .62;
   transform: scale(1.05);
   pointer-events: none;
 }
@@ -4337,16 +4334,12 @@
   display: none;
 }
 
-.public-share-preview.has-motif-background .public-share-backdrop {
-  display: none;
-}
-
 .public-share-backdrop::after {
   position: absolute;
   inset: 0;
   background: var(--share-theme-color, #263c30);
   content: '';
-  opacity: .72;
+  opacity: .58;
   mix-blend-mode: color;
 }
 

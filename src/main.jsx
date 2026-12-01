@@ -350,7 +350,7 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
     style={hasMotifBackground ? { '--share-theme-color': shareThemeColor } : undefined}
   >
     <div className={`studio-live-scroll is-full-preview public-share-preview ${hasMotifBackground ? 'has-motif-background' : ''}`} style={{ '--share-theme-color': shareThemeColor }}>
-      {!hasMotifBackground && draft.photo && <div
+      {draft.photo && <div
         className="public-share-backdrop"
         aria-hidden="true"
         style={{ backgroundImage: `url(${JSON.stringify(draft.photo)})`, backgroundColor: shareThemeColor }}

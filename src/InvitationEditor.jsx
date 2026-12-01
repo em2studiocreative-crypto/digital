@@ -655,6 +655,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       <div
         ref={previewCanvas}
         className="live-scroll studio-live-scroll is-full-preview"
+        style={form.photo ? { '--share-backdrop-image': `url(${JSON.stringify(form.photo)})` } : undefined}
         tabIndex={previewMode ? 0 : undefined}
         aria-label={previewMode ? 'Pratinjau undangan. Gunakan tombol Preview atau Escape untuk kembali ke editor.' : undefined}
         onClickCapture={(event) => {
@@ -675,6 +676,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           }
         } : undefined}
       >
+        {form.photo && <div className="public-share-backdrop" aria-hidden="true" />}
         <WeddingInvitation
           couple={couple}
           draft={form}
