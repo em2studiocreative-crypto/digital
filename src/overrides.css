@@ -3954,6 +3954,11 @@
   box-shadow: none;
 }
 
+.studio-live-scroll.is-full-preview > .wedding-cover.is-fixed-canvas {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
 .studio-live-scroll.is-full-preview .wedding-cover-heading {
   min-height: clamp(34px, 7cqh, 58px);
 }
