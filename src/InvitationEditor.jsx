@@ -648,7 +648,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
   const couple = `${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}`
 
-  return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''} ${previewMode ? 'is-preview-mode' : ''}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink }}>
+  return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''} ${previewMode ? 'is-preview-mode' : ''}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink, '--share-theme-color': backgroundMotifActive && form.backgroundColor ? form.backgroundColor : palette.ink }}>
     <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handlePhoto} />
     <div className="studio-canvas">
       <button type="button" className="studio-back-button" onClick={onBack} disabled={saving} aria-label="Kembali ke beranda"><Icon name="back" size={19} /></button>

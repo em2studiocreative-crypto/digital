@@ -3890,11 +3890,10 @@
   justify-content: center;
   overflow: hidden;
   padding: 0;
-  background: var(--invite-ink);
-  background-image:
-    radial-gradient(ellipse at 8% 50%, color-mix(in srgb, var(--invite-accent) 18%, transparent), transparent 34%),
-    radial-gradient(ellipse at 92% 50%, color-mix(in srgb, var(--invite-paper) 10%, transparent), transparent 36%),
-    linear-gradient(115deg, color-mix(in srgb, var(--invite-ink), black 12%), var(--invite-ink) 34%, var(--invite-ink) 66%, color-mix(in srgb, var(--invite-ink), black 12%));
+  background:
+    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--share-theme-color, #263c30), transparent 78%), transparent 36%),
+    radial-gradient(ellipse at 88% 82%, color-mix(in srgb, var(--share-theme-color, #263c30), white 12%), transparent 34%),
+    linear-gradient(135deg, color-mix(in srgb, var(--share-theme-color, #263c30), black 10%), var(--share-theme-color, #263c30) 48%, color-mix(in srgb, var(--share-theme-color, #263c30), black 18%));
 }
 
 .studio-preview-topbar {
@@ -3952,11 +3951,6 @@
   padding: clamp(12px, 1.4cqh, 12px) clamp(16px, 4.6cqw, 26px);
   border-radius: 0;
   box-shadow: none;
-}
-
-.studio-live-scroll.is-full-preview > .wedding-cover.is-fixed-canvas {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
 }
 
 .studio-live-scroll.is-full-preview .wedding-cover-heading {
