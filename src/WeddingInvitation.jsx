@@ -723,7 +723,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       setActiveSection(null)
       setSectionClosing(false)
       sectionTrigger.current?.focus()
-    }, 720)
+    }, 780)
   }
   useEffect(() => {
     if (!activeSection) return undefined

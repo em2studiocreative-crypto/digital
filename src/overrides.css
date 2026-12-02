@@ -831,24 +831,25 @@
 
 .wedding-section-sheet.is-guest-preview.is-closing {
   pointer-events: none;
-  animation: wedding-sheet-share-out .68s cubic-bezier(.22, 1, .36, 1) both;
+  animation: none;
+  opacity: 1;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing::before {
-  animation: wedding-sheet-background-out .82s cubic-bezier(.22, 1, .36, 1) both;
+  animation: wedding-sheet-background-out .5s cubic-bezier(.4, 0, .2, 1) .26s both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing .wedding-section-photo {
-  animation: wedding-sheet-photo-out .82s cubic-bezier(.22, 1, .36, 1) both;
+  animation: wedding-sheet-photo-out .5s cubic-bezier(.4, 0, .2, 1) .26s both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing > h2,
 .wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-back {
-  animation: wedding-sheet-detail-out .72s cubic-bezier(.22, 1, .36, 1) both;
+  animation: wedding-sheet-detail-out .42s cubic-bezier(.4, 0, .2, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-content {
-  animation: wedding-sheet-content-out .72s cubic-bezier(.22, 1, .36, 1) both;
+  animation: wedding-sheet-content-out .42s cubic-bezier(.4, 0, .2, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview > .wedding-sheet-content {
@@ -872,7 +873,7 @@
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing .wedding-sheet-content .wedding-sheet-event {
-  animation: wedding-sheet-card-out .72s cubic-bezier(.22, 1, .36, 1) both;
+  animation: wedding-sheet-card-out .42s cubic-bezier(.4, 0, .2, 1) both;
 }
 
 @keyframes wedding-sheet-in {
@@ -905,10 +906,12 @@
 }
 
 @keyframes wedding-sheet-background-out {
+  from { opacity: 1; }
   to { opacity: 0; }
 }
 
 @keyframes wedding-sheet-photo-out {
+  from { opacity: .36; }
   to { opacity: 0; }
 }
 
