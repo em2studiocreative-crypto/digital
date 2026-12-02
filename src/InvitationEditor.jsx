@@ -883,20 +883,20 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
       {activePanel === 'theme' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
-          <header><span>02</span><div><h2>Tata letak</h2><p>Pilih susunan sampul, tanpa galeri template terpisah.</p></div></header>
+          <header><span>01</span><div><h2>Tata letak</h2><p>Pilih susunan sampul, tanpa galeri template terpisah.</p></div></header>
           <div className="layout-options" role="group" aria-label="Tata letak sampul">
             {[['gate', 'Gapura'], ['full', 'Foto penuh'], ['circle', 'Lingkar']].map(([value, label]) => <button key={value} type="button" className={form.layout === value ? 'active' : ''} aria-pressed={form.layout === value} onClick={() => update('layout', value)}><span className={`layout-sample sample-${value}`} aria-hidden="true" /><strong>{label}</strong></button>)}
           </div>
         </section>
         <section className="unified-section">
-          <header><span>03</span><div><h2>Warna undangan</h2><p>Palet lembut dengan identitas krem, hijau, dan emas.</p></div></header>
+          <header><span>02</span><div><h2>Warna undangan</h2><p>Palet lembut dengan identitas krem, hijau, dan emas.</p></div></header>
           <div className="palette-options" role="group" aria-label="Pilih warna undangan">
             {palettes.map((item) => <button type="button" key={item.id} className={palette.id === item.id ? 'active' : ''} aria-pressed={palette.id === item.id} onClick={() => setForm((current) => ({ ...current, palette: item.id, fontColor: item.ink }))}><span style={{ '--swatch-paper': item.paper, '--swatch-ink': item.ink, '--swatch-accent': item.accent }} /><strong>{item.label}</strong></button>)}
           </div>
           <label className="unified-select-label">Warna tulisan<select value={form.fontColor || palette.ink} onChange={(event) => update('fontColor', event.target.value)}><option value={palette.ink}>Hijau / warna utama</option><option value="#765b4a">Cokelat klasik</option><option value="#414442">Abu arang</option><option value="#743f49">Merah marun</option></select></label>
         </section>
         <section className="unified-section">
-          <header><span>04</span><div><h2>Background motif</h2><p>Pilih motif dan warna latar untuk Gapura atau Lingkar.</p></div></header>
+          <header><span>03</span><div><h2>Background motif</h2><p>Pilih motif dan warna latar untuk Gapura atau Lingkar.</p></div></header>
           <div className="background-motif-options" role="group" aria-label="Pilih motif latar">
             {[...backgroundMotifs, { id: 'none', label: 'Tanpa motif' }].map((motif) => <button
               key={motif.id}
@@ -918,11 +918,11 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           <p className="background-motif-note" role="status">{form.layout === 'full' ? 'Background motif tersedia untuk Gapura dan Lingkar, tidak untuk Foto penuh.' : backgroundMotifActive ? 'Background motif aktif pada tata letak ini. Pilih warna latar sesuai tema.' : 'Pilih Motif 1 atau Motif 2 untuk mengaktifkan background.'}</p>
         </section>
         <section className="unified-section">
-          <header><span>05</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>
+          <header><span>04</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>
           <label className="unified-select-label">Bentuk tombol<select value={form.buttonStyle || 'capsule'} onChange={(event) => update('buttonStyle', event.target.value)}><option value="capsule">Kapsul</option><option value="square">Kotak</option><option value="icon">Ikon</option></select></label>
         </section>
         <section className="unified-section">
-          <header><span>06</span><div><h2>Urutan menu</h2><p>Atur susunan bagian yang dilihat tamu.</p></div></header>
+          <header><span>05</span><div><h2>Urutan menu</h2><p>Atur susunan bagian yang dilihat tamu.</p></div></header>
           <ol className="menu-order-list">{menuOrder.map((id, index) => <li key={id}><span>{index + 1}</span><strong>{menuItems.find((item) => item.id === id)?.label}</strong><button type="button" aria-label={`Pindahkan ${id} ke atas`} disabled={index === 0} onClick={() => moveMenu(index, -1)}>↑</button><button type="button" aria-label={`Pindahkan ${id} ke bawah`} disabled={index === menuOrder.length - 1} onClick={() => moveMenu(index, 1)}>↓</button></li>)}</ol>
         </section>
       </div>}
