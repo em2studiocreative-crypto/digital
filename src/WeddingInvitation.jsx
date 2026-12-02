@@ -713,8 +713,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   }
   const closeSection = () => {
     if (sectionClosing) return
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!opened || reducedMotion) {
+    if (!opened) {
       setActiveSection(null)
       sectionTrigger.current?.focus()
       return
