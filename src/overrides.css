@@ -6018,18 +6018,9 @@ button:focus-visible,
   flex: none;
 }
 
-.wedding-cover.layout-landscape .wedding-portrait {
-  width: min(94%, 440px);
-  height: clamp(155px, 30dvh, 300px);
-  min-height: 0;
-  flex: 0 0 auto;
-  margin: 0 auto;
-  padding: 0;
-}
-
-.wedding-cover.layout-polaroid .wedding-portrait {
-  width: min(76%, 365px);
-  height: clamp(230px, 44dvh, 410px);
+.wedding-cover:is(.layout-frame, .layout-landscape, .layout-polaroid) .wedding-portrait {
+  width: min(84%, 390px);
+  height: clamp(250px, 48dvh, 410px);
   min-height: 0;
   flex: 0 0 auto;
   margin: 0 auto;
@@ -6055,17 +6046,17 @@ button:focus-visible,
 
 .wedding-cover.layout-frame .wedding-portrait > img,
 .wedding-cover.layout-frame .wedding-couple-illustration {
-  clip-path: ellipse(33% 39% at 50% 50%);
+  clip-path: ellipse(43% 43% at 50% 50%);
 }
 
 .wedding-cover.layout-landscape .wedding-portrait > img,
 .wedding-cover.layout-landscape .wedding-couple-illustration {
-  clip-path: inset(11% 13% 11% 13% round 5px);
+  clip-path: inset(8% 13% 8% 13% round 46% 46% 4px 4px);
 }
 
 .wedding-cover.layout-polaroid .wedding-portrait > img,
 .wedding-cover.layout-polaroid .wedding-couple-illustration {
-  clip-path: inset(13% 15% 23% 15% round 3px);
+  clip-path: inset(8% 13% 8% 13% round 8px);
 }
 
 .cover-ornamental-frame {
@@ -6074,7 +6065,7 @@ button:focus-visible,
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: hidden;
   color: var(--invite-accent);
   fill: none;
   pointer-events: none;
@@ -6084,26 +6075,21 @@ button:focus-visible,
 .cover-ornamental-frame ellipse {
   vector-effect: non-scaling-stroke;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.15;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .cover-ornamental-frame.is-frame path:nth-of-type(n + 3) {
-  stroke-width: 1.15;
+  stroke-width: 1;
 }
 
 .cover-ornamental-frame.is-landscape path:nth-of-type(n + 3) {
-  stroke-width: 1.3;
+  stroke-width: 1;
 }
 
 .cover-ornamental-frame.is-polaroid path:nth-of-type(n + 2) {
-  stroke-width: 1.2;
-}
-
-.wedding-cover.layout-polaroid .wedding-portrait > img,
-.wedding-cover.layout-polaroid .wedding-couple-illustration {
-  border-radius: 0;
+  stroke-width: 1;
 }
 
 .wedding-cover:is(.layout-frame, .layout-landscape, .layout-polaroid) .wedding-cover-names {
@@ -6133,19 +6119,10 @@ button:focus-visible,
   gap: clamp(8px, 1.3dvh, 12px);
 }
 
-.studio-live-scroll.is-full-preview .wedding-cover:is(.layout-frame, .layout-polaroid) .wedding-portrait,
-.live-preview-scroll .wedding-cover:is(.layout-frame, .layout-polaroid) .wedding-portrait {
+.studio-live-scroll.is-full-preview .wedding-cover:is(.layout-frame, .layout-landscape, .layout-polaroid) .wedding-portrait,
+.live-preview-scroll .wedding-cover:is(.layout-frame, .layout-landscape, .layout-polaroid) .wedding-portrait {
   width: min(88vw, 430px);
   height: min(50dvh, 540px);
-  min-height: 0;
-  flex: 0 0 auto;
-  margin: 0 auto;
-}
-
-.studio-live-scroll.is-full-preview .wedding-cover.layout-landscape .wedding-portrait,
-.live-preview-scroll .wedding-cover.layout-landscape .wedding-portrait {
-  width: min(94vw, 460px);
-  height: min(34dvh, 320px);
   min-height: 0;
   flex: 0 0 auto;
   margin: 0 auto;
@@ -6155,24 +6132,9 @@ button:focus-visible,
   min-height: clamp(32px, 6dvh, 48px);
 }
 
-.wedding-cover.is-fixed-canvas:is(.layout-frame, .layout-polaroid) .wedding-portrait {
+.wedding-cover.is-fixed-canvas:is(.layout-frame, .layout-landscape, .layout-polaroid) .wedding-portrait {
   width: 84cqw;
   height: 48cqh;
-}
-
-.wedding-cover.is-fixed-canvas.layout-landscape .wedding-portrait {
-  width: 94cqw;
-  height: 34cqh;
-}
-
-.wedding-cover.is-fixed-canvas.layout-frame .wedding-portrait {
-  padding: 1cqh 1.5cqw;
-}
-
-.wedding-cover.is-fixed-canvas.layout-polaroid .wedding-portrait {
-  width: 78cqw;
-  height: 43cqh;
-  padding: 1.1cqh 2cqw 4cqh;
 }
 
 .wedding-cover.is-fixed-canvas:is(.layout-frame, .layout-landscape, .layout-polaroid) .wedding-cover-names {
