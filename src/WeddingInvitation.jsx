@@ -13,6 +13,40 @@ function makeMapsSearchLink(location, city) {
   return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : ''
 }
 
+function WeddingCountdown({ date, time }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  if (!date) return null
+  const timeMatch = /^(\d{1,2}):(\d{2})/.exec(time || '')
+  const clock = timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : '00:00'
+  const target = new Date(`${date}T${clock}:00`)
+  if (Number.isNaN(target.getTime())) return null
+  const remaining = target.getTime() - now
+  const eventDay = new Date(`${date}T00:00:00`)
+  const today = new Date(now)
+  today.setHours(0, 0, 0, 0)
+  if (remaining <= 0) {
+    return eventDay.getTime() === today.getTime()
+      ? <p className="wedding-sheet-countdown">Hari ini</p>
+      : null
+  }
+  const totalSeconds = Math.floor(remaining / 1000)
+  const days = Math.floor(totalSeconds / 86400)
+  const hours = Math.floor((totalSeconds % 86400) / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  const pad = (value) => String(value).padStart(2, '0')
+  return <div className="wedding-sheet-timer" role="timer" aria-label={`Hitung mundur ${days} hari ${hours} jam ${minutes} menit ${seconds} detik`}>
+    {[[days, 'Hari'], [pad(hours), 'Jam'], [pad(minutes), 'Menit'], [pad(seconds), 'Detik']].map(([value, label]) => <span key={label}>
+      <strong>{value}</strong>
+      <small>{label}</small>
+    </span>)}
+  </div>
+}
+
 function WeddingEventIcon({ reception }) {
   return <svg className="wedding-sheet-event-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
     {reception ? <>
@@ -741,16 +775,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     peta: 'Temukan tempatnya',
     doa: 'Harapan baik untuk perjalanan baru',
   }
-  const eventDaysRemaining = () => {
-    if (!draft?.eventDate) return null
-    const eventDay = new Date(`${draft.eventDate}T00:00:00`)
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    return Math.round((eventDay.getTime() - today.getTime()) / 86400000)
-  }
   const sectionContent = () => {
     if (activeSection === 'acara') {
-      const daysRemaining = eventDaysRemaining()
       return <>
         <p className="wedding-sheet-date">{formatDate(draft?.eventDate) || 'Tanggal acara belum diatur'}</p>
         <div className="wedding-sheet-event-list">{events.map((event) => <section className="wedding-sheet-event" key={event.title}>
@@ -761,7 +787,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           <p>{event.venue || 'Tempat belum diatur'}</p>
           {(event.address || draft?.city) && <p>{[event.address, draft?.city].filter(Boolean).join(', ')}</p>}
         </section>)}</div>
-        {daysRemaining !== null && daysRemaining >= 0 && <p className="wedding-sheet-countdown">{daysRemaining ? `${daysRemaining} hari lagi` : 'Hari ini'}</p>}
+        <WeddingCountdown date={draft?.eventDate} time={draft?.akadTime} />
       </>
     }
 

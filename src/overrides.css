@@ -1119,6 +1119,33 @@
 
 .wedding-sheet-event > p { line-height: 1.5; }
 .wedding-sheet-countdown { color: color-mix(in srgb, var(--invite-paper), transparent 28%); font-size: 14px; }
+.wedding-sheet-timer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  width: min(100%, 330px);
+  margin: 10px auto 0;
+}
+.wedding-sheet-timer > span {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--invite-accent), transparent 62%);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--invite-paper), transparent 94%);
+}
+.wedding-sheet-timer strong {
+  color: var(--invite-accent);
+  font: 700 20px/1 'Playfair Display', serif;
+  font-variant-numeric: tabular-nums;
+}
+.wedding-sheet-timer small {
+  color: color-mix(in srgb, var(--invite-paper), transparent 30%);
+  font: 600 8px/1 'DM Sans', sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
 .wedding-sheet-poem { font: italic 22px/1.5 'Playfair Display', serif; }
 .wedding-sheet-flourish { color: var(--invite-accent); font-size: 24px; }
 .wedding-sheet-link {
@@ -5499,6 +5526,25 @@ button:focus-visible,
 
 .wedding-cover.is-fixed-canvas .wedding-sheet-countdown {
   font-size: 1.66cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-sheet-timer {
+  gap: 1.2cqw;
+  margin-top: 1.2cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-sheet-timer > span {
+  gap: .36cqh;
+  padding: 1.19cqh .54cqw 1.07cqh;
+  border-radius: 1.66cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-sheet-timer strong {
+  font-size: 2.73cqh;
+}
+
+.wedding-cover.is-fixed-canvas .wedding-sheet-timer small {
+  font-size: 1.07cqh;
 }
 
 .wedding-cover.is-fixed-canvas .wedding-sheet-poem {
