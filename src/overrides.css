@@ -831,21 +831,24 @@
 
 .wedding-section-sheet.is-guest-preview.is-closing {
   pointer-events: none;
-  animation: wedding-sheet-share-out .32s cubic-bezier(.22, 1, .36, 1) both;
+  animation: wedding-sheet-share-out .68s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing::before {
-  animation: wedding-sheet-background-out .28s ease-out both;
+  animation: wedding-sheet-background-out .82s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing .wedding-section-photo {
-  animation: wedding-sheet-photo-out .3s ease-out both;
+  animation: wedding-sheet-photo-out .82s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing > h2,
-.wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-content,
 .wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-back {
-  animation: wedding-sheet-detail-out .24s cubic-bezier(.4, 0, .2, 1) both;
+  animation: wedding-sheet-detail-out .72s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-content {
+  animation: wedding-sheet-content-out .72s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview > .wedding-sheet-content {
@@ -869,7 +872,7 @@
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing .wedding-sheet-content .wedding-sheet-event {
-  animation: wedding-sheet-detail-out .2s ease-in both;
+  animation: wedding-sheet-card-out .72s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 @keyframes wedding-sheet-in {
@@ -897,8 +900,8 @@
 }
 
 @keyframes wedding-sheet-share-out {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(.985); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes wedding-sheet-background-out {
@@ -911,7 +914,17 @@
 
 @keyframes wedding-sheet-detail-out {
   from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 0; transform: translate3d(0, 18px, 0); }
+}
+
+@keyframes wedding-sheet-content-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes wedding-sheet-card-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 7px, 0); }
 }
 
 .wedding-section-sheet > h2,
