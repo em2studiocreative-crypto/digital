@@ -864,6 +864,31 @@ function LivePreview({ couple, draft, onClose, onEdit, onPublish }) {
   const [opened, setOpened] = useState(false)
   const [rsvp, setRsvp] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  const [shareClosing, setShareClosing] = useState(false)
+  const shareCloseTimer = useRef(null)
+  const closeShare = () => {
+    if (shareClosing) return
+    window.clearTimeout(shareCloseTimer.current)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShareOpen(false)
+      setShareClosing(false)
+      return
+    }
+    setShareClosing(true)
+    shareCloseTimer.current = window.setTimeout(() => {
+      setShareOpen(false)
+      setShareClosing(false)
+    }, 220)
+  }
+  useEffect(() => () => window.clearTimeout(shareCloseTimer.current), [])
+  useEffect(() => {
+    if (!shareOpen) return undefined
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') closeShare()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [shareOpen, shareClosing])
   return <div className="live-overlay">
     <div className="live-topbar"><span className="live-mode-label">Pratinjau tamu</span><button className="icon-button light" onClick={onClose} aria-label="Tutup live preview"><Icon name="close" /></button></div>
     <div className="live-scroll live-preview-scroll"><Suspense fallback={<div className="wedding-loading" role="status">Memuat pratinjau undangan…</div>}><WeddingInvitation couple={couple} draft={draft} opened={opened} onOpen={() => setOpened(true)} onMusicSettings={() => { onClose(); onEdit('music') }} rsvp={rsvp} onRsvp={() => setRsvp(true)} /></Suspense></div>
@@ -873,9 +898,9 @@ function LivePreview({ couple, draft, onClose, onEdit, onPublish }) {
       <button type="button" onClick={() => setOpened((value) => !value)}><Icon name="eye" size={18} /><span>{opened ? 'Sampul' : 'Pratinjau'}</span></button>
       <button type="button" className="live-share-button" onClick={() => setShareOpen(true)}><Icon name="share" size={18} /><span>Bagikan</span></button>
     </nav>
-    {shareOpen && <div className="live-share-overlay" role="presentation" onClick={() => setShareOpen(false)}>
+    {shareOpen && <div className={`live-share-overlay ${shareClosing ? 'is-closing' : ''}`} role="presentation" onClick={closeShare}>
       <section className="live-share-dialog" role="dialog" aria-modal="true" aria-labelledby="live-share-title" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="icon-button live-share-close" onClick={() => setShareOpen(false)} aria-label="Tutup"><Icon name="close" size={18} /></button>
+        <button type="button" className="icon-button live-share-close" onClick={closeShare} aria-label="Tutup"><Icon name="close" size={18} /></button>
         <span className="eyebrow">Undanganmu</span>
         <h2 id="live-share-title">Siap dibagikan?</h2>
         <p>Aktifkan undangan untuk mendapatkan tautan yang bisa dikirim kepada tamu.</p>

@@ -831,21 +831,21 @@
 
 .wedding-section-sheet.is-guest-preview.is-closing {
   pointer-events: none;
-  animation: wedding-sheet-share-out .4s cubic-bezier(.4, 0, 1, 1) both;
+  animation: wedding-sheet-share-out .32s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing::before {
-  animation: wedding-sheet-background-out .32s ease-in both;
+  animation: wedding-sheet-background-out .28s ease-out both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing .wedding-section-photo {
-  animation: wedding-sheet-photo-out .36s ease-in both;
+  animation: wedding-sheet-photo-out .3s ease-out both;
 }
 
 .wedding-section-sheet.is-guest-preview.is-closing > h2,
 .wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-content,
 .wedding-section-sheet.is-guest-preview.is-closing > .wedding-sheet-back {
-  animation: wedding-sheet-detail-out .2s ease-in both;
+  animation: wedding-sheet-detail-out .24s cubic-bezier(.4, 0, .2, 1) both;
 }
 
 .wedding-section-sheet.is-guest-preview > .wedding-sheet-content {
@@ -897,7 +897,8 @@
 }
 
 @keyframes wedding-sheet-share-out {
-  to { opacity: 0; }
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.985); }
 }
 
 @keyframes wedding-sheet-background-out {
@@ -909,7 +910,8 @@
 }
 
 @keyframes wedding-sheet-detail-out {
-  to { opacity: 0; transform: translate3d(0, 8px, 0); }
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 6px, 0); }
 }
 
 .wedding-section-sheet > h2,
@@ -3780,13 +3782,14 @@
 
 .live-share-overlay {
   position: fixed;
-  z-index: 8;
+  z-index: 30;
   inset: 0;
   display: grid;
   align-items: center;
   justify-items: center;
   padding: 16px;
   background: rgba(20, 32, 25, .42);
+  animation: share-overlay-in .2s ease both;
 }
 
 .live-share-dialog {
@@ -3799,6 +3802,43 @@
   background: #fffdf8;
   color: var(--forest);
   box-shadow: 0 16px 48px rgba(20, 32, 25, .2);
+  animation: share-dialog-in .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.live-share-overlay.is-closing {
+  pointer-events: none;
+  animation: share-overlay-out .2s ease both;
+}
+
+.live-share-overlay.is-closing .live-share-dialog {
+  animation: share-dialog-out .2s cubic-bezier(.4, 0, .2, 1) both;
+}
+
+@keyframes share-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes share-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes share-dialog-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes share-dialog-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, 6px, 0) scale(.99); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-share-overlay,
+  .live-share-dialog {
+    animation: none;
+  }
 }
 
 .live-share-close {

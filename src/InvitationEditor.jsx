@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import WeddingInvitation from './WeddingInvitation.jsx'
 import { invitationFonts } from './lib/invitationFonts.js'
 import { backgroundMotifs } from './lib/backgroundMotifs.js'
@@ -122,6 +122,8 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const [showPinchHint, setShowPinchHint] = useState(false)
   const [selectedCoverText, setSelectedCoverText] = useState(null)
   const [shareOpen, setShareOpen] = useState(false)
+  const [shareClosing, setShareClosing] = useState(false)
+  const shareCloseTimer = useRef(null)
   const [shareMessage, setShareMessage] = useState('')
   const [shareLinkBase, setShareLinkBase] = useState('')
   const [sharePhotoUrl, setSharePhotoUrl] = useState('')
@@ -397,6 +399,8 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   }
   const openShare = async () => {
     if (shareBusy || saving) return
+    window.clearTimeout(shareCloseTimer.current)
+    setShareClosing(false)
     setShareOpen(true)
     setShareBusy(true)
     setSaving(true)
@@ -435,15 +439,32 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       setSaving(false)
     }
   }
+  const closeShare = useCallback(() => {
+    if (shareClosing) return
+    window.clearTimeout(shareCloseTimer.current)
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShareOpen(false)
+      setShareClosing(false)
+      return
+    }
+    setShareClosing(true)
+    shareCloseTimer.current = window.setTimeout(() => {
+      setShareOpen(false)
+      setShareClosing(false)
+    }, 220)
+  }, [shareClosing])
+  useEffect(() => () => window.clearTimeout(shareCloseTimer.current), [])
   useEffect(() => {
-    if (!shareOpen) return
-    guestNameInput.current?.focus()
+    if (shareOpen) guestNameInput.current?.focus()
+  }, [shareOpen])
+  useEffect(() => {
+    if (!shareOpen) return undefined
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setShareOpen(false)
+      if (event.key === 'Escape') closeShare()
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [shareOpen])
+  }, [shareOpen, closeShare])
   const shareToWhatsApp = async () => {
     if (shareBusy) return
     setShareError('')
@@ -452,7 +473,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       const canShareEditedPhoto = sharePhotoFile && navigator.share && navigator.canShare?.({ files: [sharePhotoFile] })
       if (canShareEditedPhoto) {
         await navigator.share({ files: [sharePhotoFile], title: 'Undangan pernikahan', text: message })
-        setShareOpen(false)
+        closeShare()
         return
       }
 
@@ -1000,9 +1021,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       </section>
     </div>}
 
-    {shareOpen && <div className="live-share-overlay" role="presentation" onClick={() => setShareOpen(false)}>
+    {shareOpen && <div className={`live-share-overlay ${shareClosing ? 'is-closing' : ''}`} role="presentation" onClick={closeShare}>
       <section className="live-share-dialog studio-share-dialog" role="dialog" aria-modal="true" aria-labelledby="studio-share-title" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="icon-button live-share-close" onClick={() => setShareOpen(false)} aria-label="Tutup"><Icon name="close" size={18} /></button>
+        <button type="button" className="icon-button live-share-close" onClick={closeShare} aria-label="Tutup"><Icon name="close" size={18} /></button>
         <h2 id="studio-share-title">Bagikan undangan</h2>
         <label className="studio-share-field">
           <span>Nama tamu (muncul di halaman awal)</span>
