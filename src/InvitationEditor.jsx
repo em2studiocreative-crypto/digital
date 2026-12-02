@@ -15,6 +15,9 @@ const coverTemplates = [
   { id: 'gate', label: 'Gapura' },
   { id: 'full', label: 'Foto penuh' },
   { id: 'circle', label: 'Lingkar' },
+  { id: 'frame', label: 'Bingkai' },
+  { id: 'landscape', label: 'Mendatar' },
+  { id: 'polaroid', label: 'Polaroid' },
 ]
 
 const coverAnimations = [
@@ -159,6 +162,43 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const previewPositionRef = useRef(null)
   const [previewPosition, setPreviewPosition] = useState(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const selectCoverLayout = (layout) => {
+    setForm((current) => {
+      if (current.layout === layout) return current
+      const currentLayout = current.layout || 'gate'
+      const textContentSettings = Object.fromEntries(
+        Object.entries(current.coverTextSettings || {})
+          .filter(([, settings]) => typeof settings?.text === 'string')
+          .map(([id, settings]) => [id, { text: settings.text }]),
+      )
+      const coverLayoutSettings = {
+        ...current.coverLayoutSettings,
+        [currentLayout]: {
+          coverTextSettings: current.coverTextSettings || {},
+          menuGroupSettings: current.menuGroupSettings || {},
+          photoTransform: {
+            photoZoom: current.photoZoom ?? 100,
+            photoX: current.photoX ?? 50,
+            photoY: current.photoY ?? 50,
+          },
+        },
+      }
+      const nextSettings = coverLayoutSettings[layout] || {
+        coverTextSettings: textContentSettings,
+      }
+      return {
+        ...current,
+        layout,
+        coverLayoutSettings,
+        coverTextSettings: nextSettings.coverTextSettings || {},
+        menuGroupSettings: nextSettings.menuGroupSettings || {},
+        photoZoom: nextSettings.photoTransform?.photoZoom ?? 100,
+        photoX: nextSettings.photoTransform?.photoX ?? 50,
+        photoY: nextSettings.photoTransform?.photoY ?? 50,
+      }
+    })
+    setSelectedCoverText(null)
+  }
   const musicSongs = [...builtInSongs, ...sharedSongs]
   const loadMusicLibrary = async () => {
     setMusicLibraryLoading(true)
@@ -891,7 +931,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <section className="unified-section">
           <header className="theme-catalog-heading">
             <span>01</span>
-            <div><h2>Desain sampul</h2><p>Pilih Gapura, Foto penuh, atau Lingkar.</p></div>
+            <div><h2>Desain sampul</h2><p>Pilih bentuk foto dan bingkainya.</p></div>
           </header>
           <div className="theme-template-grid" role="group" aria-label="Pilih desain sampul">
             {coverTemplates.map((template) => <button
@@ -900,7 +940,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
               className={`theme-template-option ${form.layout === template.id ? 'active' : ''}`}
               style={{ '--template-paper': palette.paper, '--template-ink': palette.ink, '--template-accent': palette.accent }}
               aria-pressed={form.layout === template.id}
-              onClick={() => update('layout', template.id)}
+              onClick={() => selectCoverLayout(template.id)}
             >
               <span className={`theme-template-art theme-art-${template.id}`} aria-hidden="true">
                 <i />
@@ -920,7 +960,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           <label className="unified-select-label">Warna tulisan<select value={form.fontColor || palette.ink} onChange={(event) => update('fontColor', event.target.value)}><option value={palette.ink}>Hijau / warna utama</option><option value="#765b4a">Cokelat klasik</option><option value="#414442">Abu arang</option><option value="#743f49">Merah marun</option></select></label>
         </section>
         <section className="unified-section">
-          <header><span>03</span><div><h2>Background motif</h2><p>Pilih motif dan warna latar untuk Gapura atau Lingkar.</p></div></header>
+          <header><span>03</span><div><h2>Background motif</h2><p>Pilih motif dan warna latar untuk desain selain Foto penuh.</p></div></header>
           <div className="background-motif-options" role="group" aria-label="Pilih motif latar">
             {[...backgroundMotifs, { id: 'none', label: 'Tanpa motif' }].map((motif) => <button
               key={motif.id}
@@ -939,7 +979,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
             <input type="color" value={form.backgroundColor || palette.ink} disabled={!backgroundMotifActive} onChange={(event) => update('backgroundColor', event.target.value)} />
           </label>
           <button type="button" className="background-color-reset" disabled={!backgroundMotifActive} onClick={() => update('backgroundColor', '')}>Gunakan warna tema</button>
-          <p className="background-motif-note" role="status">{form.layout === 'full' ? 'Background motif tersedia untuk Gapura dan Lingkar, tidak untuk Foto penuh.' : backgroundMotifActive ? 'Background motif aktif pada tata letak ini. Pilih warna latar sesuai tema.' : 'Pilih Motif 1 atau Motif 2 untuk mengaktifkan background.'}</p>
+          <p className="background-motif-note" role="status">{form.layout === 'full' ? 'Background motif tersedia untuk desain selain Foto penuh.' : backgroundMotifActive ? 'Background motif aktif pada tata letak ini. Pilih warna latar sesuai tema.' : 'Pilih Motif 1 atau Motif 2 untuk mengaktifkan background.'}</p>
         </section>
         <section className="unified-section">
           <header><span>04</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>

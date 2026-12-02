@@ -68,6 +68,7 @@ const emptyForm = {
   photoZoom: 100, photoX: 50, photoY: 50,
   coverTextSettings: {},
   menuGroupSettings: {},
+  coverLayoutSettings: {},
   backgroundMotif: 'pattern-1',
   backgroundColor: '',
   coverAnimation: 'none',
