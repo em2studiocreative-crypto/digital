@@ -723,7 +723,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       setActiveSection(null)
       setSectionClosing(false)
       sectionTrigger.current?.focus()
-    }, 780)
+    }, 1250)
   }
   useEffect(() => {
     if (!activeSection) return undefined
@@ -797,7 +797,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     return null
   }
   const sectionSheet = activeSection && <section className={`wedding-section-sheet ${opened ? 'is-guest-preview' : ''} ${sectionClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="wedding-sheet-title" style={style}>
-    {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img src={draft.photo} alt="" draggable={false} /></div>}
+    {draft?.photo && <div className="wedding-section-photo" aria-hidden="true"><img
+      src={draft.photo}
+      alt=""
+      draggable={false}
+      style={{
+        objectPosition: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
+        transform: `scale(${(draft.photoZoom || 100) / 100})`,
+        transformOrigin: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
+      }}
+    /></div>}
     <h2 id="wedding-sheet-title">
       <span className="wedding-sheet-title-kicker">{sectionKickers[activeSection] || 'Undangan istimewa'}</span>
       <span className="wedding-sheet-title-main">{sectionTitles[activeSection] || 'Undangan'}</span>
