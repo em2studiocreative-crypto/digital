@@ -15,9 +15,9 @@ const coverTemplates = [
   { id: 'gate', label: 'Gapura' },
   { id: 'full', label: 'Foto penuh' },
   { id: 'circle', label: 'Lingkar' },
-  { id: 'frame', label: 'Bingkai' },
-  { id: 'landscape', label: 'Mendatar' },
-  { id: 'polaroid', label: 'Polaroid' },
+  { id: 'frame', label: 'Oval klasik' },
+  { id: 'landscape', label: 'Klasik' },
+  { id: 'polaroid', label: 'Botani' },
 ]
 
 const coverAnimations = [

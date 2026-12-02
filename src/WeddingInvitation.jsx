@@ -95,6 +95,28 @@ function WeddingMapIllustration({ label }) {
   </div>
 }
 
+function CoverOrnamentalFrame({ variant }) {
+  return <svg className={`cover-ornamental-frame is-${variant}`} viewBox="0 0 390 520" preserveAspectRatio="none" aria-hidden="true">
+    {variant === 'frame' ? <>
+      <ellipse cx="195" cy="260" rx="137" ry="215" />
+      <ellipse cx="195" cy="260" rx="130" ry="208" />
+      <path d="M195 45c-10-12-9-24 0-35 9 11 10 23 0 35Zm0 465c10 12 9 24 0 35-9-11-10-23 0-35ZM58 260c-13 9-25 8-36 0 11-8 23-9 36 0Zm274 0c13-9 25-8 36 0-11 8-23 9-36 0Z" />
+      <path d="M173 38c-20-20-39-19-55-3 19-4 30 1 36 16-18-11-34-8-43 8 20-7 34-3 42 13m64-34c20-20 39-19 55-3-19-4-30 1-36 16 18-11 34-8 43 8-20-7-34-3-42 13M173 482c-20 20-39 19-55 3 19 4 30-1 36-16-18 11-34 8-43-8 20 7 34 3 42-13m64 34c20 20 39 19 55 3-19 4-30-1-36-16 18 11 34 8 43-8-20 7-34 3-42-13" />
+      <path d="M50 238c-22-17-23-36-7-52-3 18 3 29 18 34-12-17-10-33 5-43-7 19-3 33 12 40m262 21c22-17 23-36 7-52 3 18-3 29-18 34 12-17 10-33-5-43 7 19 3 33-12 40M50 282c-22 17-23 36-7 52-3-18 3-29 18-34-12 17-10 33 5 43-7-19-3-33 12-40m262-21c22 17 23 36 7 52 3-18-3-29-18-34 12 17 10 33 5 43-7-19-3-33-12-40" />
+    </> : variant === 'landscape' ? <>
+      <path d="M40 42h310v436H40zM49 51h292v418H49z" />
+      <path d="M40 96c20 0 31-11 31-31 20 0 31-11 31-23m-62 436c20 0 31 11 31 31 20 0 31 11 31 23m248-436c-20 0-31-11-31-31-20 0-31-11-31-23m62 436c-20 0-31 11-31 31-20 0-31 11-31 23" />
+      <path d="M58 67c9 0 14 5 14 14m-14 372c9 0 14-5 14-14m260-372c-9 0-14 5-14 14m14 372c-9 0-14-5-14-14M195 42v22m0 392v22" />
+      <path d="M180 42c8-12 22-12 30 0-8 12-22 12-30 0Zm0 436c8 12 22 12 30 0-8-12-22-12-30 0Z" />
+    </> : <>
+      <path d="M40 55c0-12 9-21 21-21h268c12 0 21 9 21 21v410c0 12-9 21-21 21H61c-12 0-21-9-21-21V55Z" />
+      <path d="M51 67c19 0 31 9 39 27m249-27c-19 0-31 9-39 27M51 453c19 0 31-9 39-27m249 27c-19 0-31-9-39-27" />
+      <path d="M57 83c10-15 20-15 30 0-10 15-20 15-30 0Zm246 0c10-15 20-15 30 0-10 15-20 15-30 0ZM57 437c10 15 20 15 30 0-10-15-20-15-30 0Zm246 0c10 15 20 15 30 0-10-15-20-15-30 0Z" />
+      <path d="M72 83c-4-16-15-23-31-20 13 7 18 16 15 28m262-8c4-16 15-23 31-20-13 7-18 16-15 28M72 437c-4 16-15 23-31 20 13-7 18-16 15-28m262 8c4 16 15 23 31 20-13-7-18-16-15-28" />
+    </>}
+  </svg>
+}
+
 function ResizeArrow() {
   return <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M4 4 12 12M6 12h6V6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -864,6 +886,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <i className="portrait-person portrait-person-one" />
       <i className="portrait-person portrait-person-two" />
     </div>}
+    {['frame', 'landscape', 'polaroid'].includes(draft?.layout) && <CoverOrnamentalFrame variant={draft.layout} />}
     {showPinchHint && draft?.photo && <div className="photo-pinch-onboarding" role="status" aria-live="polite">
       <span className="photo-pinch-onboarding-title">Pilih foto, lalu cubit untuk zoom</span>
       <span className="photo-pinch-onboarding-gesture" aria-hidden="true">
