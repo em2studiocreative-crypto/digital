@@ -3962,6 +3962,7 @@
 
 .studio-live-scroll {
   min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .studio-screen .studio-live-scroll.is-full-preview {
@@ -4956,6 +4957,14 @@
 
 .studio-screen.is-preview-mode .studio-live-scroll {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.studio-screen.is-preview-mode .studio-live-scroll:focus {
+  outline: none;
 }
 
 .studio-screen.is-preview-mode .studio-live-scroll:focus-visible {
