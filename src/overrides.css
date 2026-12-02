@@ -4778,16 +4778,28 @@
   max-height: calc(100dvh - max(86px, calc(env(safe-area-inset-top) + 78px)) - max(12px, env(safe-area-inset-bottom)));
   flex-direction: column;
   align-items: stretch;
-  gap: 5px;
+  gap: 4px;
   overflow: auto;
-  padding: 7px 4px;
-  border: 1px solid rgba(255, 255, 255, .36);
-  border-radius: 18px;
-  background: rgba(247, 245, 239, .58);
-  box-shadow: 0 8px 26px rgba(20, 32, 25, .2), inset 0 1px rgba(255, 255, 255, .38);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  backdrop-filter: blur(16px) saturate(1.25);
+  padding: 9px 4px 7px;
+  border: 1px solid rgba(226, 197, 137, .24);
+  border-radius: 23px;
+  background: linear-gradient(168deg, rgba(29, 54, 41, .93), rgba(12, 30, 21, .96));
+  box-shadow: 0 22px 44px rgba(7, 20, 13, .42), 0 0 0 1px rgba(7, 20, 13, .18), inset 0 1px 0 rgba(255, 248, 227, .14);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
   scrollbar-width: none;
+}
+
+.studio-tool-rail::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  margin: 0 auto 2px;
+  border-radius: 1px;
+  background: linear-gradient(135deg, #f4e2b2, #b8935b);
+  box-shadow: 0 0 10px rgba(232, 203, 143, .55);
+  transform: rotate(45deg);
 }
 
 .studio-tool-rail::-webkit-scrollbar {
@@ -4795,6 +4807,7 @@
 }
 
 .studio-tool-rail button {
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 48px;
@@ -4805,16 +4818,36 @@
   gap: 3px;
   padding: 4px 1px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: transparent;
-  color: #536258;
-  font-size: 8px;
-  font-weight: 650;
+  color: rgba(247, 244, 235, .66);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  transition: color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.studio-tool-rail button svg {
+  transition: transform .25s ease;
+}
+
+.studio-tool-rail button:hover {
+  background: rgba(255, 253, 248, .09);
+  color: #f7f3e5;
+}
+
+.studio-tool-rail button:hover svg {
+  transform: translateY(-1px);
 }
 
 .studio-tool-rail button.active {
-  background: #e4ebe2;
-  color: #1d5b47;
+  background: linear-gradient(150deg, #f4e4bc, #d6b170);
+  color: #1b3527;
+  box-shadow: 0 8px 18px rgba(4, 16, 10, .38), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+.studio-tool-rail button.active svg {
+  transform: scale(1.06);
 }
 
 .studio-tool-rail button:active {
@@ -4822,24 +4855,33 @@
 }
 
 .studio-tool-rail button:focus-visible {
-  outline: 2px solid #b8935b;
+  outline: 2px solid #e6c98b;
   outline-offset: 2px;
 }
 
 .studio-tool-rail .studio-rail-divider {
   height: 1px;
   flex: 0 0 auto;
-  margin: 3px 4px;
-  background: rgba(38, 60, 48, .14);
+  margin: 4px 8px;
+  background: linear-gradient(90deg, transparent, rgba(224, 196, 138, .42), transparent);
 }
 
 .studio-tool-rail .studio-rail-save {
-  background: #1d5b47;
-  color: #fffdf8;
+  min-height: 50px;
+  background: linear-gradient(150deg, #f0dca8, #c9a362);
+  color: #173026;
+  box-shadow: 0 10px 22px rgba(4, 16, 10, .34), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+.studio-tool-rail .studio-rail-save:hover {
+  background: linear-gradient(150deg, #f4e1ae, #d1ab68);
+  color: #173026;
+  filter: brightness(1.03);
 }
 
 .studio-tool-rail .studio-rail-save:disabled {
-  opacity: .65;
+  opacity: .55;
+  filter: none;
 }
 
 .studio-preview-toggle {
