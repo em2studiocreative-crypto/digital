@@ -11,6 +11,12 @@ const palettes = [
   { id: 'rose', label: 'Mawar', paper: '#f2e8e5', ink: '#694d52', accent: '#b78477' },
 ]
 
+const coverTemplates = [
+  { id: 'gate', label: 'Gapura', description: 'Bingkai klasik dengan foto di tengah.' },
+  { id: 'full', label: 'Foto penuh', description: 'Foto menjadi latar seluruh sampul.' },
+  { id: 'circle', label: 'Lingkar', description: 'Foto dalam bingkai oval yang lembut.' },
+]
+
 const coverAnimations = [
   { id: 'none', label: 'Tanpa animasi', detail: 'Tampilan tetap tenang.', symbol: '—' },
   { id: 'snow', label: 'Salju', detail: 'Butiran putih turun perlahan.', symbol: '❄' },
@@ -881,11 +887,33 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         </section>
       </div>}
 
-      {activePanel === 'theme' && <div className="unified-panel" role="tabpanel">
+      {activePanel === 'theme' && <div className="unified-panel theme-catalog-panel" role="tabpanel">
         <section className="unified-section">
-          <header><span>01</span><div><h2>Tata letak</h2><p>Pilih susunan sampul, tanpa galeri template terpisah.</p></div></header>
-          <div className="layout-options" role="group" aria-label="Tata letak sampul">
-            {[['gate', 'Gapura'], ['full', 'Foto penuh'], ['circle', 'Lingkar']].map(([value, label]) => <button key={value} type="button" className={form.layout === value ? 'active' : ''} aria-pressed={form.layout === value} onClick={() => update('layout', value)}><span className={`layout-sample sample-${value}`} aria-hidden="true" /><strong>{label}</strong></button>)}
+          <header className="theme-catalog-heading">
+            <span>01</span>
+            <div><h2>Pilih desain sampul</h2><p>Ketuk desain untuk melihat perubahan langsung pada pratinjau.</p></div>
+            <small className="theme-template-count">{coverTemplates.length} desain</small>
+          </header>
+          <div className="theme-template-grid" role="group" aria-label="Pilih desain sampul">
+            {coverTemplates.map((template) => <button
+              key={template.id}
+              type="button"
+              className={`theme-template-card ${form.layout === template.id ? 'active' : ''}`}
+              style={{ '--template-paper': palette.paper, '--template-ink': palette.ink, '--template-accent': palette.accent }}
+              aria-pressed={form.layout === template.id}
+              onClick={() => update('layout', template.id)}
+            >
+              <span className={`theme-template-art theme-art-${template.id}`} aria-hidden="true">
+                <i />
+                <b />
+                <em />
+              </span>
+              <span className="theme-template-copy">
+                <strong>{template.label}</strong>
+                <small>{template.description}</small>
+              </span>
+              <span className="theme-template-selected" aria-hidden="true">✓</span>
+            </button>)}
           </div>
         </section>
         <section className="unified-section">
