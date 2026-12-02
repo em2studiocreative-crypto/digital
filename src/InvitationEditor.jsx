@@ -12,9 +12,9 @@ const palettes = [
 ]
 
 const coverTemplates = [
-  { id: 'gate', label: 'Gapura', description: 'Bingkai klasik dengan foto di tengah.' },
-  { id: 'full', label: 'Foto penuh', description: 'Foto menjadi latar seluruh sampul.' },
-  { id: 'circle', label: 'Lingkar', description: 'Foto dalam bingkai oval yang lembut.' },
+  { id: 'gate', label: 'Gapura' },
+  { id: 'full', label: 'Foto penuh' },
+  { id: 'circle', label: 'Lingkar' },
 ]
 
 const coverAnimations = [
@@ -891,14 +891,13 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <section className="unified-section">
           <header className="theme-catalog-heading">
             <span>01</span>
-            <div><h2>Pilih desain sampul</h2><p>Ketuk desain untuk melihat perubahan langsung pada pratinjau.</p></div>
-            <small className="theme-template-count">{coverTemplates.length} desain</small>
+            <div><h2>Desain sampul</h2><p>Pilih Gapura, Foto penuh, atau Lingkar.</p></div>
           </header>
           <div className="theme-template-grid" role="group" aria-label="Pilih desain sampul">
             {coverTemplates.map((template) => <button
               key={template.id}
               type="button"
-              className={`theme-template-card ${form.layout === template.id ? 'active' : ''}`}
+              className={`theme-template-option ${form.layout === template.id ? 'active' : ''}`}
               style={{ '--template-paper': palette.paper, '--template-ink': palette.ink, '--template-accent': palette.accent }}
               aria-pressed={form.layout === template.id}
               onClick={() => update('layout', template.id)}
@@ -908,10 +907,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
                 <b />
                 <em />
               </span>
-              <span className="theme-template-copy">
-                <strong>{template.label}</strong>
-                <small>{template.description}</small>
-              </span>
+              <strong>{template.label}</strong>
               <span className="theme-template-selected" aria-hidden="true">✓</span>
             </button>)}
           </div>
