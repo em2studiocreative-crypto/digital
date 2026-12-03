@@ -5654,6 +5654,12 @@ button:focus-visible,
   transition: color .16s ease, transform .16s ease;
 }
 
+.cover-text-editable.wedding-cover-initials.is-selected .cover-resize-grip {
+  top: -27px;
+  right: -27px;
+  bottom: auto;
+}
+
 .cover-text-move-handle {
   position: absolute;
   top: 50%;
