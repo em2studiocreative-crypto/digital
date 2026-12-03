@@ -320,7 +320,7 @@ function App() {
   }
   const openDraft = (draft) => {
     setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
-    const savedLayout = ['gate', 'full', 'half', 'middle', 'circle'].includes(draft.layout) ? draft.layout : 'gate'
+    const savedLayout = ['gate', 'full', 'half', 'circle'].includes(draft.layout) ? draft.layout : 'gate'
     const savedLayoutSettings = draft.coverLayoutSettings?.[savedLayout] || {}
     const isCurrentLayout = savedLayout === draft.layout
     const legacyTextSettings = Object.fromEntries(

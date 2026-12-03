@@ -925,7 +925,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>
   </section>
 
-  const coverLayout = ['gate', 'full', 'half', 'middle', 'circle'].includes(draft?.layout) ? draft.layout : 'gate'
+  const coverLayout = ['gate', 'full', 'half', 'circle'].includes(draft?.layout) ? draft.layout : 'gate'
   const portrait = <div
     className={`wedding-portrait ${coverLayout === 'circle' ? 'portrait-circle' : ''} ${coverLayout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${editableCover && onPhotoTransform ? 'is-editable' : ''} ${editableCover && selectedCoverText === 'photo' ? 'is-selected' : ''}`}
     onPointerDown={handlePhotoPointerDown}
