@@ -929,21 +929,22 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
                 min: 10,
                 max: 100,
                 step: 5,
+                disabled: selectedCoverCardSettings.enabled === false,
               },
-            ].map((control) => <div className="cover-card-setting-control" key={control.id}>
+            ].map((control) => <div className={`cover-card-setting-control ${control.disabled ? 'is-disabled' : ''}`} key={control.id}>
               <span id={`cover-card-${control.id}-label`}>{control.label}</span>
-              <div className="cover-card-stepper" role="group" aria-labelledby={`cover-card-${control.id}-label`}>
+              <div className="cover-card-stepper" role="group" aria-labelledby={`cover-card-${control.id}-label`} aria-disabled={control.disabled || undefined}>
                 <button
                   type="button"
                   aria-label={`Kurangi ${control.label.toLowerCase()}`}
-                  disabled={control.value <= control.min}
+                  disabled={control.disabled || control.value <= control.min}
                   onClick={() => adjustCoverCardSetting(selectedCoverCard, control.id, control.value, -control.step, control.min, control.max)}
                 >‹</button>
                 <output aria-live="polite">{control.value}%</output>
                 <button
                   type="button"
                   aria-label={`Tambah ${control.label.toLowerCase()}`}
-                  disabled={control.value >= control.max}
+                  disabled={control.disabled || control.value >= control.max}
                   onClick={() => adjustCoverCardSetting(selectedCoverCard, control.id, control.value, control.step, control.min, control.max)}
                 >›</button>
               </div>
