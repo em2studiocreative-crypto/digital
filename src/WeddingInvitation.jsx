@@ -1105,10 +1105,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           scale: `${(draft?.menuGroupSettings?.scale || 100) / 100}`,
           transformOrigin: 'center center',
         }}
-        onPointerDown={editableCover ? handleMenuPointerDown : undefined}
-        onPointerMove={editableCover ? handleMenuPointerMove : undefined}
-        onPointerUp={editableCover ? handleMenuPointerEnd : undefined}
-        onPointerCancel={editableCover ? handleMenuPointerEnd : undefined}
         onContextMenu={editableCover ? (event) => event.preventDefault() : undefined}
         onClick={(event) => {
         if (editableText) {
