@@ -1036,7 +1036,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 2 : -2
         onUpdateCoverCardSetting?.(id, { width: Math.min(140, Math.max(70, (cardSettings[id]?.width ?? cardSettings[id]?.scale ?? 100) + delta)) })
       }}
-    ><ResizeArrow /></span>
+    ><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" /></svg></span>
     <span
       className="cover-card-resize-handle cover-card-height-handle"
       role="slider"
@@ -1057,7 +1057,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 2 : -2
         onUpdateCoverCardSetting?.(id, { height: Math.min(140, Math.max(70, (cardSettings[id]?.height ?? cardSettings[id]?.scale ?? 100) + delta)) })
       }}
-    ><ResizeArrow /></span>
+    ><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M12 4l-4 4M12 4l4 4M12 20l-4-4M12 20l4-4" /></svg></span>
   </span>
   const coverDetails = <>
     <div

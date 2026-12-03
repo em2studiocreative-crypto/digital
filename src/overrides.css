@@ -4846,30 +4846,31 @@
   top: 0;
   bottom: 0;
   left: 50%;
-  border-left: 1px dashed color-mix(in srgb, var(--invite-accent), transparent 16%);
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .48));
+  border-left: 1px dashed color-mix(in srgb, var(--invite-paper), transparent 24%);
+  filter: drop-shadow(0 0 2px rgba(20, 30, 23, .42));
   pointer-events: none;
   transition: border-color .16s ease, filter .16s ease;
 }
 
 .studio-screen .studio-live-scroll.is-full-preview .wedding-cover-center-guide.is-center-snapped {
-  border-left-color: var(--invite-paper);
-  filter: drop-shadow(0 0 5px var(--invite-accent));
+  border-left-color: var(--invite-accent);
+  filter: drop-shadow(0 0 4px var(--invite-paper));
 }
 
 .wedding-cover-center-guide > span {
   position: absolute;
-  top: 50%;
+  top: 10px;
   left: 0;
-  padding: 3px 5px;
-  border-radius: 0 5px 5px 0;
-  background: color-mix(in srgb, var(--invite-paper), transparent 12%);
-  color: var(--invite-ink);
-  font-size: 7px;
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--invite-paper), transparent 58%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--invite-ink), transparent 10%);
+  color: var(--invite-paper);
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: .08em;
   line-height: 1;
-  transform: translateY(-50%);
+  transform: translateX(-50%);
   transition: background .16s ease, color .16s ease;
 }
 
@@ -5996,11 +5997,11 @@ button:focus-visible,
   width: 30px;
   height: 30px;
   place-items: center;
-  border: 1px solid rgba(255, 253, 248, .9);
-  border-radius: 50%;
-  background: #263c30;
-  box-shadow: 0 2px 8px rgba(20, 30, 23, .3);
-  color: #fffdf8;
+  border: 1px solid rgba(255, 253, 248, .94);
+  border-radius: 9px;
+  background: #fffdf8;
+  box-shadow: 0 2px 8px rgba(20, 30, 23, .22);
+  color: #365342;
   cursor: grab;
   filter: none;
   pointer-events: auto;
@@ -6016,15 +6017,17 @@ button:focus-visible,
 
 .cover-card-height-handle {
   bottom: -15px;
-  left: 50%;
+  right: -15px;
   cursor: ns-resize;
-  transform: translateX(-50%);
 }
 
 .cover-card-resize-handle svg {
   width: 18px;
   height: 18px;
-  transform: rotate(45deg);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .cover-card-resize-handle:focus-visible {
@@ -6040,9 +6043,8 @@ button:focus-visible,
 
 .cover-card-move-handle {
   top: -17px;
-  left: 50%;
+  left: -17px;
   padding: 6px;
-  transform: translateX(-50%);
 }
 
 .cover-card-move-handle svg {
