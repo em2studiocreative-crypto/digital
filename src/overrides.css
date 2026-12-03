@@ -1316,6 +1316,10 @@
   background: rgba(28, 35, 29, .42);
 }
 
+.wedding-cover.has-font-color .wedding-cover-heading > span {
+  color: var(--invite-font-color);
+}
+
 .wedding-cover.has-font-color .wedding-cover-content :is(.wedding-kicker, h1, p) {
   color: var(--invite-font-color);
 }
