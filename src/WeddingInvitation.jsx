@@ -309,7 +309,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     onUpdateCoverTextSetting(id, { size })
   }
   const handleTextPointerDown = (event, id) => {
-    if (!selectedCoverText || selectedCoverText !== id) return
+    if (!selectedCoverText || selectedCoverText !== id) onFocusCoverText?.(id)
     event.preventDefault()
     event.stopPropagation()
     clearCenterSnap()

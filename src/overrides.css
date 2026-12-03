@@ -5102,6 +5102,8 @@
 
 .wedding-cover.layout-full .wedding-cover-names,
 .wedding-cover.layout-full.has-font-color .wedding-cover-names {
+  position: relative;
+  z-index: 2;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -5674,6 +5676,17 @@ button:focus-visible,
 .cover-text-editable[role='group'] {
   cursor: grab;
   touch-action: none;
+}
+
+.cover-text-editable[role='group'] {
+  isolation: isolate;
+}
+
+.wedding-cover.is-editing-cover .wedding-cover-names .cover-text-editable[role='group']::before {
+  position: absolute;
+  z-index: -1;
+  inset: -9px -12px;
+  content: '';
 }
 
 .cover-text-editable[role='group']:active {
