@@ -5739,6 +5739,20 @@ button:focus-visible,
   outline-offset: 4px;
 }
 
+.wedding-cover.layout-half .wedding-portrait.is-editable.is-selected {
+  overflow: hidden;
+}
+
+.wedding-cover.layout-half .photo-resize-handle .cover-resize-grip {
+  right: 0;
+  bottom: 0;
+}
+
+.wedding-cover.layout-half .photo-resize-handle output {
+  top: 4px;
+  left: 4px;
+}
+
 .photo-resize-handle {
   inset: 0;
 }
