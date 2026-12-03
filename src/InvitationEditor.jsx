@@ -175,6 +175,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         ...current.coverLayoutSettings,
         [currentLayout]: {
           coverTextSettings: current.coverTextSettings || {},
+          coverCardSettings: current.coverCardSettings || {},
           menuGroupSettings: current.menuGroupSettings || {},
           photoTransform: {
             photoZoom: current.photoZoom ?? 100,
@@ -191,6 +192,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         layout,
         coverLayoutSettings,
         coverTextSettings: nextSettings.coverTextSettings || {},
+        coverCardSettings: nextSettings.coverCardSettings || {},
         menuGroupSettings: nextSettings.menuGroupSettings || {},
         photoZoom: nextSettings.photoTransform?.photoZoom ?? 100,
         photoX: nextSettings.photoTransform?.photoX ?? 50,
@@ -236,6 +238,13 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     coverTextSettings: {
       ...current.coverTextSettings,
       [id]: { ...current.coverTextSettings?.[id], ...changes },
+    },
+  }))
+  const updateCoverCardSetting = (id, changes) => setForm((current) => ({
+    ...current,
+    coverCardSettings: {
+      ...current.coverCardSettings,
+      [id]: { ...current.coverCardSettings?.[id], ...changes },
     },
   }))
   const updateCoverTextColor = (color) => setForm((current) => {
@@ -299,6 +308,10 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const effectiveSelectedCoverText = selectedCoverText || 'couple'
   const selectedTextPart = coverTextParts.find((part) => part.id === effectiveSelectedCoverText) || coverTextParts[0]
   const selectedTextSettings = form.coverTextSettings?.[effectiveSelectedCoverText] || {}
+  const selectedCoverCard = ['initials', 'couple', 'date'].includes(effectiveSelectedCoverText)
+    ? 'names'
+    : effectiveSelectedCoverText === 'greeting' ? 'greeting' : null
+  const selectedCoverCardSettings = selectedCoverCard ? form.coverCardSettings?.[selectedCoverCard] || {} : {}
   const selectedTextValue = selectedTextSettings.text ?? (({
     brand: 'UNDANGAN\nPERNIKAHAN',
     caption: 'HARI BAHAGIA KAMI',
@@ -744,11 +757,11 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         aria-label={previewMode ? 'Pratinjau undangan. Gunakan tombol Preview atau Escape untuk kembali ke editor.' : undefined}
         onClickCapture={(event) => {
           if (previewMode) return
-          if (selectedCoverText && selectedCoverText !== 'photo' && !event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
+          if (selectedCoverText && selectedCoverText !== 'photo' && !event.target.closest('.cover-text-editable, .cover-card-edit-controls, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
             clearCoverSelection()
             return
           }
-          if ((!panelOpen && !selectedCoverText) || event.target.closest('.cover-text-editable, .wedding-cover-menu a, .wedding-portrait')) return
+          if ((!panelOpen && !selectedCoverText) || event.target.closest('.cover-text-editable, .cover-card-edit-controls, .wedding-cover-menu a, .wedding-portrait')) return
           event.preventDefault()
           event.stopPropagation()
           clearCoverSelection()
@@ -768,12 +781,14 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           fixedCanvas
           editableCover={!previewMode}
           coverTextSettings={form.coverTextSettings}
+          coverCardSettings={form.coverCardSettings}
           selectedCoverText={selectedCoverText}
           onSelectCoverText={selectCoverText}
           onFocusCoverText={focusCoverText}
           onSelectMenuGroup={selectMenuGroup}
           onClearCoverSelection={clearCoverSelection}
           onUpdateCoverTextSetting={updateCoverTextSetting}
+          onUpdateCoverCardSetting={updateCoverCardSetting}
           onUpdateMenuGroupSetting={updateMenuGroupSetting}
           onPhotoTransform={updatePhotoTransform}
           showPinchHint={showPinchHint && !panelOpen && !previewMode}
@@ -876,6 +891,32 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
               </div>
             </div>}
           </div>
+          {selectedCoverCard && form.layout !== 'full' && <div className="cover-card-settings">
+            <h3>{selectedCoverCard === 'names' ? 'Kolom nama, inisial, dan tanggal' : 'Kolom sapaan tamu'}</h3>
+            <label>
+              <span>Ukuran kolom <output>{selectedCoverCardSettings.scale ?? 100}%</output></span>
+              <input
+                type="range"
+                min="70"
+                max="140"
+                step="1"
+                value={selectedCoverCardSettings.scale ?? 100}
+                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { scale: Number(event.target.value) })}
+              />
+            </label>
+            <label>
+              <span>Opasitas latar <output>{selectedCoverCardSettings.opacity ?? 100}%</output></span>
+              <input
+                type="range"
+                min="10"
+                max="100"
+                step="1"
+                value={selectedCoverCardSettings.opacity ?? 100}
+                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { opacity: Number(event.target.value) })}
+              />
+            </label>
+            <p>Seret ikon empat arah pada kolom di pratinjau untuk memindahkannya.</p>
+          </div>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
       </div>}
