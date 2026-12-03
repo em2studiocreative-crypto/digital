@@ -672,6 +672,20 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
           </div>
           <p className="home-step-detail" aria-live="polite">{homeSteps[activeStep].detail}</p>
         </section>
+
+        <section className="home-quick-themes" aria-labelledby="home-quick-themes-title">
+          <header className="home-quick-themes-heading">
+            <div><p className="home-section-kicker"><span />Mulai dari suasana</p><h2 id="home-quick-themes-title">Inspirasi tema</h2></div>
+            <button type="button" onClick={() => selectTab('themes')}>Lihat semua <Icon name="arrow" size={13} /></button>
+          </header>
+          <div className="home-quick-theme-grid">
+            {homeThemes.map((theme) => <button key={theme.id} type="button" className="home-quick-theme" onClick={() => onCreate(theme.id)} disabled={!canCreate}>
+              <InvitationThumbnail draft={{ palette: theme.id, groomNickname: 'Nama', brideNickname: 'Pasangan' }} className={`home-quick-theme-thumbnail theme-${theme.id}`} />
+              <span className="home-quick-theme-copy"><strong>{theme.name}</strong><small>{theme.detail}</small></span>
+              <Icon name="chevron" size={15} />
+            </button>)}
+          </div>
+        </section>
       </>}
 
       {activeTab === 'invitations' && <section className="home-tab-panel" aria-labelledby="home-invitations-title">
