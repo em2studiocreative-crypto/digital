@@ -4140,6 +4140,7 @@
 .live-toolbar {
   position: fixed;
   z-index: 6;
+  isolation: isolate;
   right: 0;
   bottom: max(10px, env(safe-area-inset-bottom));
   left: 0;
@@ -4150,8 +4151,23 @@
   margin: auto;
 }
 
+.live-toolbar::after {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  height: 58px;
+  left: -26%;
+  width: 26%;
+  background: linear-gradient(108deg, transparent 12%, rgba(184, 147, 91, .3) 34%, rgba(255, 255, 255, .96) 50%, rgba(212, 177, 112, .55) 66%, transparent 88%);
+  content: '';
+  pointer-events: none;
+  transform: translateX(0) skewX(-14deg);
+  animation: live-toolbar-shimmer 5s ease-in-out infinite;
+}
+
 .live-toolbar button {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   overflow: hidden;
   display: flex;
@@ -4171,30 +4187,6 @@
   transition: transform .18s ease, background .18s ease;
 }
 
-.live-toolbar button:not(.live-save-button)::after {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(108deg, transparent 18%, rgba(184, 147, 91, .2) 38%, rgba(255, 255, 255, .96) 50%, rgba(212, 177, 112, .48) 62%, transparent 82%);
-  content: '';
-  pointer-events: none;
-  transform: translateX(-140%);
-  animation: live-toolbar-shimmer 4.8s ease-in-out infinite;
-}
-
-.live-toolbar button:not(.live-save-button):nth-child(2)::after {
-  animation-delay: .45s;
-}
-
-.live-toolbar button:not(.live-save-button):nth-child(3)::after {
-  animation-delay: .9s;
-}
-
-.live-toolbar button:not(.live-save-button):nth-child(4)::after {
-  animation-delay: 1.35s;
-}
-
 .live-toolbar button:not(.live-save-button) > * {
   position: relative;
   z-index: 1;
@@ -4205,8 +4197,8 @@
 }
 
 @keyframes live-toolbar-shimmer {
-  0%, 18% { transform: translateX(-105%); }
-  58%, 100% { transform: translateX(105%); }
+  0%, 18% { transform: translateX(0) skewX(-14deg); }
+  58%, 100% { transform: translateX(485%) skewX(-14deg); }
 }
 
 .live-toolbar button.live-share-button {
@@ -4292,9 +4284,10 @@
     animation: none;
   }
 
-  .live-toolbar button:not(.live-save-button)::after {
-    transform: translateX(0);
-    background: linear-gradient(108deg, transparent 18%, rgba(184, 147, 91, .24) 38%, rgba(255, 255, 255, .96) 50%, rgba(212, 177, 112, .54) 62%, transparent 82%);
+  .live-toolbar::after {
+    left: 36%;
+    transform: skewX(-14deg);
+    animation: none;
   }
 }
 
@@ -4346,6 +4339,7 @@
   .wedding-portrait { min-height: 130px; }
   .wedding-cover-menu a { min-height: 43px; }
   .live-toolbar button { min-height: 52px; }
+  .live-toolbar::after { height: 52px; }
 }
 
 .app-shell.studio-app-shell {
