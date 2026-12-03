@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Great+Vibes&family=Cinzel:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Great+Vibes&family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root { font-family: 'DM Sans', sans-serif; color: #233229; background: #e9eee6; font-synthesis: none; --ink: #233229; --forest: #263a2f; --forest-deep: #17261e; --sage: #c9d1bd; --cream: #f7f4eb; --paper: #fffdf8; --gold: #b8935b; --line: #dfe5dc; --muted: #7a857d; --shadow: 0 18px 50px rgba(28, 53, 39, .12); }
 * { box-sizing: border-box; }

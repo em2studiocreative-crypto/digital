@@ -310,7 +310,7 @@ function App() {
       setAuthBusy(false)
     }
   }
-  const createDraft = () => {
+  const createDraft = (palette = 'forest') => {
     if (draftsLoading || draftsError) {
       setDraftLimitMessage('Pastikan rancangan tersimpan sudah berhasil dimuat sebelum membuat rancangan baru.')
       return
@@ -321,7 +321,8 @@ function App() {
     }
     setDraftLimitMessage('')
     setEditingDraftId(null)
-    setForm({ ...emptyForm })
+    const paletteColors = { forest: '#263c30', ivory: '#544b3e', sage: '#3e5a48', rose: '#694d52' }
+    setForm({ ...emptyForm, palette, fontColor: paletteColors[palette] || emptyForm.fontColor })
     go('editor')
   }
   const saveDraft = async () => {
@@ -386,10 +387,9 @@ function App() {
     <main className={`app-shell ${screen === 'welcome' ? 'welcome-app-shell' : ''} ${screen === 'login' ? 'auth-app-shell' : ''} ${screen === 'home' ? 'home-app-shell' : ''} ${screen === 'editor' ? 'studio-app-shell' : ''} ${screen === 'share-preview' ? 'public-share-app-shell' : ''}`}>
       {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} isAuthenticated={Boolean(userId)} onStart={userId ? () => go('home') : startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
-      {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} />}
+      {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} onLogout={logout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />}
       {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
       {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
-      {screen === 'home' && <BottomNav active="home" setActive={() => go('home')} onLogout={logout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />}
     </main>
   )
 }
@@ -540,51 +540,164 @@ function Header({ title, onBack, action }) {
   </header>
 }
 
-function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoading, draftsError, onRetryDrafts }) {
+const homeThemes = [
+  { id: 'forest', name: 'Botanical Sage', detail: 'Hijau botani yang tenang.' },
+  { id: 'ivory', name: 'Kraton Ivory', detail: 'Nuansa gading yang hangat.' },
+  { id: 'sage', name: 'Sage Garden', detail: 'Hijau lembut dan natural.' },
+  { id: 'rose', name: 'Dusty Rose', detail: 'Warna mawar yang teduh.' },
+]
+
+const homeSteps = [
+  { title: 'Isi data', detail: 'Lengkapi nama mempelai, tanggal, dan rangkaian acara di editor.' },
+  { title: 'Pilih tema', detail: 'Sesuaikan sampul, foto, warna, dan tata letak dengan ceritamu.' },
+  { title: 'Aktivasi', detail: 'Tinjau undanganmu lalu lanjutkan proses aktivasi sebelum dibagikan.' },
+  { title: 'Bagikan', detail: 'Setelah aktif, bagikan tautan undangan kepada keluarga dan tamu.' },
+]
+
+function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoading, draftsError, onRetryDrafts, onLogout, logoutBusy, logoutMessage }) {
+  const [activeTab, setActiveTab] = useState('home')
+  const [activeDraftSlot, setActiveDraftSlot] = useState(0)
+  const [activeStep, setActiveStep] = useState(0)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const touchStartX = useRef(null)
+  const accountRef = useRef(null)
   const displayName = username || 'Kamu'
-  return <section className="plain-screen home-screen">
+  const canCreate = !draftsLoading && !draftsError && drafts.length < 2
+  const selectedDraft = drafts[activeDraftSlot]
+  const selectSlot = (slot) => setActiveDraftSlot((slot + 2) % 2)
+  const selectTab = (tab) => {
+    setActiveTab(tab)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document.querySelector('.app-shell.home-app-shell')?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    if (!accountOpen) return undefined
+    const closeOnOutsideClick = (event) => {
+      if (!accountRef.current?.contains(event.target)) setAccountOpen(false)
+    }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [accountOpen])
+
+  const renderDraftContent = (draft) => {
+    if (draft) return <article className="home-draft-card">
+      <svg className="home-draft-ornament" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <path d="M100 18C148 18 182 52 182 100v82H18v-82c0-48 34-82 82-82Z" />
+        <path d="M100 32c40 0 68 28 68 68v82H32v-82c0-40 28-68 68-68Z" strokeDasharray="3 4" />
+        <path d="M145 178c-12-36-8-73 12-108m-17 73c-18-6-28-20-24-34 14 6 24 20 24 34Zm6-31c-17-7-26-21-22-35 14 6 23 20 22 35Z" />
+      </svg>
+      <div className="home-draft-inner">
+        <div className="home-draft-summary">
+          <InvitationThumbnail draft={draft} className="home-draft-thumbnail" />
+          <div className="home-draft-details">
+            <span className="home-draft-status"><span aria-hidden="true" />Rancangan tersimpan</span>
+            <h3>{draft.groomNickname || draft.groom || 'Nama mempelai'} <i>&amp;</i> {draft.brideNickname || draft.bride || 'Pasangan'}</h3>
+            <p>{formatInvitationDate(draft.eventDate) || 'Tanggal acara belum diatur'}</p>
+            {draftLimitMessage && <p className="home-draft-error" role="alert">{draftLimitMessage}</p>}
+          </div>
+        </div>
+        <div className="home-draft-actions">
+          <button type="button" className="home-draft-edit" onClick={() => onOpen(draft)}><Icon name="file" size={16} />Lanjutkan Edit</button>
+          <span className="home-draft-saved-note">Disimpan di akunmu</span>
+        </div>
+      </div>
+    </article>
+    if (draftsLoading) return <div className="home-draft-state" role="status"><span className="home-draft-state-icon"><Icon name="clock" size={21} /></span><strong>Memuat rancanganmu</strong><p>Rancangan tersimpan akan segera muncul di sini.</p></div>
+    if (draftsError) return <div className="home-draft-state home-draft-state-error" role="alert"><span className="home-draft-state-icon"><Icon name="file" size={21} /></span><strong>Rancangan belum dapat dimuat</strong><p>{draftsError}</p><button type="button" className="home-draft-create" onClick={onRetryDrafts}>Coba lagi <Icon name="arrow" size={15} /></button></div>
+    return <div className="home-draft-state"><span className="home-draft-state-icon"><Icon name="plus" size={23} /></span><strong>Slot rancangan kosong</strong><p>Buat undangan pertamamu atau simpan rancangan kedua di sini.</p><button type="button" className="home-draft-create" onClick={() => onCreate()} disabled={!canCreate}>Buat rancangan <Icon name="arrow" size={15} /></button></div>
+  }
+
+  return <section className={`plain-screen home-screen ${activeTab !== 'home' ? 'home-screen-subpage' : ''}`}>
     <header className="home-topbar">
-      <div className="home-brand"><img src={appIcon} alt="" /><span>Undangan<span>Ku</span><small>RUANG CERITA BAHAGIA</small></span></div>
-      <button className="avatar" aria-label={`Profil ${displayName}`}>{displayName[0].toUpperCase()}</button>
+      <button type="button" className="home-brand" onClick={() => selectTab('home')} aria-label="UndanganKu, beranda">
+        <span className="home-brand-mark"><img src={appIcon} alt="" /></span>
+        <span className="home-brand-name">Undangan<span>Ku</span><small>RUANG CERITA BAHAGIA</small></span>
+      </button>
+      <div className="home-account" ref={accountRef}>
+        <button type="button" className="avatar" aria-label={`Menu akun ${displayName}`} aria-expanded={accountOpen} aria-controls="home-account-menu" onClick={() => setAccountOpen((open) => !open)}>{displayName[0].toUpperCase()}</button>
+        {accountOpen && <div id="home-account-menu" className="home-account-menu" role="group" aria-label="Menu akun">
+          <strong>{displayName}</strong><span>Akun UndanganKu</span>
+          <button type="button" onClick={onLogout} disabled={logoutBusy}><Icon name="logout" size={15} />{logoutBusy ? 'Keluar…' : 'Logout'}</button>
+        </div>}
+      </div>
     </header>
-    <section className="home-hero">
-      <div className="home-hero-copy">
-        <span className="home-kicker"><span /> RUANG PRIBADIMU</span>
-        <h1>Selamat datang,<br /><em>{displayName}.</em></h1>
-        <p>Rangkai undangan sesuai ceritamu. Lengkapi isi dan sesuaikan tampilannya dalam satu editor.</p>
-      </div>
-    </section>
-    <section className="home-flow" aria-label="Alur membuat undangan">
-      <header className="home-flow-heading">
-        <p className="eyebrow">CARA KERJANYA</p>
-        <h2>Dari ide hingga siap dibagikan.</h2>
-      </header>
-      <div className="home-flow-row">
-        <div className="home-flow-step"><span className="home-flow-marker"><small>01</small><span className="home-flow-icon"><Icon name="file" size={25} /></span></span><strong>Isi data</strong><small>Lengkapi nama &amp; acara</small></div>
-        <Icon className="home-flow-arrow" name="arrow" size={18} />
-        <div className="home-flow-step"><span className="home-flow-marker"><small>02</small><span className="home-flow-icon"><Icon name="grid" size={25} /></span></span><strong>Atur tampilan</strong><small>Sesuaikan gaya undangan</small></div>
-        <Icon className="home-flow-arrow" name="arrow" size={18} />
-        <div className="home-flow-step"><span className="home-flow-marker"><small>03</small><span className="home-flow-icon"><Icon name="palette" size={25} /></span></span><strong>Pratinjau</strong><small>Periksa sebelum dibagikan</small></div>
-      </div>
-      <Icon className="home-flow-turn" name="arrowDown" size={17} />
-      <div className="home-flow-row home-flow-row-reverse">
-        <div className="home-flow-step"><span className="home-flow-marker"><small>06</small><span className="home-flow-icon"><Icon name="share" size={25} /></span></span><strong>Selesai</strong><small>Undangan siap dibagikan</small></div>
-        <Icon className="home-flow-arrow" name="arrowLeft" size={18} />
-        <div className="home-flow-step"><span className="home-flow-marker"><small>05</small><span className="home-flow-icon"><Icon name="lock" size={25} /></span></span><strong>Bagikan</strong><small>Kirim ke tamu</small></div>
-        <Icon className="home-flow-arrow" name="arrowLeft" size={18} />
-        <div className="home-flow-step"><span className="home-flow-marker"><small>04</small><span className="home-flow-icon"><Icon name="eye" size={25} /></span></span><strong>Aktivasi</strong><small>Aktifkan undangan</small></div>
-      </div>
-    </section>
-    <section className="home-drafts-panel">
-      <span className="home-drafts-shimmer" aria-hidden="true" />
-      <div className="section-heading draft-heading home-section-heading"><div><p className="eyebrow">Disimpan untuk nanti</p><h2>Rancanganmu</h2></div><span className="count-pill">{draftsLoading && drafts.length === 0 ? '…' : `${drafts.length}/2`}</span></div>
-      {draftLimitMessage && <p className="field-error" role="alert">{draftLimitMessage}</p>}
-      {draftsLoading && <p className="home-drafts-status" role="status">{drafts.length ? 'Memperbarui rancangan…' : 'Memuat rancangan tersimpan…'}</p>}
-      {draftsError && <div className="home-drafts-error" role="alert"><p>{draftsError}</p><button type="button" className="outline-button" onClick={onRetryDrafts}>Coba lagi</button></div>}
-      {drafts.length > 0
-        ? <div className="home-drafts-list">{drafts.map((draft) => <div className="draft-card" key={draft.id}><InvitationThumbnail draft={draft} className="draft-thumb" /><div className="draft-copy"><h3>{draft.groomNickname || draft.groom || 'Rancangan Undangan'} <span>&amp;</span> {draft.brideNickname || draft.bride || 'Pasangan'}</h3><p>Editor undangan · tersimpan di Supabase</p><button className="outline-button" onClick={() => onOpen(draft)}>Lanjutkan rancangan</button></div></div>)}</div>
-        : !draftsLoading && !draftsError && <div className="empty-card home-empty-card"><div className="empty-icon"><Icon name="file" /></div><h3>Belum ada rancangan</h3><p>Mulai dengan melengkapi data acara dan tampilan undangan.</p><button className="primary-button" onClick={onCreate}>Buat rancangan pertama <Icon name="arrow" size={17} /></button></div>}
-    </section>
+
+    <div className="home-content">
+      {activeTab === 'home' && <>
+        <section className="home-welcome">
+          <div>
+            <p className="home-welcome-label"><span />RUANG PRIBADIMU</p>
+            <h1>Selamat datang,<br /><em>{displayName}.</em></h1>
+            <p className="home-welcome-copy">Siapkan undangan pernikahan impianmu.</p>
+          </div>
+          <button type="button" className="home-create-button" onClick={() => onCreate()} disabled={!canCreate}><Icon name="plus" size={17} /><span>{drafts.length >= 2 ? 'Batas 2/2' : 'Buat Baru'}</span></button>
+        </section>
+
+        <section className="home-drafts" aria-labelledby="home-drafts-title">
+          <header className="home-section-heading">
+            <div><p className="home-section-kicker"><span />Ruang karyamu</p><h2 id="home-drafts-title">Rancanganmu</h2></div>
+            <div className="home-slide-control" aria-label={`Slot rancangan ${activeDraftSlot + 1} dari 2`}>
+              <button type="button" aria-label="Slot sebelumnya" onClick={() => selectSlot(activeDraftSlot - 1)}><Icon name="arrowLeft" size={15} /></button>
+              <span>{activeDraftSlot + 1}/2</span>
+              <button type="button" aria-label="Slot berikutnya" onClick={() => selectSlot(activeDraftSlot + 1)}><Icon name="arrow" size={15} /></button>
+            </div>
+          </header>
+          <div className="home-draft-carousel" onTouchStart={(event) => { touchStartX.current = event.changedTouches[0]?.clientX ?? null }} onTouchEnd={(event) => {
+            if (touchStartX.current === null) return
+            const delta = event.changedTouches[0].clientX - touchStartX.current
+            if (Math.abs(delta) > 44) selectSlot(activeDraftSlot + (delta < 0 ? 1 : -1))
+            touchStartX.current = null
+          }}>
+            {renderDraftContent(selectedDraft)}
+          </div>
+          <div className="home-slide-dots" role="group" aria-label="Pilih slot rancangan">
+            {[0, 1].map((slot) => <button key={slot} type="button" className={slot === activeDraftSlot ? 'active' : ''} aria-label={`Tampilkan slot ${slot + 1}`} aria-pressed={slot === activeDraftSlot} onClick={() => selectSlot(slot)} />)}
+          </div>
+        </section>
+
+        <section className="home-steps" aria-labelledby="home-steps-title">
+          <header className="home-steps-heading"><p className="home-section-kicker" id="home-steps-title">CARA KERJANYA</p><span>Pilih langkah untuk detail</span></header>
+          <div className="home-step-list">
+            {homeSteps.map((step, index) => <button key={step.title} type="button" className={`home-step ${activeStep === index ? 'active' : ''}`} aria-pressed={activeStep === index} onClick={() => setActiveStep(index)}>
+              <span className="home-step-number">{index + 1}</span><span className="home-step-title">{step.title}</span>
+            </button>)}
+          </div>
+          <p className="home-step-detail" aria-live="polite">{homeSteps[activeStep].detail}</p>
+        </section>
+      </>}
+
+      {activeTab === 'invitations' && <section className="home-tab-panel" aria-labelledby="home-invitations-title">
+        <p className="home-section-kicker"><span />Koleksi pribadimu</p>
+        <div className="home-tab-heading"><div><h1 id="home-invitations-title">Undangan</h1><p>Semua rancangan yang tersimpan di akunmu.</p></div><span className="home-tab-count">{draftsLoading && drafts.length === 0 ? '…' : `${drafts.length}/2`}</span></div>
+        {draftLimitMessage && <p className="home-inline-notice" role="alert">{draftLimitMessage}</p>}
+        {draftsLoading && <p className="home-tab-state" role="status">Memuat rancangan…</p>}
+        {draftsError && <div className="home-tab-state home-tab-error" role="alert"><p>{draftsError}</p><button type="button" className="outline-button" onClick={onRetryDrafts}>Coba lagi</button></div>}
+        {!draftsLoading && !draftsError && drafts.length > 0 && <div className="home-invitation-list">{drafts.map((draft) => <article className="home-invitation-item" key={draft.id}>
+          <InvitationThumbnail draft={draft} className="home-list-thumbnail" />
+          <div className="home-invitation-copy"><span>RANCANGAN TERSIMPAN</span><h2>{draft.groomNickname || draft.groom || 'Nama mempelai'} <i>&amp;</i> {draft.brideNickname || draft.bride || 'Pasangan'}</h2><p>{formatInvitationDate(draft.eventDate) || 'Tanggal acara belum diatur'}</p><button type="button" onClick={() => onOpen(draft)}>Lanjutkan Edit <Icon name="arrow" size={14} /></button></div>
+        </article>)}</div>}
+        {!draftsLoading && !draftsError && drafts.length === 0 && <div className="home-tab-empty"><span><Icon name="file" size={23} /></span><h2>Belum ada undangan</h2><p>Mulai dari satu rancangan; kamu bisa menyimpan hingga dua undangan.</p></div>}
+        <button type="button" className="home-tab-create" onClick={() => onCreate()} disabled={!canCreate}><Icon name="plus" size={17} />{drafts.length >= 2 ? 'Batas rancangan tercapai' : 'Buat undangan baru'}</button>
+      </section>}
+
+      {activeTab === 'themes' && <section className="home-tab-panel home-themes-panel" aria-labelledby="home-themes-title">
+        <p className="home-section-kicker"><span />Kurasi desain</p>
+        <div className="home-tab-heading"><div><h1 id="home-themes-title">Koleksi tema</h1><p>Pilih warna awal, lalu atur sampul sesuai keinginanmu.</p></div></div>
+        <div className="home-theme-grid">{homeThemes.map((theme) => <article className="home-theme-card" key={theme.id}>
+          <InvitationThumbnail draft={{ palette: theme.id, groomNickname: 'Nama', brideNickname: 'Pasangan' }} className={`home-theme-thumbnail theme-${theme.id}`} />
+          <div><h2>{theme.name}</h2><p>{theme.detail}</p><button type="button" onClick={() => onCreate(theme.id)} disabled={!canCreate}>Gunakan tema <Icon name="arrow" size={14} /></button></div>
+        </article>)}</div>
+      </section>}
+    </div>
+    <BottomNav active={activeTab} setActive={selectTab} onLogout={onLogout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />
   </section>
 }
 
@@ -977,8 +1090,14 @@ function Share({ onBack }) { return <section className="plain-screen centered-sc
 function BottomNav({ active, setActive, onLogout, logoutBusy, logoutMessage }) {
   return <nav className="bottom-nav home-only-nav" aria-label="Navigasi utama">
     {logoutMessage && <p className="bottom-nav-error" role="alert">{logoutMessage}</p>}
-    <button type="button" className={active === 'home' ? 'active' : ''} aria-current={active === 'home' ? 'page' : undefined} onClick={() => setActive('home')}><Icon name="home" /><span>Beranda</span></button>
-    <button type="button" onClick={onLogout} disabled={logoutBusy}><Icon name="logout" /><span>{logoutBusy ? 'Keluar…' : 'Logout'}</span></button>
+    {[
+      ['home', 'Beranda', 'home'],
+      ['invitations', 'Undangan', 'file'],
+      ['themes', 'Tema', 'sparkle'],
+    ].map(([id, label, icon]) => <button key={id} type="button" className={`home-tab-button ${active === id ? 'active' : ''}`} aria-current={active === id ? 'page' : undefined} onClick={() => setActive(id)}>
+      <span className="home-tab-icon"><Icon name={icon} size={17} /></span><span>{label}</span>
+    </button>)}
+    <button type="button" className="home-tab-button home-logout-button" onClick={onLogout} disabled={logoutBusy}><span className="home-tab-icon"><Icon name="logout" size={17} /></span><span>{logoutBusy ? 'Keluar…' : 'Logout'}</span></button>
   </nav>
 }
 
