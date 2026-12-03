@@ -4959,7 +4959,10 @@
 }
 
 .wedding-cover.layout-half .wedding-portrait::before {
-  display: none;
+  inset: 0;
+  border: 0;
+  border-bottom: 4px solid var(--invite-accent);
+  border-radius: inherit;
 }
 
 .wedding-cover.layout-half .wedding-portrait::after {
