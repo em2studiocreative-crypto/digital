@@ -992,7 +992,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       '--cover-card-y': fixedCanvas ? `${y * 100 / 845}cqh` : `${y}px`,
       '--cover-card-width': (settings.width ?? settings.scale ?? 100) / 100,
       '--cover-card-height': (settings.height ?? settings.scale ?? 100) / 100,
-      '--cover-card-opacity': `${settings.opacity ?? 100}%`,
+      '--cover-card-opacity': `${settings.opacity ?? (['gate', 'half', 'circle'].includes(coverLayout) ? 70 : 100)}%`,
       '--cover-card-background-opacity': settings.enabled === false ? 0 : 1,
       transform: 'translate(var(--cover-card-x), var(--cover-card-y))',
     }

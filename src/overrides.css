@@ -6259,11 +6259,8 @@ button:focus-visible,
   z-index: 2;
 }
 
-.wedding-cover.layout-full .wedding-cover-heading > span {
+.wedding-cover-heading .cover-text-editable {
   color: #fff !important;
-}
-
-.wedding-cover.layout-full .wedding-cover-heading .cover-text-editable {
   white-space: nowrap;
 }
 
