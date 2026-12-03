@@ -5761,6 +5761,13 @@ button:focus-visible,
   background: rgba(49, 70, 57, .98);
 }
 
+.cover-text-edit-button:disabled {
+  border-color: rgba(255, 255, 255, .48);
+  background: rgba(75, 79, 74, .88);
+  color: rgba(255, 255, 255, .72);
+  cursor: not-allowed;
+}
+
 .cover-text-edit-button:active {
   transform: translateX(-50%) scale(.96);
 }

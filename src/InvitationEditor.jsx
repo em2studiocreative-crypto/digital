@@ -346,6 +346,15 @@ export default function InvitationEditor({ form, setForm, onBack, showExitConfir
     'menu-peta': 'Peta',
     'menu-doa': 'Doa',
   })[effectiveSelectedCoverText] || '')
+  const canEditCoverText = (id) => {
+    if (form.coverTextSettings?.[id]?.text?.trim()) return true
+    if (id === 'initials' || id === 'couple') {
+      return Boolean((form.groomNickname?.trim() || form.groom?.trim()) && (form.brideNickname?.trim() || form.bride?.trim()))
+    }
+    if (id === 'date') return Boolean(form.eventDate?.trim())
+    if (id === 'greeting') return Boolean(form.guestName?.trim())
+    return true
+  }
 
   useEffect(() => {
     if (panelOpen && panelContent.current) panelContent.current.scrollTop = 0
@@ -853,6 +862,7 @@ export default function InvitationEditor({ form, setForm, onBack, showExitConfir
           coverTextSettings={form.coverTextSettings}
           coverCardSettings={form.coverCardSettings}
           selectedCoverText={selectedCoverText}
+          canEditCoverText={canEditCoverText}
           onSelectCoverText={selectCoverText}
           onFocusCoverText={focusCoverText}
           onSelectMenuGroup={selectMenuGroup}

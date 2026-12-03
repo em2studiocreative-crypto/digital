@@ -110,7 +110,7 @@ const animationParticles = Array.from({ length: 18 }, (_, index) => ({
   drift: `${((index * 31) % 100) - 50}px`,
 }))
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, fixedCanvas = false, coverTextSettings, coverCardSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, fixedCanvas = false, coverTextSettings, coverCardSettings, selectedCoverText, canEditCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -466,6 +466,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       transform: fixedCanvas ? `translate(${x * 100 / 390}cqw, ${y * 100 / 845}cqh)` : `translate(${x}px, ${y}px)`,
     }
     const selected = editableText && selectedCoverText === id
+    const editEnabled = canEditCoverText?.(id) ?? true
     const displayedSize = `${settings.size || selectedTextSize || 16}px`
     return <span
       ref={(element) => {
@@ -500,8 +501,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     >{value}{selected && <span className="cover-resize-handle"><output>{displayedSize}</output>
       <button
         type="button"
-        className="cover-text-edit-button"
-        aria-label={`Edit teks ${id}`}
+        className={`cover-text-edit-button ${editEnabled ? '' : 'is-disabled'}`}
+        disabled={!editEnabled}
+        aria-label={editEnabled ? `Edit teks ${id}` : `Isi data terkait di menu Isi untuk mengedit teks ${id}`}
+        title={editEnabled ? 'Edit tulisan ini' : 'Isi data terkait di menu Isi sebelum mengedit tulisan ini'}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.preventDefault()
