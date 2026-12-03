@@ -4938,7 +4938,7 @@
   right: -24px;
   left: -24px;
   width: auto;
-  height: 57%;
+  height: 73%;
   min-height: 0;
   flex: none;
   margin: 0;
@@ -4957,8 +4957,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    transparent 42%,
-    color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 48%) 72%,
+    transparent 44%,
+    color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 58%) 64%,
+    color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 24%) 86%,
     var(--invite-background-color, var(--invite-ink)) 100%
   );
   content: '';
