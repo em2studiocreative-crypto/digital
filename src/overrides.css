@@ -4970,7 +4970,7 @@
 }
 
 .wedding-cover.layout-half .wedding-portrait > img.wedding-couple-illustration {
-  transform: translateY(8%) scale(1.08);
+  transform: scale(1.08);
   transform-origin: center top;
 }
 
