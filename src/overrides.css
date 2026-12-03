@@ -4966,16 +4966,7 @@
 }
 
 .wedding-cover.layout-half .wedding-portrait::after {
-  position: absolute;
-  z-index: 3;
-  right: 25%;
-  bottom: 0;
-  left: 25%;
-  height: 12%;
-  border-bottom: 12px solid var(--invite-accent);
-  border-radius: 0 0 50% 50% / 0 0 80% 80%;
-  content: '';
-  pointer-events: none;
+  display: none;
 }
 
 .wedding-cover.layout-half .wedding-cover-heading,
