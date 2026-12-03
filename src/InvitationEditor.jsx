@@ -160,6 +160,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const previewDrag = useRef(null)
   const previewWasDragged = useRef(false)
   const previewPositionRef = useRef(null)
+  const transientHistoryActive = useRef(false)
   const [previewPosition, setPreviewPosition] = useState(null)
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
   const selectCoverLayout = (layout) => {
@@ -331,6 +332,31 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   useEffect(() => {
     if (panelOpen && panelContent.current) panelContent.current.scrollTop = 0
   }, [activePanel, panelOpen])
+
+  useEffect(() => {
+    const transientOpen = panelOpen || previewMode || shareOpen
+    if (transientOpen && !transientHistoryActive.current) {
+      window.history.pushState({ ...window.history.state, appScreen: 'editor', editorTransient: true }, '')
+      transientHistoryActive.current = true
+    } else if (!transientOpen && transientHistoryActive.current) {
+      transientHistoryActive.current = false
+      if (window.history.state?.editorTransient) window.history.back()
+    }
+  }, [panelOpen, previewMode, shareOpen])
+
+  useEffect(() => {
+    const closeTransientOnBack = (event) => {
+      if (!transientHistoryActive.current || event.state?.editorTransient) return
+      transientHistoryActive.current = false
+      setPanelOpen(false)
+      setPreviewMode(false)
+      setShareOpen(false)
+      setShareClosing(false)
+    }
+
+    window.addEventListener('popstate', closeTransientOnBack)
+    return () => window.removeEventListener('popstate', closeTransientOnBack)
+  }, [])
 
   useEffect(() => {
     if (previewMode) previewCanvas.current?.focus()

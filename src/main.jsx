@@ -82,6 +82,7 @@ const emptyForm = {
 function App() {
   const shareToken = new URLSearchParams(window.location.search).get('share')
   const [screen, setScreen] = useState(shareToken ? 'share-preview' : 'welcome')
+  const screenRef = useRef(screen)
   const hasNavigated = useRef(false)
   const [onboarding, setOnboarding] = useState(0)
   const [authMode, setAuthMode] = useState('login')
@@ -89,6 +90,7 @@ function App() {
   const [password, setPassword] = useState('')
   const [currentUser, setCurrentUser] = useState('')
   const [userId, setUserId] = useState(null)
+  const userIdRef = useRef(userId)
   const draftsOwnerId = useRef(null)
   const [authMessage, setAuthMessage] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
@@ -106,9 +108,47 @@ function App() {
   const [sharePreviewLoading, setSharePreviewLoading] = useState(Boolean(shareToken))
 
   const go = (next) => {
+    if (screenRef.current === next) return
     hasNavigated.current = true
+    screenRef.current = next
+    window.history.pushState({ appScreen: next }, '')
     setScreen(next)
   }
+
+  useEffect(() => {
+    const rootState = window.history.state && typeof window.history.state === 'object'
+      ? window.history.state
+      : {}
+    window.history.replaceState({ ...rootState, appScreen: screenRef.current, appRoot: true }, '')
+    window.history.pushState({ appScreen: screenRef.current, appGuard: true }, '')
+
+    const handlePopState = (event) => {
+      let previousScreen = event.state?.appScreen
+      const validScreens = ['welcome', 'login', 'home', 'editor', 'share-preview']
+      if (['home', 'editor'].includes(previousScreen) && !userIdRef.current) {
+        previousScreen = 'welcome'
+        window.history.replaceState({ ...event.state, appScreen: previousScreen }, '')
+      }
+
+      if (validScreens.includes(previousScreen) && previousScreen !== screenRef.current) {
+        hasNavigated.current = true
+        screenRef.current = previousScreen
+        setScreen(previousScreen)
+        return
+      }
+
+      if (!previousScreen || event.state?.appRoot) {
+        window.history.pushState({ appScreen: screenRef.current, appGuard: true }, '')
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    userIdRef.current = userId
+  }, [userId])
 
   useEffect(() => {
     const root = document.documentElement
@@ -388,7 +428,7 @@ function App() {
       {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} isAuthenticated={Boolean(userId)} onStart={userId ? () => go('home') : startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
       {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} onLogout={logout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />}
-      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
+      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => window.history.back()} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
       {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
     </main>
   )
