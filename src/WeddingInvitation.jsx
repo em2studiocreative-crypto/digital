@@ -121,7 +121,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const textResizeGesture = useRef(null)
   const textElementRefs = useRef(new Map())
   const coverCardRefs = useRef(new Map())
-  const [movingCoverCard, setMovingCoverCard] = useState(null)
+  const coverCardGesture = useRef(null)
   const menuGroupGesture = useRef(null)
   const menuResizeGesture = useRef(null)
   const menuWasDragged = useRef(false)
@@ -434,40 +434,53 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.stopPropagation()
     textResizeGesture.current = null
   }
-  const handleCoverPlacementClick = (event) => {
-    if (!movingCoverCard) return
-    if (event.target.closest('.cover-card-edit-controls')) return
+  const handleCoverCardMoveDown = (event, id) => {
     event.preventDefault()
     event.stopPropagation()
-    const id = movingCoverCard
     const card = coverCardRefs.current.get(id)
-    const coverBounds = event.currentTarget.getBoundingClientRect()
+    const cover = card?.closest('.wedding-cover')
     const cardBounds = card?.getBoundingClientRect()
-    if (!cardBounds || !coverBounds) {
-      setMovingCoverCard(null)
-      return
-    }
-
+    const coverBounds = cover?.getBoundingClientRect()
+    if (!cardBounds || !coverBounds) return
     const scaleX = fixedCanvas ? coverBounds.width / 390 : 1
     const scaleY = fixedCanvas ? coverBounds.height / 845 : 1
     const settings = cardSettings[id] || {}
     const currentX = settings.x || 0
     const currentY = settings.y || 0
-    const nextX = (event.clientX - (cardBounds.left + cardBounds.width / 2)) / scaleX + currentX
-    const nextY = (event.clientY - (cardBounds.top + cardBounds.height / 2)) / scaleY + currentY
-    const minX = (coverBounds.left + 12 - cardBounds.left) / scaleX + currentX
-    const maxX = (coverBounds.right - 12 - cardBounds.right) / scaleX + currentX
-    const minY = (coverBounds.top + 12 - cardBounds.top) / scaleY + currentY
-    const maxY = (coverBounds.bottom - 12 - cardBounds.bottom) / scaleY + currentY
-    const boundedX = Math.min(maxX, Math.max(minX, nextX))
-    const centered = Math.abs(boundedX * scaleX) <= 10
-    const x = centered ? 0 : boundedX
-    const y = Math.min(maxY, Math.max(minY, nextY))
-
+    coverCardGesture.current = {
+      id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scaleX,
+      scaleY,
+      x: currentX,
+      y: currentY,
+      minX: (coverBounds.left + 12 - cardBounds.left) / scaleX + currentX,
+      maxX: (coverBounds.right - 12 - cardBounds.right) / scaleX + currentX,
+      minY: (coverBounds.top + 12 - cardBounds.top) / scaleY + currentY,
+      maxY: (coverBounds.bottom - 12 - cardBounds.bottom) / scaleY + currentY,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handleCoverCardMove = (event, id) => {
+    const gesture = coverCardGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id || gesture.resizing) return
+    event.preventDefault()
+    event.stopPropagation()
+    const nextX = Math.min(gesture.maxX, Math.max(gesture.minX, gesture.x + (event.clientX - gesture.startX) / gesture.scaleX))
+    const centered = Math.abs(nextX * gesture.scaleX) <= 10
+    const x = centered ? 0 : nextX
+    const y = Math.min(gesture.maxY, Math.max(gesture.minY, gesture.y + (event.clientY - gesture.startY) / gesture.scaleY))
     if (centered) showCenterSnap()
     else clearCenterSnap()
     onUpdateCoverCardSetting?.(id, { x: Math.round(x), y: Math.round(y) })
-    setMovingCoverCard(null)
+  }
+  const handleCoverCardMoveEnd = (event, id) => {
+    if (coverCardGesture.current?.pointerId !== event.pointerId || coverCardGesture.current.id !== id || coverCardGesture.current.resizing) return
+    event.preventDefault()
+    event.stopPropagation()
+    coverCardGesture.current = null
   }
   const handleCoverCardResize = (event, id, axis, start = false) => {
     if (start) {
@@ -994,19 +1007,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     </output>
     <button
       type="button"
-      className={`cover-card-move-handle ${movingCoverCard === id ? 'is-active' : ''}`}
-      aria-label={`${movingCoverCard === id ? 'Batalkan pindah' : 'Pindahkan'} kolom ${id === 'names' ? 'nama' : 'sapaan'}`}
-      aria-pressed={movingCoverCard === id}
-      title={movingCoverCard === id ? 'Klik posisi tujuan pada sampul' : 'Pindahkan kolom'}
-      onClick={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        setMovingCoverCard((current) => current === id ? null : id)
-      }}
+      className="cover-card-move-handle"
+      aria-label={`Geser kolom ${id === 'names' ? 'nama' : 'sapaan'}`}
+      title="Geser kolom"
+      onPointerDown={(event) => handleCoverCardMoveDown(event, id)}
+      onPointerMove={(event) => handleCoverCardMove(event, id)}
+      onPointerUp={(event) => handleCoverCardMoveEnd(event, id)}
+      onPointerCancel={(event) => handleCoverCardMoveEnd(event, id)}
+      onClick={(event) => { event.preventDefault(); event.stopPropagation() }}
     >
-      {movingCoverCard === id
-        ? <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
-        : <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l2.5 2.5M12 21l-2.5-2.5M12 21l2.5 2.5M3 12l2.5-2.5M3 12l2.5 2.5" /></svg>}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5M12 21l-2.5-2.5M12 21l2.5 2.5M3 12l2.5-2.5M3 12l2.5 2.5" /></svg>
     </button>
     <span
       className="cover-card-resize-handle cover-card-width-handle"
@@ -1101,9 +1111,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
 
   const designClasses = `layout-${coverLayout} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.backgroundMotif !== 'none' && coverLayout !== 'full' ? 'has-background-motif' : ''} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
   return <section
-    className={`wedding-cover ${designClasses} ${movingCoverCard ? 'is-card-placement-active' : ''}`}
+    className={`wedding-cover ${designClasses}`}
     style={style}
-    onClickCapture={handleCoverPlacementClick}
     onContextMenu={(event) => {
       if (event.target.closest('.wedding-portrait img, .wedding-section-photo img')) event.preventDefault()
     }}

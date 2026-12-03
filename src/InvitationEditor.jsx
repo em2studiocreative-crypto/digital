@@ -757,7 +757,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         aria-label={previewMode ? 'Pratinjau undangan. Gunakan tombol Preview atau Escape untuk kembali ke editor.' : undefined}
         onClickCapture={(event) => {
           if (previewMode) return
-          if (event.target.closest('.wedding-cover.is-card-placement-active')) return
           if (selectedCoverText && selectedCoverText !== 'photo' && !event.target.closest('.cover-text-editable, .cover-card-edit-controls, .wedding-cover-menu a, .wedding-portrait, .wedding-cover-music')) {
             clearCoverSelection()
             return
@@ -927,7 +926,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
                 onChange={(event) => updateCoverCardSetting(selectedCoverCard, { opacity: Number(event.target.value) })}
               />
             </label>
-            <p>Klik ikon pindah, lalu klik posisi tujuan pada sampul. Kolom akan magnet ke garis tengah. Gunakan pegangan kanan untuk lebar dan bawah untuk tinggi.</p>
+            <p>Seret ikon empat arah pada kolom di pratinjau untuk memindahkannya. Kolom akan magnet ke garis tengah. Gunakan pegangan kanan untuk lebar dan bawah untuk tinggi.</p>
           </div>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
