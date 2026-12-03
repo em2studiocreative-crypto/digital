@@ -466,8 +466,12 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id) return
     event.preventDefault()
     event.stopPropagation()
-    const x = Math.min(gesture.maxX, Math.max(gesture.minX, gesture.x + (event.clientX - gesture.startX) / gesture.scaleX))
+    const nextX = Math.min(gesture.maxX, Math.max(gesture.minX, gesture.x + (event.clientX - gesture.startX) / gesture.scaleX))
+    const centered = Math.abs(nextX * gesture.scaleX) <= 10
+    const x = centered ? 0 : nextX
     const y = Math.min(gesture.maxY, Math.max(gesture.minY, gesture.y + (event.clientY - gesture.startY) / gesture.scaleY))
+    if (centered) showCenterSnap()
+    else clearCenterSnap()
     onUpdateCoverCardSetting?.(id, { x: Math.round(x), y: Math.round(y) })
   }
   const handleCoverCardMoveEnd = (event, id) => {
@@ -476,26 +480,28 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.stopPropagation()
     coverCardGesture.current = null
   }
-  const handleCoverCardResize = (event, id, start = false) => {
+  const handleCoverCardResize = (event, id, axis, start = false) => {
     if (start) {
       event.preventDefault()
       event.stopPropagation()
       coverCardGesture.current = {
         id,
+        axis,
         pointerId: event.pointerId,
-        startX: event.clientX,
-        scale: cardSettings[id]?.scale || 100,
+        startCoordinate: axis === 'width' ? event.clientX : event.clientY,
+        size: cardSettings[id]?.[axis] ?? cardSettings[id]?.scale ?? 100,
         resizing: true,
       }
       event.currentTarget.setPointerCapture(event.pointerId)
       return
     }
     const gesture = coverCardGesture.current
-    if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id || !gesture.resizing) return
+    if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id || gesture.axis !== axis || !gesture.resizing) return
     event.preventDefault()
     event.stopPropagation()
-    const scale = Math.min(140, Math.max(70, Math.round(gesture.scale + (event.clientX - gesture.startX) / 2)))
-    onUpdateCoverCardSetting?.(id, { scale })
+    const coordinate = axis === 'width' ? event.clientX : event.clientY
+    const value = Math.min(140, Math.max(70, Math.round(gesture.size + (coordinate - gesture.startCoordinate) / 2)))
+    onUpdateCoverCardSetting?.(id, { [axis]: value })
   }
   const handleCoverCardResizeEnd = (event, id) => {
     if (coverCardGesture.current?.pointerId !== event.pointerId || coverCardGesture.current.id !== id || !coverCardGesture.current.resizing) return
@@ -987,12 +993,16 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     return {
       '--cover-card-x': fixedCanvas ? `${x * 100 / 390}cqw` : `${x}px`,
       '--cover-card-y': fixedCanvas ? `${y * 100 / 845}cqh` : `${y}px`,
-      '--cover-card-scale': (settings.scale || 100) / 100,
+      '--cover-card-width': (settings.width ?? settings.scale ?? 100) / 100,
+      '--cover-card-height': (settings.height ?? settings.scale ?? 100) / 100,
       '--cover-card-opacity': `${settings.opacity ?? 100}%`,
-      transform: 'translate(var(--cover-card-x), var(--cover-card-y)) scale(var(--cover-card-scale))',
+      transform: 'translate(var(--cover-card-x), var(--cover-card-y))',
     }
   }
   const renderCoverCardControls = (id) => editableCover && selectedCoverCard === id && <span className="cover-card-edit-controls">
+    <output aria-live="polite">
+      {cardSettings[id]?.width ?? cardSettings[id]?.scale ?? 100}% × {cardSettings[id]?.height ?? cardSettings[id]?.scale ?? 100}%
+    </output>
     <button
       type="button"
       className="cover-card-move-handle"
@@ -1007,15 +1017,15 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l2.5 2.5M12 21l-2.5-2.5M12 21l2.5 2.5M3 12l2.5-2.5M3 12l2.5 2.5" /></svg>
     </button>
     <span
-      className="cover-card-resize-handle"
+      className="cover-card-resize-handle cover-card-width-handle"
       role="slider"
       tabIndex={0}
-      aria-label={`Ukuran kolom ${id === 'names' ? 'nama' : 'sapaan'} ${cardSettings[id]?.scale || 100}%`}
+      aria-label={`Lebar kolom ${id === 'names' ? 'nama' : 'sapaan'} ${cardSettings[id]?.width ?? cardSettings[id]?.scale ?? 100}%`}
       aria-valuemin="70"
       aria-valuemax="140"
-      aria-valuenow={cardSettings[id]?.scale || 100}
-      onPointerDown={(event) => handleCoverCardResize(event, id, true)}
-      onPointerMove={(event) => handleCoverCardResize(event, id)}
+      aria-valuenow={cardSettings[id]?.width ?? cardSettings[id]?.scale ?? 100}
+      onPointerDown={(event) => handleCoverCardResize(event, id, 'width', true)}
+      onPointerMove={(event) => handleCoverCardResize(event, id, 'width')}
       onPointerUp={(event) => handleCoverCardResizeEnd(event, id)}
       onPointerCancel={(event) => handleCoverCardResizeEnd(event, id)}
       onClick={(event) => { event.preventDefault(); event.stopPropagation() }}
@@ -1024,7 +1034,28 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         event.preventDefault()
         event.stopPropagation()
         const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 2 : -2
-        onUpdateCoverCardSetting?.(id, { scale: Math.min(140, Math.max(70, (cardSettings[id]?.scale || 100) + delta)) })
+        onUpdateCoverCardSetting?.(id, { width: Math.min(140, Math.max(70, (cardSettings[id]?.width ?? cardSettings[id]?.scale ?? 100) + delta)) })
+      }}
+    ><ResizeArrow /></span>
+    <span
+      className="cover-card-resize-handle cover-card-height-handle"
+      role="slider"
+      tabIndex={0}
+      aria-label={`Tinggi kolom ${id === 'names' ? 'nama' : 'sapaan'} ${cardSettings[id]?.height ?? cardSettings[id]?.scale ?? 100}%`}
+      aria-valuemin="70"
+      aria-valuemax="140"
+      aria-valuenow={cardSettings[id]?.height ?? cardSettings[id]?.scale ?? 100}
+      onPointerDown={(event) => handleCoverCardResize(event, id, 'height', true)}
+      onPointerMove={(event) => handleCoverCardResize(event, id, 'height')}
+      onPointerUp={(event) => handleCoverCardResizeEnd(event, id)}
+      onPointerCancel={(event) => handleCoverCardResizeEnd(event, id)}
+      onClick={(event) => { event.preventDefault(); event.stopPropagation() }}
+      onKeyDown={(event) => {
+        if (!['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown'].includes(event.key)) return
+        event.preventDefault()
+        event.stopPropagation()
+        const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 2 : -2
+        onUpdateCoverCardSetting?.(id, { height: Math.min(140, Math.max(70, (cardSettings[id]?.height ?? cardSettings[id]?.scale ?? 100) + delta)) })
       }}
     ><ResizeArrow /></span>
   </span>

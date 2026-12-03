@@ -894,14 +894,25 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           {selectedCoverCard && form.layout !== 'full' && <div className="cover-card-settings">
             <h3>{selectedCoverCard === 'names' ? 'Kolom nama, inisial, dan tanggal' : 'Kolom sapaan tamu'}</h3>
             <label>
-              <span>Ukuran kolom <output>{selectedCoverCardSettings.scale ?? 100}%</output></span>
+              <span>Lebar kolom <output>{selectedCoverCardSettings.width ?? selectedCoverCardSettings.scale ?? 100}%</output></span>
               <input
                 type="range"
                 min="70"
                 max="140"
                 step="1"
-                value={selectedCoverCardSettings.scale ?? 100}
-                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { scale: Number(event.target.value) })}
+                value={selectedCoverCardSettings.width ?? selectedCoverCardSettings.scale ?? 100}
+                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { width: Number(event.target.value) })}
+              />
+            </label>
+            <label>
+              <span>Tinggi kolom <output>{selectedCoverCardSettings.height ?? selectedCoverCardSettings.scale ?? 100}%</output></span>
+              <input
+                type="range"
+                min="70"
+                max="140"
+                step="1"
+                value={selectedCoverCardSettings.height ?? selectedCoverCardSettings.scale ?? 100}
+                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { height: Number(event.target.value) })}
               />
             </label>
             <label>
@@ -915,7 +926,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
                 onChange={(event) => updateCoverCardSetting(selectedCoverCard, { opacity: Number(event.target.value) })}
               />
             </label>
-            <p>Seret ikon empat arah pada kolom di pratinjau untuk memindahkannya.</p>
+            <p>Geser ikon empat arah untuk memindahkan kolom. Gunakan pegangan di sisi kanan untuk lebar dan di bawah untuk tinggi. Kolom akan magnet ke garis tengah.</p>
           </div>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
