@@ -4156,13 +4156,13 @@
   z-index: 2;
   top: 0;
   height: 58px;
-  left: -26%;
-  width: 26%;
-  background: linear-gradient(108deg, transparent 12%, rgba(184, 147, 91, .3) 34%, rgba(255, 255, 255, .96) 50%, rgba(212, 177, 112, .55) 66%, transparent 88%);
+  left: -34%;
+  width: 34%;
+  background: linear-gradient(108deg, transparent 8%, rgba(184, 147, 91, .62) 34%, rgba(255, 255, 255, 1) 50%, rgba(212, 177, 112, .78) 66%, transparent 92%);
   content: '';
   pointer-events: none;
   transform: translateX(0) skewX(-14deg);
-  animation: live-toolbar-shimmer 5s ease-in-out infinite;
+  animation: live-toolbar-shimmer 2.8s ease-in-out infinite;
 }
 
 .live-toolbar button {
@@ -4197,8 +4197,8 @@
 }
 
 @keyframes live-toolbar-shimmer {
-  0%, 18% { transform: translateX(0) skewX(-14deg); }
-  58%, 100% { transform: translateX(485%) skewX(-14deg); }
+  0%, 10% { transform: translateX(0) skewX(-14deg); }
+  66%, 100% { transform: translateX(365%) skewX(-14deg); }
 }
 
 .live-toolbar button.live-share-button {
@@ -4285,7 +4285,7 @@
   }
 
   .live-toolbar::after {
-    left: 36%;
+    left: 33%;
     transform: skewX(-14deg);
     animation: none;
   }
