@@ -4979,8 +4979,8 @@
 }
 
 .wedding-cover.layout-half.has-background-motif .wedding-portrait > img {
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
 }
 
 .wedding-cover.layout-half.has-background-motif .wedding-portrait::after {
@@ -4991,6 +4991,13 @@
     color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 42%) 64%,
     transparent 100%
   );
+}
+
+.wedding-cover.layout-half.has-background-motif::before {
+  -webkit-mask-image: var(--invite-motif-image), linear-gradient(180deg, transparent 0%, transparent 64%, #000 82%);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--invite-motif-image), linear-gradient(180deg, transparent 0%, transparent 64%, #000 82%);
+  mask-composite: intersect;
 }
 
 .wedding-cover.layout-half .wedding-cover-heading,
