@@ -6081,12 +6081,6 @@ button:focus-visible,
   z-index: 1;
 }
 
-.wedding-cover:not(.layout-full) .wedding-cover-names.is-card-selected,
-.wedding-cover:not(.layout-full) .wedding-cover-greeting.is-card-selected {
-  outline: 1px dashed rgba(255, 224, 160, .95);
-  outline-offset: 3px;
-}
-
 .cover-card-edit-controls {
   position: absolute;
   z-index: 9;

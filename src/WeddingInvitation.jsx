@@ -110,7 +110,7 @@ const animationParticles = Array.from({ length: 18 }, (_, index) => ({
   drift: `${((index * 31) % 100) - 50}px`,
 }))
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, allowCoverCardMove = true, fixedCanvas = false, coverTextSettings, coverCardSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateCoverCardSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, fixedCanvas = false, coverTextSettings, coverCardSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -120,8 +120,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const textGesture = useRef(null)
   const textResizeGesture = useRef(null)
   const textElementRefs = useRef(new Map())
-  const coverCardRefs = useRef(new Map())
-  const coverCardGesture = useRef(null)
   const menuGroupGesture = useRef(null)
   const menuResizeGesture = useRef(null)
   const menuWasDragged = useRef(false)
@@ -178,9 +176,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   const editableText = editableCover && onSelectCoverText && onUpdateCoverTextSetting
   const textSettings = coverTextSettings || draft?.coverTextSettings || {}
   const cardSettings = coverCardSettings || draft?.coverCardSettings || {}
-  const selectedCoverCard = ['initials', 'couple', 'date'].includes(selectedCoverText)
-    ? 'names'
-    : selectedCoverText === 'greeting' ? 'greeting' : null
   const getCanvasScale = () => {
     if (!fixedCanvas) return { x: 1, y: 1 }
     const cover = textElementRefs.current.get('couple')?.closest('.wedding-cover')
@@ -433,83 +428,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     event.preventDefault()
     event.stopPropagation()
     textResizeGesture.current = null
-  }
-  const handleCoverCardMoveDown = (event, id) => {
-    event.preventDefault()
-    event.stopPropagation()
-    const card = coverCardRefs.current.get(id)
-    const cover = card?.closest('.wedding-cover')
-    const cardBounds = card?.getBoundingClientRect()
-    const coverBounds = cover?.getBoundingClientRect()
-    if (!cardBounds || !coverBounds) return
-    const scaleX = fixedCanvas ? coverBounds.width / 390 : 1
-    const scaleY = fixedCanvas ? coverBounds.height / 845 : 1
-    const settings = cardSettings[id] || {}
-    const currentX = settings.x || 0
-    const currentY = settings.y || 0
-    coverCardGesture.current = {
-      id,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      scaleX,
-      scaleY,
-      x: currentX,
-      y: currentY,
-      minX: (coverBounds.left + 12 - cardBounds.left) / scaleX + currentX,
-      maxX: (coverBounds.right - 12 - cardBounds.right) / scaleX + currentX,
-      minY: (coverBounds.top + 12 - cardBounds.top) / scaleY + currentY,
-      maxY: (coverBounds.bottom - 12 - cardBounds.bottom) / scaleY + currentY,
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-  const handleCoverCardMove = (event, id) => {
-    const gesture = coverCardGesture.current
-    if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id || gesture.resizing) return
-    event.preventDefault()
-    event.stopPropagation()
-    const nextX = Math.min(gesture.maxX, Math.max(gesture.minX, gesture.x + (event.clientX - gesture.startX) / gesture.scaleX))
-    const centered = Math.abs(nextX * gesture.scaleX) <= 10
-    const x = centered ? 0 : nextX
-    const y = Math.min(gesture.maxY, Math.max(gesture.minY, gesture.y + (event.clientY - gesture.startY) / gesture.scaleY))
-    if (centered) showCenterSnap()
-    else clearCenterSnap()
-    onUpdateCoverCardSetting?.(id, { x: Math.round(x), y: Math.round(y) })
-  }
-  const handleCoverCardMoveEnd = (event, id) => {
-    if (coverCardGesture.current?.pointerId !== event.pointerId || coverCardGesture.current.id !== id || coverCardGesture.current.resizing) return
-    event.preventDefault()
-    event.stopPropagation()
-    coverCardGesture.current = null
-  }
-  const handleCoverCardResize = (event, id, axis, start = false) => {
-    if (start) {
-      event.preventDefault()
-      event.stopPropagation()
-      coverCardGesture.current = {
-        id,
-        axis,
-        pointerId: event.pointerId,
-        startCoordinate: axis === 'width' ? event.clientX : event.clientY,
-        size: cardSettings[id]?.[axis] ?? cardSettings[id]?.scale ?? 100,
-        resizing: true,
-      }
-      event.currentTarget.setPointerCapture(event.pointerId)
-      return
-    }
-    const gesture = coverCardGesture.current
-    if (!gesture || gesture.pointerId !== event.pointerId || gesture.id !== id || gesture.axis !== axis || !gesture.resizing) return
-    event.preventDefault()
-    event.stopPropagation()
-    const coordinate = axis === 'width' ? event.clientX : event.clientY
-    const value = Math.min(140, Math.max(70, Math.round(gesture.size + (coordinate - gesture.startCoordinate) / 2)))
-    onUpdateCoverCardSetting?.(id, { [axis]: value })
-  }
-  const handleCoverCardResizeEnd = (event, id) => {
-    if (coverCardGesture.current?.pointerId !== event.pointerId || coverCardGesture.current.id !== id || !coverCardGesture.current.resizing) return
-    event.preventDefault()
-    event.stopPropagation()
-    coverCardGesture.current = null
   }
   const handleMenuResizeDown = (event) => {
     event.preventDefault()
@@ -1059,28 +977,18 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
   </span>
   const coverDetails = <>
     <div
-      ref={(element) => {
-        if (element) coverCardRefs.current.set('names', element)
-        else coverCardRefs.current.delete('names')
-      }}
-      className={`wedding-cover-names ${editableCover && selectedCoverCard === 'names' && cardSettings.names?.enabled !== false ? 'is-card-selected' : ''}`}
+      className="wedding-cover-names"
       style={getCoverCardStyle('names')}
     >
       {renderCoverText('initials', textSettings.initials?.text ?? initials, 'wedding-cover-initials')}
       <h1>{renderCoverText('couple', textSettings.couple?.text ?? couple, 'wedding-cover-name-edit')}</h1>
       <p>{renderCoverText('date', textSettings.date?.text ?? (formatDate(draft?.eventDate) || 'Tanggal acara'))}</p>
-      {renderCoverCardControls('names')}
     </div>
     <p
-      ref={(element) => {
-        if (element) coverCardRefs.current.set('greeting', element)
-        else coverCardRefs.current.delete('greeting')
-      }}
-      className={`wedding-cover-greeting ${editableCover && selectedCoverCard === 'greeting' && cardSettings.greeting?.enabled !== false ? 'is-card-selected' : ''}`}
+      className="wedding-cover-greeting"
       style={getCoverCardStyle('greeting')}
     >
       {renderCoverText('greeting', textSettings.greeting?.text ?? getGuestGreeting(draft?.guestName, draft?.guestMessage))}
-      {renderCoverCardControls('greeting')}
     </p>
   </>
 

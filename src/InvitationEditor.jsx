@@ -243,16 +243,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       [id]: { ...current.coverTextSettings?.[id], ...changes },
     },
   }))
-  const updateCoverCardSetting = (id, changes) => setForm((current) => ({
-    ...current,
-    coverCardSettings: {
-      ...current.coverCardSettings,
-      [id]: { ...current.coverCardSettings?.[id], ...changes },
-    },
-  }))
-  const adjustCoverCardSetting = (id, property, value, delta, min, max) => {
-    updateCoverCardSetting(id, { [property]: Math.min(max, Math.max(min, value + delta)) })
-  }
   const updateCoverTextColor = (color) => setForm((current) => {
     const colorHistory = Array.isArray(current.coverColorHistory)
       ? current.coverColorHistory.filter(isHexColor)
@@ -314,10 +304,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const effectiveSelectedCoverText = selectedCoverText || 'couple'
   const selectedTextPart = coverTextParts.find((part) => part.id === effectiveSelectedCoverText) || coverTextParts[0]
   const selectedTextSettings = form.coverTextSettings?.[effectiveSelectedCoverText] || {}
-  const selectedCoverCard = ['initials', 'couple', 'date'].includes(effectiveSelectedCoverText)
-    ? 'names'
-    : effectiveSelectedCoverText === 'greeting' ? 'greeting' : null
-  const selectedCoverCardSettings = selectedCoverCard ? form.coverCardSettings?.[selectedCoverCard] || {} : {}
   const selectedTextValue = selectedTextSettings.text ?? (({
     brand: 'UNDANGAN\nPERNIKAHAN',
     initials: `${(form.groomNickname || form.groom || 'M')[0] || 'M'} & ${(form.brideNickname || form.bride || 'M')[0] || 'M'}`,
@@ -810,7 +796,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           opened={previewMode}
           fixedCanvas
           editableCover={!previewMode}
-          allowCoverCardMove={!panelOpen && !previewMode}
           coverTextSettings={form.coverTextSettings}
           coverCardSettings={form.coverCardSettings}
           selectedCoverText={selectedCoverText}
@@ -819,7 +804,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           onSelectMenuGroup={selectMenuGroup}
           onClearCoverSelection={clearCoverSelection}
           onUpdateCoverTextSetting={updateCoverTextSetting}
-          onUpdateCoverCardSetting={updateCoverCardSetting}
           onUpdateMenuGroupSetting={updateMenuGroupSetting}
           onPhotoTransform={updatePhotoTransform}
           showPinchHint={showPinchHint && !panelOpen && !previewMode}
@@ -922,61 +906,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
               </div>
             </div>}
           </div>
-          {selectedCoverCard && form.layout !== 'full' && <div className="cover-card-settings">
-            <h3>{selectedCoverCard === 'names' ? 'Kolom nama, inisial, dan tanggal' : 'Kolom sapaan tamu'}</h3>
-            <button
-              type="button"
-              className="cover-card-visibility-toggle"
-              aria-pressed={selectedCoverCardSettings.enabled !== false}
-              onClick={() => updateCoverCardSetting(selectedCoverCard, { enabled: selectedCoverCardSettings.enabled === false })}
-            >
-              Kolom di belakang tulisan: {selectedCoverCardSettings.enabled === false ? 'Nonaktif' : 'Aktif'}
-            </button>
-            {[
-              {
-                id: 'width',
-                label: 'Lebar kolom',
-                value: selectedCoverCardSettings.width ?? selectedCoverCardSettings.scale ?? 100,
-                min: 70,
-                max: 140,
-                step: 2,
-              },
-              {
-                id: 'height',
-                label: 'Tinggi kolom',
-                value: selectedCoverCardSettings.height ?? selectedCoverCardSettings.scale ?? 100,
-                min: 70,
-                max: 140,
-                step: 2,
-              },
-              {
-                id: 'opacity',
-                label: 'Opasitas latar',
-                value: selectedCoverCardSettings.opacity ?? 100,
-                min: 10,
-                max: 100,
-                step: 5,
-              },
-            ].map((control) => <div className="cover-card-setting-control" key={control.id}>
-              <span id={`cover-card-${control.id}-label`}>{control.label}</span>
-              <div className="cover-card-stepper" role="group" aria-labelledby={`cover-card-${control.id}-label`}>
-                <button
-                  type="button"
-                  aria-label={`Kurangi ${control.label.toLowerCase()}`}
-                  disabled={control.value <= control.min}
-                  onClick={() => adjustCoverCardSetting(selectedCoverCard, control.id, control.value, -control.step, control.min, control.max)}
-                >‹</button>
-                <output aria-live="polite">{control.value}%</output>
-                <button
-                  type="button"
-                  aria-label={`Tambah ${control.label.toLowerCase()}`}
-                  disabled={control.value >= control.max}
-                  onClick={() => adjustCoverCardSetting(selectedCoverCard, control.id, control.value, control.step, control.min, control.max)}
-                >›</button>
-              </div>
-            </div>)}
-            <p>Tutup popup ini untuk memindahkan kolom pada pratinjau. Gunakan panah untuk mengatur lebar, tinggi, dan opacity.</p>
-          </div>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
       </div>}
