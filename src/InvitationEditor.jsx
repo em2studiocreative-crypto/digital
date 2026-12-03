@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import WeddingInvitation from './WeddingInvitation.jsx'
 import { invitationFonts } from './lib/invitationFonts.js'
 import { backgroundMotifs } from './lib/backgroundMotifs.js'
@@ -983,7 +983,11 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
             <div className="wide-field"><Field id="address" label="Alamat lengkap" value={form.address} onChange={(value) => update('address', value)} placeholder="Jalan, nomor, kelurahan, kecamatan" multiline /></div>
           </div>
           {mapStatus && <p className="map-status" role="status">{mapStatus}</p>}
-          {VenueMapPicker && <div className="unified-map-wrap"><VenueMapPicker latitude={form.latitude} longitude={form.longitude} onPick={chooseLocation} /></div>}
+          {VenueMapPicker && <div className="unified-map-wrap">
+            <Suspense fallback={<div className="unified-map-loading" role="status">Memuat peta…</div>}>
+              <VenueMapPicker latitude={form.latitude} longitude={form.longitude} onPick={chooseLocation} />
+            </Suspense>
+          </div>}
           <button type="button" className="map-location-button" onClick={() => {
             if (!navigator.geolocation) { setMapError('Browser tidak mendukung akses lokasi.'); return }
             navigator.geolocation.getCurrentPosition(({ coords }) => chooseLocation(coords.latitude, coords.longitude), (error) => {
