@@ -92,6 +92,8 @@ function App() {
   const draftsOwnerId = useRef(null)
   const [authMessage, setAuthMessage] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
+  const [logoutBusy, setLogoutBusy] = useState(false)
+  const [logoutMessage, setLogoutMessage] = useState('')
   const [drafts, setDrafts] = useState([])
   const [draftsLoading, setDraftsLoading] = useState(false)
   const [draftsError, setDraftsError] = useState('')
@@ -164,7 +166,7 @@ function App() {
         setCurrentUser(data.session.user.user_metadata?.username || '')
         setUserId(data.session.user.id)
         setDraftsLoading(true)
-        if (!hasNavigated.current && !shareToken) setScreen('home')
+        if (!hasNavigated.current && !shareToken) setScreen('welcome')
       }
     }).catch((error) => {
       if (!active) return
@@ -210,6 +212,29 @@ function App() {
     setAuthMode('login')
     setAuthMessage('')
     go('login')
+  }
+  const logout = async () => {
+    if (!supabase) {
+      setLogoutMessage('Layanan akun belum tersedia. Coba lagi setelah aplikasi terhubung.')
+      return
+    }
+
+    setLogoutBusy(true)
+    setLogoutMessage('')
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) throw error
+      setAuthMode('login')
+      setAuthMessage('')
+      setPassword('')
+      setOnboarding(0)
+      go('welcome')
+    } catch (error) {
+      console.error('Gagal keluar dari akun:', error)
+      setLogoutMessage('Tidak dapat keluar dari akun. Periksa koneksi internet lalu coba lagi.')
+    } finally {
+      setLogoutBusy(false)
+    }
   }
   const submitAuth = async (event, mode = authMode) => {
     event.preventDefault()
@@ -276,7 +301,8 @@ function App() {
       setUserId(data.user.id)
       setDraftsLoading(true)
       setPassword('')
-      go('home')
+      setOnboarding(0)
+      go('welcome')
     } catch (error) {
       console.error('Permintaan autentikasi gagal:', error)
       setAuthMessage('Tidak dapat terhubung ke layanan akun. Periksa koneksi internet lalu coba lagi.')
@@ -358,12 +384,12 @@ function App() {
   }
   return (
     <main className={`app-shell ${screen === 'welcome' ? 'welcome-app-shell' : ''} ${screen === 'login' ? 'auth-app-shell' : ''} ${screen === 'home' ? 'home-app-shell' : ''} ${screen === 'editor' ? 'studio-app-shell' : ''} ${screen === 'share-preview' ? 'public-share-app-shell' : ''}`}>
-      {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} onStart={startApp} />}
+      {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} isAuthenticated={Boolean(userId)} onStart={userId ? () => go('home') : startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
       {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} />}
       {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => go('home')} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
       {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
-      {screen === 'home' && <BottomNav active="home" setActive={() => go('home')} />}
+      {screen === 'home' && <BottomNav active="home" setActive={() => go('home')} onLogout={logout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />}
     </main>
   )
 }
@@ -396,7 +422,7 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
   </section>
 }
 
-function Welcome({ onboarding, setOnboarding, onStart }) {
+function Welcome({ onboarding, setOnboarding, isAuthenticated, onStart }) {
   const snowflakes = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const duration = 18 + Math.random() * 10
     const glowDuration = 2.5 + Math.random() * 4
@@ -449,7 +475,7 @@ function Welcome({ onboarding, setOnboarding, onStart }) {
         </svg>
       </div>
       <div className="pager" aria-label={`Slide ${onboarding + 1} dari 3`}>{slides.map((_, index) => <button key={index} aria-label={`Buka slide ${index + 1}`} className={index === onboarding ? 'active' : ''} onClick={() => setOnboarding(index)} />)}</div>
-      <button className="primary-button glass-button" onClick={onboarding === 2 || onboarding === 0 ? onStart : () => setOnboarding(onboarding + 1)}><span>{slide.button}</span><Icon name="arrow" size={18} /></button>
+      <button className="primary-button glass-button" onClick={isAuthenticated ? onStart : onboarding === 2 || onboarding === 0 ? onStart : () => setOnboarding(onboarding + 1)}><span>{isAuthenticated ? 'BERANDA' : slide.button}</span><Icon name="arrow" size={18} /></button>
     </div>
   </section>
 }
@@ -948,6 +974,12 @@ function Payment({ duration, setDuration, status, onBack, onSubmit }) { const pr
 
 function Share({ onBack }) { return <section className="plain-screen centered-screen"><p className="eyebrow">Langkah 6 dari 6</p><div className="success-mark"><Icon name="check" size={28} /></div><p className="eyebrow">Undangan aktif</p><h1>Siap dibagikan dengan elegan.</h1><p className="muted center-copy">Link undanganmu sudah siap. Bagikan secara personal melalui WhatsApp.</p><div className="link-card"><span>undanganku.id/andi-dan-sari</span><button className="icon-button small" aria-label="Salin link"><Icon name="share" size={17} /></button></div><button className="primary-button full">Bagikan ke WhatsApp <Icon name="share" size={17} /></button><button className="text-button" onClick={onBack}>Kembali ke beranda</button></section> }
 
-function BottomNav({ active, setActive }) { return <nav className="bottom-nav home-only-nav" aria-label="Navigasi utama"><button className={active === 'home' ? 'active' : ''} onClick={() => setActive('home')}><Icon name="home" /><span>Beranda</span></button></nav> }
+function BottomNav({ active, setActive, onLogout, logoutBusy, logoutMessage }) {
+  return <nav className="bottom-nav home-only-nav" aria-label="Navigasi utama">
+    {logoutMessage && <p className="bottom-nav-error" role="alert">{logoutMessage}</p>}
+    <button type="button" className={active === 'home' ? 'active' : ''} aria-current={active === 'home' ? 'page' : undefined} onClick={() => setActive('home')}><Icon name="home" /><span>Beranda</span></button>
+    <button type="button" onClick={onLogout} disabled={logoutBusy}><Icon name="logout" /><span>{logoutBusy ? 'Keluar…' : 'Logout'}</span></button>
+  </nav>
+}
 
 createRoot(document.getElementById('root')).render(<App />)

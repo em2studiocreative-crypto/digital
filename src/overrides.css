@@ -4914,7 +4914,22 @@
 }
 
 .bottom-nav.home-only-nav {
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bottom-nav-error {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  left: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8caca;
+  border-radius: 12px;
+  background: #fff7f6;
+  color: #8b3737;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .studio-live-scroll:not(.is-full-preview) .wedding-cover {
