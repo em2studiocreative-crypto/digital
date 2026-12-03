@@ -247,6 +247,9 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       [id]: { ...current.coverCardSettings?.[id], ...changes },
     },
   }))
+  const adjustCoverCardSetting = (id, property, value, delta, min, max) => {
+    updateCoverCardSetting(id, { [property]: Math.min(max, Math.max(min, value + delta)) })
+  }
   const updateCoverTextColor = (color) => setForm((current) => {
     const colorHistory = Array.isArray(current.coverColorHistory)
       ? current.coverColorHistory.filter(isHexColor)
@@ -894,40 +897,50 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           </div>
           {selectedCoverCard && form.layout !== 'full' && <div className="cover-card-settings">
             <h3>{selectedCoverCard === 'names' ? 'Kolom nama, inisial, dan tanggal' : 'Kolom sapaan tamu'}</h3>
-            <label>
-              <span>Lebar kolom <output>{selectedCoverCardSettings.width ?? selectedCoverCardSettings.scale ?? 100}%</output></span>
-              <input
-                type="range"
-                min="70"
-                max="140"
-                step="1"
-                value={selectedCoverCardSettings.width ?? selectedCoverCardSettings.scale ?? 100}
-                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { width: Number(event.target.value) })}
-              />
-            </label>
-            <label>
-              <span>Tinggi kolom <output>{selectedCoverCardSettings.height ?? selectedCoverCardSettings.scale ?? 100}%</output></span>
-              <input
-                type="range"
-                min="70"
-                max="140"
-                step="1"
-                value={selectedCoverCardSettings.height ?? selectedCoverCardSettings.scale ?? 100}
-                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { height: Number(event.target.value) })}
-              />
-            </label>
-            <label>
-              <span>Opasitas latar <output>{selectedCoverCardSettings.opacity ?? 100}%</output></span>
-              <input
-                type="range"
-                min="10"
-                max="100"
-                step="1"
-                value={selectedCoverCardSettings.opacity ?? 100}
-                onChange={(event) => updateCoverCardSetting(selectedCoverCard, { opacity: Number(event.target.value) })}
-              />
-            </label>
-            <p>Tutup popup ini untuk memindahkan kolom pada pratinjau. Kolom akan magnet ke garis tengah. Gunakan pegangan kanan untuk lebar dan bawah untuk tinggi.</p>
+            {[
+              {
+                id: 'width',
+                label: 'Lebar kolom',
+                value: selectedCoverCardSettings.width ?? selectedCoverCardSettings.scale ?? 100,
+                min: 70,
+                max: 140,
+                step: 2,
+              },
+              {
+                id: 'height',
+                label: 'Tinggi kolom',
+                value: selectedCoverCardSettings.height ?? selectedCoverCardSettings.scale ?? 100,
+                min: 70,
+                max: 140,
+                step: 2,
+              },
+              {
+                id: 'opacity',
+                label: 'Opasitas latar',
+                value: selectedCoverCardSettings.opacity ?? 100,
+                min: 10,
+                max: 100,
+                step: 5,
+              },
+            ].map((control) => <div className="cover-card-setting-control" key={control.id}>
+              <span id={`cover-card-${control.id}-label`}>{control.label}</span>
+              <div className="cover-card-stepper" role="group" aria-labelledby={`cover-card-${control.id}-label`}>
+                <button
+                  type="button"
+                  aria-label={`Kurangi ${control.label.toLowerCase()}`}
+                  disabled={control.value <= control.min}
+                  onClick={() => adjustCoverCardSetting(selectedCoverCard, control.id, control.value, -control.step, control.min, control.max)}
+                >‹</button>
+                <output aria-live="polite">{control.value}%</output>
+                <button
+                  type="button"
+                  aria-label={`Tambah ${control.label.toLowerCase()}`}
+                  disabled={control.value >= control.max}
+                  onClick={() => adjustCoverCardSetting(selectedCoverCard, control.id, control.value, control.step, control.min, control.max)}
+                >›</button>
+              </div>
+            </div>)}
+            <p>Tutup popup ini untuk memindahkan kolom pada pratinjau. Gunakan panah untuk mengatur lebar, tinggi, dan opacity.</p>
           </div>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>

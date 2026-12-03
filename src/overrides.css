@@ -5902,27 +5902,69 @@ button:focus-visible,
   font-size: 12px;
 }
 
-.cover-card-settings label {
-  display: grid;
-  gap: 6px;
+.cover-card-setting-control {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 11px;
   font-weight: 600;
 }
 
-.cover-card-settings label > span {
+.cover-card-stepper {
   display: flex;
+  min-width: 142px;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 9px;
+}
+
+.cover-card-stepper output {
+  min-width: 44px;
+  color: #536258;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cover-card-stepper button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0 0 3px;
+  border: 1px solid #dfe5dc;
+  border-radius: 9px;
+  background: #fff;
+  color: #536b59;
+  font: 500 26px/1 'DM Sans', sans-serif;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.cover-card-stepper button:hover:not(:disabled) {
+  border-color: #b8935b;
+  background: #f5f0e5;
+}
+
+.cover-card-stepper button:active:not(:disabled) {
+  transform: scale(.94);
+}
+
+.cover-card-stepper button:disabled {
+  color: #aab2a9;
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.cover-card-stepper button:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 2px;
 }
 
 .cover-card-settings output {
   color: #788176;
   font-variant-numeric: tabular-nums;
-}
-
-.cover-card-settings input[type='range'] {
-  width: 100%;
-  accent-color: #b8935b;
 }
 
 .cover-card-settings p {
