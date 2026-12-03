@@ -6047,6 +6047,20 @@ button:focus-visible,
   padding: 6px;
 }
 
+.cover-card-move-handle.is-active {
+  border-color: #b8935b;
+  background: #b8935b;
+  color: #fffdf8;
+}
+
+.wedding-cover.is-card-placement-active {
+  cursor: crosshair;
+}
+
+.wedding-cover.is-card-placement-active :is(.wedding-portrait, .wedding-cover-menu, .wedding-cover-names, .wedding-cover-greeting) {
+  cursor: crosshair;
+}
+
 .cover-card-move-handle svg {
   width: 100%;
   height: 100%;
