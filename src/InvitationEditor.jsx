@@ -48,6 +48,8 @@ const coverTextParts = [
   { id: 'menu-doa', label: 'Menu Doa' },
 ]
 
+const isHexColor = (value) => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
+
 const menuItems = [
   { id: 'acara', label: 'Acara' },
   { id: 'keluarga', label: 'Keluarga' },
@@ -236,6 +238,22 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       [id]: { ...current.coverTextSettings?.[id], ...changes },
     },
   }))
+  const updateCoverTextColor = (color) => setForm((current) => {
+    const colorHistory = Array.isArray(current.coverColorHistory)
+      ? current.coverColorHistory.filter(isHexColor)
+      : []
+    return {
+      ...current,
+      coverTextSettings: {
+        ...current.coverTextSettings,
+        [effectiveSelectedCoverText]: { ...current.coverTextSettings?.[effectiveSelectedCoverText], color },
+      },
+      coverColorHistory: [
+        color,
+        ...colorHistory.filter((item) => item.toLowerCase() !== color.toLowerCase()),
+      ].slice(0, 8),
+    }
+  })
   const updateMenuGroupSetting = (changes) => setForm((current) => ({
     ...current,
     menuGroupSettings: { ...current.menuGroupSettings, ...changes },
@@ -825,6 +843,39 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
               {invitationFonts.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
             </select>
           </label>
+          <div className="cover-color-control">
+            <label htmlFor="cover-text-color">Warna tulisan bagian ini</label>
+            <div className="cover-color-picker-row">
+              <input
+                id="cover-text-color"
+                type="color"
+                value={isHexColor(selectedTextSettings.color) ? selectedTextSettings.color : (form.fontColor || palette.ink)}
+                aria-label={`Pilih warna tulisan ${selectedTextPart.label}`}
+                onChange={(event) => updateCoverTextColor(event.target.value)}
+              />
+              <button
+                type="button"
+                className="cover-color-theme"
+                disabled={!selectedTextSettings.color}
+                onClick={() => updateCoverTextSetting(effectiveSelectedCoverText, { color: null })}
+              >Ikuti warna tema</button>
+            </div>
+            {Array.isArray(form.coverColorHistory) && form.coverColorHistory.filter(isHexColor).length > 0 && <div className="cover-color-history">
+              <span>Riwayat warna</span>
+              <div role="group" aria-label="Warna yang pernah dipilih">
+                {form.coverColorHistory.filter(isHexColor).map((color, index) => <button
+                  key={`${color}-${index}`}
+                  type="button"
+                  className={`cover-color-history-swatch ${selectedTextSettings.color?.toLowerCase() === color.toLowerCase() ? 'active' : ''}`}
+                  style={{ '--history-color': color }}
+                  aria-label={`Gunakan warna ${color}`}
+                  aria-pressed={selectedTextSettings.color?.toLowerCase() === color.toLowerCase()}
+                  title={color}
+                  onClick={() => updateCoverTextColor(color)}
+                />)}
+              </div>
+            </div>}
+          </div>
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
       </div>}

@@ -461,6 +461,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     const textStyle = {
       ...(settings.size ? { fontSize: fixedCanvas ? `${settings.size * 100 / 845}cqh` : `${settings.size}px` } : {}),
       ...(font ? { fontFamily: font.family } : {}),
+      ...(typeof settings.color === 'string' && /^#[\da-f]{6}$/i.test(settings.color) ? { color: settings.color } : {}),
       transform: fixedCanvas ? `translate(${x * 100 / 390}cqw, ${y * 100 / 845}cqh)` : `translate(${x}px, ${y}px)`,
     }
     const selected = editableText && selectedCoverText === id

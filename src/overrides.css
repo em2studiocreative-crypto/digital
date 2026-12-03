@@ -5770,6 +5770,77 @@ button:focus-visible,
   box-shadow: 0 0 0 3px rgba(155, 171, 145, .16);
 }
 
+.cover-color-control {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  color: #3d4c40;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.cover-color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cover-color-picker-row input[type='color'] {
+  width: 48px;
+  height: 38px;
+  padding: 3px;
+  border: 1px solid #dfe5dc;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cover-color-theme {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid #dfe5dc;
+  border-radius: 9px;
+  background: #fff;
+  color: #536258;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cover-color-theme:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.cover-color-history {
+  display: grid;
+  gap: 7px;
+}
+
+.cover-color-history > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cover-color-history-swatch {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--history-color);
+  box-shadow: 0 0 0 1px #cbd4ca;
+  cursor: pointer;
+}
+
+.cover-color-history-swatch.active {
+  box-shadow: 0 0 0 2px #536b59;
+}
+
+.cover-color-history-swatch:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 3px;
+}
+
 .cover-text-field input[type='range'] {
   width: 100%;
   accent-color: #b8935b;

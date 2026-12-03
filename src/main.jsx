@@ -67,6 +67,7 @@ const emptyForm = {
   poetic: '', prayer: '', guestName: '', guestMessage: '', photo: '',
   photoZoom: 100, photoX: 50, photoY: 50,
   coverTextSettings: {},
+  coverColorHistory: [],
   menuGroupSettings: {},
   coverLayoutSettings: {},
   backgroundMotif: 'pattern-1',
