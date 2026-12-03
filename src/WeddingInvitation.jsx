@@ -478,10 +478,10 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       tabIndex={editableText && !isMenuText ? 0 : undefined}
       aria-label={editableText && !isMenuText ? `Teks ${id}` : undefined}
       onKeyDown={editableText && !isMenuText ? (event) => {
+        if (event.target !== event.currentTarget) return
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
-          if (selected) onSelectCoverText(id)
-          else onFocusCoverText?.(id)
+          if (!selected) onFocusCoverText?.(id)
         }
       } : undefined}
       onPointerDown={editableText ? (event) => handleTextPointerDown(event, id) : undefined}
@@ -495,10 +495,20 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
           textWasDragged.current = false
           return
         }
-        if (selected) onSelectCoverText(id)
-        else onFocusCoverText?.(id)
+        if (!selected) onFocusCoverText?.(id)
       } : undefined}
     >{value}{selected && <span className="cover-resize-handle"><output>{displayedSize}</output>
+      <button
+        type="button"
+        className="cover-text-edit-button"
+        aria-label={`Edit teks ${id}`}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          onSelectCoverText?.(id)
+        }}
+      >Edit teks</button>
       {!isMenuText && <button
         type="button"
         className="cover-text-move-handle"

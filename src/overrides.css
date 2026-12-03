@@ -5690,6 +5690,35 @@ button:focus-visible,
   user-select: none;
 }
 
+.cover-text-edit-button {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 224, 160, .88);
+  border-radius: 6px;
+  background: rgba(31, 48, 39, .94);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .34);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateX(-50%);
+  transition: background-color .16s ease, transform .16s ease;
+}
+
+.cover-text-edit-button:hover {
+  background: rgba(49, 70, 57, .98);
+}
+
+.cover-text-edit-button:active {
+  transform: translateX(-50%) scale(.96);
+}
+
 .cover-resize-grip {
   position: absolute;
   right: -27px;
