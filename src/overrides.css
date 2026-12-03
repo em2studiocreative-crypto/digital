@@ -3940,6 +3940,15 @@
   border-radius: 50%;
 }
 
+.wedding-cover:is(.layout-gate, .layout-circle) .wedding-portrait {
+  border-width: 4px;
+}
+
+.wedding-cover:is(.layout-gate, .layout-circle) .wedding-portrait::before {
+  inset: 8px;
+  border-width: 2px;
+}
+
 .studio-live-scroll:not(.is-full-preview) .wedding-cover.layout-circle .wedding-portrait {
   width: min(80%, 300px);
   aspect-ratio: 1;
@@ -4967,6 +4976,21 @@
   );
   content: '';
   pointer-events: none;
+}
+
+.wedding-cover.layout-half.has-background-motif .wedding-portrait > img {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%);
+}
+
+.wedding-cover.layout-half.has-background-motif .wedding-portrait::after {
+  background: linear-gradient(
+    180deg,
+    transparent 24%,
+    color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 78%) 46%,
+    color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 42%) 64%,
+    transparent 100%
+  );
 }
 
 .wedding-cover.layout-half .wedding-cover-heading,
