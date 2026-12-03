@@ -943,12 +943,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
         transform: `scale(${(draft.photoZoom || 100) / 100})`,
         transformOrigin: `${draft.photoX ?? 50}% ${draft.photoY ?? 50}%`,
       }}
-    /> : <div className="wedding-couple-illustration" role="img" aria-label="Ilustrasi pasangan pengantin">
-      <span className="portrait-caption">{renderCoverText('caption', textSettings.caption?.text ?? 'HARI BAHAGIA KAMI')}</span>
-      <i className="portrait-sun" />
-      <i className="portrait-person portrait-person-one" />
-      <i className="portrait-person portrait-person-two" />
-    </div>}
+    /> : <img className="wedding-couple-illustration" src={`${import.meta.env.BASE_URL}ilustrasi-pengantin.svg`} alt="Ilustrasi pasangan pengantin dalam busana bernuansa hijau dan emas" draggable={false} />}
     {showPinchHint && draft?.photo && <div className="photo-pinch-onboarding" role="status" aria-live="polite">
       <span className="photo-pinch-onboarding-title">Pilih foto, lalu cubit untuk zoom</span>
       <span className="photo-pinch-onboarding-gesture" aria-hidden="true">

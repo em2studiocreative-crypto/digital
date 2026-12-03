@@ -3858,8 +3858,7 @@
   pointer-events: none;
 }
 
-.wedding-portrait > img,
-.wedding-couple-illustration {
+.wedding-portrait > img {
   width: 100%;
   height: 100%;
   border-radius: inherit;
@@ -3869,74 +3868,9 @@
   object-fit: cover;
 }
 
-.wedding-couple-illustration {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--invite-accent), transparent 42%), transparent 43%),
-    linear-gradient(180deg, color-mix(in srgb, var(--invite-ink), white 9%), var(--invite-ink));
-}
-
-.portrait-caption {
-  position: absolute;
-  z-index: 1;
-  top: 15%;
-  left: 0;
-  width: 100%;
-  color: color-mix(in srgb, var(--invite-paper), transparent 25%);
-  font-size: 11px;
-  letter-spacing: .4px;
-}
-
-.portrait-sun {
-  position: absolute;
-  top: 17%;
-  left: 13%;
-  width: 74%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--invite-accent), var(--invite-ink) 58%);
-}
-
-.portrait-person {
-  position: absolute;
-  z-index: 1;
-  bottom: -4%;
-  width: 39%;
-  height: 47%;
-  border-radius: 48% 48% 0 0;
-}
-
-.portrait-person::before {
-  position: absolute;
-  top: -34%;
-  left: 28%;
-  width: 47%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #d7c2a0;
-  content: '';
-}
-
-.portrait-person-one {
-  left: 12%;
-  background: #b7c9bd;
-}
-
-.portrait-person-two {
-  right: 10%;
-  width: 44%;
-  height: 43%;
-  border-radius: 50% 50% 0 0;
-  background: #f1eee2;
-}
-
-.portrait-person-two::before {
-  top: -38%;
-  left: 24%;
-  width: 47%;
-  background: #f1eee2;
-  box-shadow: 17px -2px 0 -7px #f1eee2;
+.wedding-portrait > img.wedding-couple-illustration {
+  display: block;
+  object-position: center;
 }
 
 .wedding-portrait.layout-full {

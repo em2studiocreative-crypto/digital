@@ -37,7 +37,6 @@ const builtInSongs = [
 
 const coverTextParts = [
   { id: 'brand', label: 'Judul undangan', fallback: 'UNDANGAN\nPERNIKAHAN' },
-  { id: 'caption', label: 'Tulisan pada ilustrasi', fallback: 'HARI BAHAGIA KAMI' },
   { id: 'initials', label: 'Inisial pasangan' },
   { id: 'couple', label: 'Nama pasangan' },
   { id: 'date', label: 'Tanggal acara' },
@@ -318,7 +317,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const selectedCoverCardSettings = selectedCoverCard ? form.coverCardSettings?.[selectedCoverCard] || {} : {}
   const selectedTextValue = selectedTextSettings.text ?? (({
     brand: 'UNDANGAN\nPERNIKAHAN',
-    caption: 'HARI BAHAGIA KAMI',
     initials: `${(form.groomNickname || form.groom || 'M')[0] || 'M'} & ${(form.brideNickname || form.bride || 'M')[0] || 'M'}`,
     couple: `${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}`,
     date: form.eventDate ? new Date(`${form.eventDate}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Tanggal acara',

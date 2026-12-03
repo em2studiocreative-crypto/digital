@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 560" fill="none">
+  <defs>
+    <linearGradient id="garden" x1="30" y1="0" x2="348" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172F26"/>
+      <stop offset=".48" stop-color="#60775E"/>
+      <stop offset="1" stop-color="#243D30"/>
+    </linearGradient>
+    <radialGradient id="sunset" cx="0" cy="0" r="1" gradientTransform="matrix(0 252 -186 0 203 186)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E9D3A5" stop-opacity=".85"/>
+      <stop offset=".56" stop-color="#D2B77E" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#D2B77E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="groom-suit" x1="97" y1="280" x2="184" y2="558" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#263D32"/>
+      <stop offset="1" stop-color="#101F1A"/>
+    </linearGradient>
+    <linearGradient id="bride-dress" x1="238" y1="278" x2="306" y2="558" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6D9BB"/>
+      <stop offset="1" stop-color="#B9A77E"/>
+    </linearGradient>
+    <linearGradient id="veil" x1="255" y1="112" x2="328" y2="302" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5EBD4"/>
+      <stop offset="1" stop-color="#C9B78E"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="390" height="560" rx="22"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#garden)" d="M0 0h390v560H0z"/>
+    <path fill="url(#sunset)" d="M0 0h390v560H0z"/>
+    <path stroke="#E3C98F" stroke-opacity=".42" d="M25 0v560M365 0v560"/>
+    <path stroke="#E3C98F" stroke-opacity=".25" d="M32 0v560M358 0v560"/>
+
+    <g fill="#203B2D">
+      <path d="M0 26c40 15 58 45 67 90-29-24-50-34-67-35V26Zm0 119c44 0 76 24 97 66-37-15-65-18-97-9v-57Zm390-109c-38 17-57 46-65 91 28-25 49-35 65-37V36Zm0 120c-45-1-76 23-98 64 37-14 66-17 98-7v-57Z"/>
+      <path d="M0 240c39 3 65 21 91 59-36-8-64-4-91 12v-71Zm390-5c-40 2-67 21-92 58 37-7 65-3 92 14v-72Z"/>
+    </g>
+    <g fill="#A6B18A" fill-opacity=".72">
+      <ellipse cx="22" cy="70" rx="10" ry="28" transform="rotate(-39 22 70)"/>
+      <ellipse cx="47" cy="117" rx="9" ry="26" transform="rotate(-58 47 117)"/>
+      <ellipse cx="24" cy="191" rx="10" ry="29" transform="rotate(-35 24 191)"/>
+      <ellipse cx="367" cy="76" rx="10" ry="28" transform="rotate(39 367 76)"/>
+      <ellipse cx="343" cy="125" rx="9" ry="26" transform="rotate(58 343 125)"/>
+      <ellipse cx="368" cy="196" rx="10" ry="29" transform="rotate(35 368 196)"/>
+    </g>
+    <g fill="#E5D4A8" fill-opacity=".78">
+      <circle cx="53" cy="55" r="2"/><circle cx="336" cy="47" r="2"/>
+      <circle cx="77" cy="171" r="1.7"/><circle cx="315" cy="158" r="1.7"/>
+      <circle cx="40" cy="250" r="2"/><circle cx="350" cy="240" r="2"/>
+    </g>
+
+    <path d="M69 560c5-123 22-215 66-260 18-18 42-27 68-27 29 0 57 11 76 34 39 48 52 142 55 253H69Z" fill="url(#bride-dress)"/>
+    <path d="M211 283c15 18 31 43 47 82 20 48 33 115 38 195h-80l-16-277h11Z" fill="#F1E8D3" fill-opacity=".68"/>
+    <path d="M242 294c-12 36-18 72-18 111 0 48 13 102 37 155" stroke="#9D8557" stroke-opacity=".75" stroke-width="2"/>
+    <path d="M264 320c-9 28-13 57-12 88 1 43 11 91 30 143" stroke="#F6EDD9" stroke-opacity=".75" stroke-width="2"/>
+    <path d="M90 424c40-14 75-15 109-5m-114 29c39-11 76-12 113-3m-116 29c39-9 78-9 116-1" stroke="#A99161" stroke-opacity=".72" stroke-width="2"/>
+    <path d="m109 420 8 8-8 8-8-8 8-8Zm43-6 7 8-7 8-7-8 7-8Zm35 9 7 8-7 8-7-8 7-8Zm-57 28 7 8-7 8-7-8 7-8Zm39-2 7 8-7 8-7-8 7-8Zm-31 31 7 8-7 8-7-8 7-8Zm43-1 7 8-7 8-7-8 7-8Z" fill="#E5D4A8" fill-opacity=".8"/>
+
+    <path d="M226 112c-33 10-51 40-48 83 2 38 19 75 43 94l22-22 53 24c32-36 45-83 34-124-10-39-55-68-104-55Z" fill="url(#veil)"/>
+    <path d="M202 169c8-43 31-64 70-61 32 2 53 24 56 58-19-9-33-23-44-41-17 27-44 42-82 44Z" fill="#F5EBD4"/>
+    <path d="M208 171c-4 30 9 61 31 75 15 8 33 5 45-7 12-13 17-33 13-54-3-19-15-34-35-41-18-6-44 4-54 27Z" fill="#C98F69"/>
+    <path d="M205 176c11-18 27-27 45-29 17-2 33 4 48 17-2-29-23-49-51-48-26 1-43 21-42 60Z" fill="#F2E7D1"/>
+    <path d="M228 183c5-4 10-5 15-3m24 1c5-2 10-1 14 2" stroke="#5C4438" stroke-linecap="round" stroke-width="2"/>
+    <path d="M248 205c5 4 10 4 15 0" stroke="#874F47" stroke-linecap="round" stroke-width="2"/>
+    <path d="M240 191c-2 7-3 12-1 15m26-15c2 6 3 11 1 14" stroke="#A96D54" stroke-linecap="round" stroke-width="1.5"/>
+    <path d="M190 172c-7 30 2 68 19 89 9 12 19 20 31 25l-3-17c-19-13-29-34-29-61 0-22 8-43 22-59-18 4-31 12-40 23Zm133-10c14 40 6 87-19 118-10 12-22 21-37 27l4-20c24-20 35-49 34-82-1-19-5-35-13-49 13 0 23 2 31 6Z" fill="#E7D8B8"/>
+    <path d="M194 181c-5 27 3 60 17 79m115-91c12 33 8 73-10 101" stroke="#B49B68" stroke-opacity=".8" stroke-width="2"/>
+    <g fill="#E7D2A0">
+      <circle cx="207" cy="214" r="2.2"/><circle cx="211" cy="229" r="2.2"/><circle cx="219" cy="245" r="2.2"/>
+      <circle cx="315" cy="212" r="2.2"/><circle cx="311" cy="230" r="2.2"/><circle cx="303" cy="247" r="2.2"/>
+      <circle cx="235" cy="130" r="2"/><circle cx="252" cy="123" r="2"/><circle cx="273" cy="126" r="2"/>
+    </g>
+
+    <path d="M77 560c5-124 18-213 43-257 13-22 31-34 54-34 27 0 48 18 61 51 18 47 25 127 26 240H77Z" fill="url(#groom-suit)"/>
+    <path d="m153 270 21 21 20-21-10 90-11 119-13-119-7-90Z" fill="#E7DDC7"/>
+    <path d="m153 271 21 19 20-19-7 28-13 12-14-12-7-28Z" fill="#F4EBDD"/>
+    <path d="m168 308 6 8 6-8-6-5-6 5Zm-5 34 5 7-5 7-5-7 5-7Zm13 31 5 7-5 7-5-7 5-7Zm-12 31 5 7-5 7-5-7 5-7Zm14 34 5 7-5 7-5-7 5-7Z" fill="#D9BB7E"/>
+    <path d="M119 310c-12 44-17 95-18 151m115-150c10 48 14 99 15 151" stroke="#B8935B" stroke-opacity=".8" stroke-width="2"/>
+    <path d="M118 360c20 13 38 19 56 19 20 0 39-7 57-21M111 401c22 12 43 18 63 18 22 0 43-7 62-20M105 444c24 11 47 16 70 16 23 0 46-6 68-17" stroke="#C9A96E" stroke-opacity=".55" stroke-width="1.5"/>
+
+    <path d="M122 143c8-34 31-54 65-52 27 2 45 20 48 51 3 31-9 57-31 73-11 8-25 8-37 1-31-18-51-42-45-73Z" fill="#C98F69"/>
+    <path d="M117 149c-1-34 10-58 34-71 17-9 40-8 57 2 18 11 27 31 26 62-11-8-20-20-26-37-9 13-23 23-40 29-17 6-34 11-51 15Z" fill="#17221D"/>
+    <path d="M123 136c6-27 23-43 50-47 21-3 40 5 52 22-16-8-31-9-47-5-19 5-36 16-55 30Z" fill="#28352D"/>
+    <path d="M139 151c5-3 10-3 15 0m35-1c5-3 10-3 15 0" stroke="#563E34" stroke-linecap="round" stroke-width="2"/>
+    <path d="M165 172c6 4 12 4 18 0" stroke="#874F47" stroke-linecap="round" stroke-width="2"/>
+    <path d="M157 155c-2 7-3 11-1 14m28-14c2 7 3 11 1 14" stroke="#A96D54" stroke-linecap="round" stroke-width="1.5"/>
+
+    <path d="M26 520c42-21 77-25 108-14m122 22c40-18 76-18 110-4" stroke="#DCC38E" stroke-opacity=".65" stroke-width="1.5"/>
+    <path d="M27 534c31-13 58-17 83-12m174 3c31-12 56-13 81-6" stroke="#DCC38E" stroke-opacity=".4"/>
+    <path d="M20 19c16 0 24 9 24 25M370 19c-16 0-24 9-24 25M20 541c16 0 24-9 24-25m326 25c-16 0-24-9-24-25" stroke="#E6CE98" stroke-opacity=".85" stroke-width="1.5"/>
+    <circle cx="34" cy="44" r="3" fill="#E6CE98"/><circle cx="356" cy="44" r="3" fill="#E6CE98"/>
+    <circle cx="34" cy="516" r="3" fill="#E6CE98"/><circle cx="356" cy="516" r="3" fill="#E6CE98"/>
+  </g>
+</svg>
