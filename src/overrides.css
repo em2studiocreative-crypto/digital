@@ -6259,6 +6259,11 @@ button:focus-visible,
   z-index: 2;
 }
 
+.wedding-cover.layout-full .wedding-cover-heading > span {
+  color: #fff !important;
+  white-space: nowrap;
+}
+
 .wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide).wedding-cover-names {
   position: absolute;
   top: 9.5%;
