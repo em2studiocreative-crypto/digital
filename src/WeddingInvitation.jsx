@@ -110,7 +110,7 @@ const animationParticles = Array.from({ length: 18 }, (_, index) => ({
   drift: `${((index * 31) % 100) - 50}px`,
 }))
 
-export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, fixedCanvas = false, coverTextSettings, coverCardSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateCoverCardSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
+export default function WeddingInvitation({ couple, draft, opened, onMusicSettings, onPhotoTransform, editableCover = false, allowCoverCardMove = true, fixedCanvas = false, coverTextSettings, coverCardSettings, selectedCoverText, onSelectCoverText, onFocusCoverText, onSelectMenuGroup, onClearCoverSelection, onUpdateCoverTextSetting, onUpdateCoverCardSetting, onUpdateMenuGroupSetting, showPinchHint = false, onDismissPinchHint, rsvp, onRsvp }) {
   const musicPlayer = useRef(null)
   const sectionTrigger = useRef(null)
   const sectionBackButton = useRef(null)
@@ -1005,7 +1005,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <output aria-live="polite">
       {cardSettings[id]?.width ?? cardSettings[id]?.scale ?? 100}% × {cardSettings[id]?.height ?? cardSettings[id]?.scale ?? 100}%
     </output>
-    <button
+    {allowCoverCardMove && <button
       type="button"
       className="cover-card-move-handle"
       aria-label={`Geser kolom ${id === 'names' ? 'nama' : 'sapaan'}`}
@@ -1017,7 +1017,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       onClick={(event) => { event.preventDefault(); event.stopPropagation() }}
     >
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5M12 21l-2.5-2.5M12 21l2.5 2.5M3 12l2.5-2.5M3 12l2.5 2.5" /></svg>
-    </button>
+    </button>}
     <span
       className="cover-card-resize-handle cover-card-width-handle"
       role="slider"

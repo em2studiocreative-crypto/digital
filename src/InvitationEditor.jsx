@@ -780,6 +780,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           opened={previewMode}
           fixedCanvas
           editableCover={!previewMode}
+          allowCoverCardMove={!panelOpen && !previewMode}
           coverTextSettings={form.coverTextSettings}
           coverCardSettings={form.coverCardSettings}
           selectedCoverText={selectedCoverText}
@@ -926,7 +927,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
                 onChange={(event) => updateCoverCardSetting(selectedCoverCard, { opacity: Number(event.target.value) })}
               />
             </label>
-            <p>Seret ikon empat arah pada kolom di pratinjau untuk memindahkannya. Kolom akan magnet ke garis tengah. Gunakan pegangan kanan untuk lebar dan bawah untuk tinggi.</p>
+            <p>Tutup popup ini untuk memindahkan kolom pada pratinjau. Kolom akan magnet ke garis tengah. Gunakan pegangan kanan untuk lebar dan bawah untuk tinggi.</p>
           </div>}
           <button type="button" className="cover-text-reset" onClick={resetCoverTextStyle}>Atur ulang bagian ini</button>
         </section>
