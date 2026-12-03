@@ -4944,11 +4944,11 @@
 .wedding-cover.layout-half .wedding-portrait {
   position: absolute;
   z-index: 0;
-  top: 0;
+  top: 10%;
   right: -24px;
   left: -24px;
   width: auto;
-  height: 73%;
+  height: 49%;
   min-height: 0;
   flex: none;
   margin: 0;
@@ -4969,18 +4969,43 @@
   display: none;
 }
 
-.wedding-cover.layout-half .wedding-cover-heading,
-.wedding-cover.layout-half > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide) {
-  position: relative;
-  z-index: 2;
-}
-
 .wedding-cover.layout-half .wedding-cover-heading {
-  flex: 0 0 auto;
+  position: absolute;
+  z-index: 3;
+  top: 4%;
+  right: 0;
+  left: 0;
+  min-height: 6%;
 }
 
 .wedding-cover.layout-half .wedding-cover-names {
-  margin-top: auto;
+  position: absolute;
+  z-index: 2;
+  top: 60%;
+  right: 0;
+  left: 0;
+  margin-top: 0;
+}
+
+.wedding-cover.layout-half .wedding-cover-greeting {
+  position: absolute;
+  z-index: 2;
+  top: 79%;
+  right: 0;
+  left: 0;
+}
+
+.wedding-cover.layout-half .wedding-cover-menu {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 3%;
+  left: 0;
+  width: 100%;
+  margin-top: 0;
+}
+
+.wedding-cover.layout-half .wedding-cover-names {
   padding: clamp(8px, 1.2dvh, 12px) 12px;
   border-radius: 14px;
   background: var(--invite-paper);
