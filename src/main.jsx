@@ -390,6 +390,14 @@ function App() {
     const savedLayout = ['gate', 'full', 'half', 'circle'].includes(draft.layout) ? draft.layout : 'gate'
     const savedLayoutSettings = draft.coverLayoutSettings?.[savedLayout] || {}
     const isCurrentLayout = savedLayout === draft.layout
+    const savedBackgroundMotif = isCurrentLayout
+      ? draft.backgroundMotif
+      : savedLayoutSettings.backgroundMotif || draft.backgroundMotif
+    const backgroundMotif = typeof savedLayoutSettings.backgroundMotif === 'string'
+      ? savedLayoutSettings.backgroundMotif
+      : savedLayout === 'half' && (!savedBackgroundMotif || savedBackgroundMotif === 'pattern-1')
+        ? 'pattern-3'
+        : savedBackgroundMotif || (savedLayout === 'half' ? 'pattern-3' : 'pattern-1')
     const legacyTextSettings = Object.fromEntries(
       Object.entries(draft.coverTextSettings || {})
         .filter(([, settings]) => typeof settings?.text === 'string')
@@ -400,6 +408,7 @@ function App() {
       ...draft,
       palette: draft.palette || 'forest',
       layout: savedLayout,
+      backgroundMotif,
       coverTextSettings: isCurrentLayout
         ? draft.coverTextSettings || savedLayoutSettings.coverTextSettings || {}
         : savedLayoutSettings.coverTextSettings || legacyTextSettings,

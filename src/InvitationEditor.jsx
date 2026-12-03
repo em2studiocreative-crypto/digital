@@ -177,6 +177,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           coverTextSettings: current.coverTextSettings || {},
           coverCardSettings: current.coverCardSettings || {},
           menuGroupSettings: current.menuGroupSettings || {},
+          backgroundMotif: current.backgroundMotif || (currentLayout === 'half' ? 'pattern-3' : 'pattern-1'),
           photoTransform: {
             photoZoom: current.photoZoom ?? 100,
             photoX: current.photoX ?? 50,
@@ -186,11 +187,13 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
       }
       const nextSettings = coverLayoutSettings[layout] || {
         coverTextSettings: textContentSettings,
+        backgroundMotif: layout === 'half' ? 'pattern-3' : 'pattern-1',
       }
       return {
         ...current,
         layout,
         coverLayoutSettings,
+        backgroundMotif: nextSettings.backgroundMotif || (layout === 'half' ? 'pattern-3' : 'pattern-1'),
         coverTextSettings: nextSettings.coverTextSettings || {},
         coverCardSettings: nextSettings.coverCardSettings || {},
         menuGroupSettings: nextSettings.menuGroupSettings || {},
