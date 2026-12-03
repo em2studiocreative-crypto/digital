@@ -5066,10 +5066,6 @@
   color: var(--invite-paper);
 }
 
-.studio-live-scroll .wedding-cover.buttons-icon.layout-full .wedding-cover-menu {
-  transform: translateY(-18px);
-}
-
 .studio-live-scroll.is-full-preview .wedding-cover.layout-circle .wedding-portrait,
 .live-preview-scroll .wedding-cover.layout-circle .wedding-portrait {
   width: min(90vw, 430px);
@@ -6241,10 +6237,6 @@ button:focus-visible,
   padding: .95cqh 2.6cqw;
 }
 
-.studio-live-scroll.is-full-preview .wedding-cover.is-fixed-canvas.layout-full.buttons-icon .wedding-cover-menu {
-  transform: translateY(-2.13cqh);
-}
-
 .studio-screen.is-settings-open .studio-live-scroll.is-full-preview .wedding-cover.is-fixed-canvas {
   width: min(100%, 23.0769dvh);
   height: auto;
@@ -6255,6 +6247,47 @@ button:focus-visible,
 
 .studio-screen.is-settings-open .studio-live-scroll.is-full-preview .wedding-cover.is-fixed-canvas .wedding-cover-heading {
   min-height: clamp(34px, 7cqh, 58px);
+}
+
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide).wedding-cover-heading {
+  position: absolute;
+  top: 3.5%;
+  left: 6%;
+  width: 88%;
+  min-height: 7%;
+  flex: none;
+  z-index: 2;
+}
+
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide).wedding-cover-names {
+  position: absolute;
+  top: 9.5%;
+  left: 6%;
+  width: 88%;
+  z-index: 2;
+}
+
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide).wedding-cover-greeting {
+  position: absolute;
+  bottom: 19%;
+  left: 6%;
+  width: 88%;
+  z-index: 2;
+}
+
+.wedding-cover.layout-full > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide).wedding-cover-menu {
+  position: absolute;
+  right: 6%;
+  bottom: 7%;
+  left: 6%;
+  width: 88%;
+  margin-top: 0;
+  transform: none;
+  z-index: 2;
+}
+
+.studio-live-scroll .wedding-cover.layout-full.buttons-icon .wedding-cover-menu {
+  transform: none;
 }
 
 .wedding-cover.is-fixed-canvas .wedding-section-sheet.is-guest-preview {
