@@ -980,37 +980,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       ><ResizeArrow /></span></span>}
   </div>
 
-  const coverDetails = <>
-    <div
-      ref={(element) => {
-        if (element) coverCardRefs.current.set('names', element)
-        else coverCardRefs.current.delete('names')
-      }}
-      className={`wedding-cover-names ${editableCover && selectedCoverCard === 'names' ? 'is-card-selected' : ''}`}
-      style={getCoverCardStyle('names')}
-    >
-      {renderCoverText('initials', textSettings.initials?.text ?? initials, 'wedding-cover-initials')}
-      <h1>{renderCoverText('couple', textSettings.couple?.text ?? couple, 'wedding-cover-name-edit')}</h1>
-      <p>{renderCoverText('date', textSettings.date?.text ?? (formatDate(draft?.eventDate) || 'Tanggal acara'))}</p>
-      {renderCoverCardControls('names')}
-    </div>
-    <p
-      ref={(element) => {
-        if (element) coverCardRefs.current.set('greeting', element)
-        else coverCardRefs.current.delete('greeting')
-      }}
-      className={`wedding-cover-greeting ${editableCover && selectedCoverCard === 'greeting' ? 'is-card-selected' : ''}`}
-      style={getCoverCardStyle('greeting')}
-    >
-      {renderCoverText('greeting', textSettings.greeting?.text ?? getGuestGreeting(draft?.guestName, draft?.guestMessage))}
-      {renderCoverCardControls('greeting')}
-    </p>
-  </>
-
-  const coverContent = <>
-    {portrait}
-    {coverDetails}
-  </>
   const getCoverCardStyle = (id) => {
     const settings = cardSettings[id] || {}
     const x = settings.x || 0
@@ -1059,6 +1028,37 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       }}
     ><ResizeArrow /></span>
   </span>
+  const coverDetails = <>
+    <div
+      ref={(element) => {
+        if (element) coverCardRefs.current.set('names', element)
+        else coverCardRefs.current.delete('names')
+      }}
+      className={`wedding-cover-names ${editableCover && selectedCoverCard === 'names' ? 'is-card-selected' : ''}`}
+      style={getCoverCardStyle('names')}
+    >
+      {renderCoverText('initials', textSettings.initials?.text ?? initials, 'wedding-cover-initials')}
+      <h1>{renderCoverText('couple', textSettings.couple?.text ?? couple, 'wedding-cover-name-edit')}</h1>
+      <p>{renderCoverText('date', textSettings.date?.text ?? (formatDate(draft?.eventDate) || 'Tanggal acara'))}</p>
+      {renderCoverCardControls('names')}
+    </div>
+    <p
+      ref={(element) => {
+        if (element) coverCardRefs.current.set('greeting', element)
+        else coverCardRefs.current.delete('greeting')
+      }}
+      className={`wedding-cover-greeting ${editableCover && selectedCoverCard === 'greeting' ? 'is-card-selected' : ''}`}
+      style={getCoverCardStyle('greeting')}
+    >
+      {renderCoverText('greeting', textSettings.greeting?.text ?? getGuestGreeting(draft?.guestName, draft?.guestMessage))}
+      {renderCoverCardControls('greeting')}
+    </p>
+  </>
+
+  const coverContent = <>
+    {portrait}
+    {coverDetails}
+  </>
   const animationSymbols = { snow: '❄', petals: '✿', hearts: '♥', sparkles: '✦' }
   const coverAnimation = ['snow', 'petals', 'hearts', 'sparkles'].includes(draft?.coverAnimation) ? draft.coverAnimation : 'none'
   const animationLayer = coverAnimation !== 'none' && <div className={`wedding-cover-animation is-${coverAnimation}`} aria-hidden="true">
