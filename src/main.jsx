@@ -587,6 +587,11 @@ const homeThemes = [
   { id: 'rose', name: 'Dusty Rose', detail: 'Warna mawar yang teduh.' },
 ]
 
+const homeExamples = [
+  { id: 'dusty-rose', title: 'Cindy & Rendy', style: 'Dusty Rose', image: `${import.meta.env.BASE_URL}demo-undangan-dusty-rose.png` },
+  { id: 'botanical', title: 'Hazmi & Candra', style: 'Botanical Sage', image: `${import.meta.env.BASE_URL}demo-undangan-botanical.png` },
+]
+
 const homeSteps = [
   { title: 'Isi data', detail: 'Lengkapi nama mempelai, tanggal, dan rangkaian acara di editor.' },
   { title: 'Pilih tema', detail: 'Sesuaikan sampul, foto, warna, dan tata letak dengan ceritamu.' },
@@ -599,6 +604,9 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   const [activeDraftSlot, setActiveDraftSlot] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [accountOpen, setAccountOpen] = useState(false)
+  const [selectedExample, setSelectedExample] = useState(null)
+  const exampleHistoryActive = useRef(false)
+  const exampleCloseButton = useRef(null)
   const touchStartX = useRef(null)
   const accountRef = useRef(null)
   const displayName = username || 'Kamu'
@@ -609,6 +617,19 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
     setActiveTab(tab)
     window.scrollTo({ top: 0, behavior: 'smooth' })
     document.querySelector('.app-shell.home-app-shell')?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const openExample = (example) => {
+    window.history.pushState({ ...window.history.state, appScreen: 'home', homeExample: true }, '')
+    exampleHistoryActive.current = true
+    setSelectedExample(example)
+  }
+  const closeExample = () => {
+    if (exampleHistoryActive.current && window.history.state?.homeExample) {
+      window.history.back()
+      return
+    }
+    exampleHistoryActive.current = false
+    setSelectedExample(null)
   }
 
   useEffect(() => {
@@ -626,6 +647,31 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [accountOpen])
+
+  useEffect(() => {
+    if (!selectedExample) return undefined
+
+    const homeShell = document.querySelector('.app-shell.home-app-shell')
+    const previousOverflow = homeShell?.style.overflowY
+    if (homeShell) homeShell.style.overflowY = 'hidden'
+    exampleCloseButton.current?.focus()
+
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') closeExample()
+    }
+    const closeOnBack = (event) => {
+      if (!exampleHistoryActive.current || event.state?.homeExample) return
+      exampleHistoryActive.current = false
+      setSelectedExample(null)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    window.addEventListener('popstate', closeOnBack)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      window.removeEventListener('popstate', closeOnBack)
+      if (homeShell) homeShell.style.overflowY = previousOverflow
+    }
+  }, [selectedExample])
 
   const renderDraftContent = (draft) => {
     if (draft) return <article className="home-draft-card">
@@ -713,16 +759,15 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
           <p className="home-step-detail" aria-live="polite">{homeSteps[activeStep].detail}</p>
         </section>
 
-        <section className="home-quick-themes" aria-labelledby="home-quick-themes-title">
-          <header className="home-quick-themes-heading">
-            <div><p className="home-section-kicker"><span />Mulai dari suasana</p><h2 id="home-quick-themes-title">Inspirasi tema</h2></div>
-            <button type="button" onClick={() => selectTab('themes')}>Lihat semua <Icon name="arrow" size={13} /></button>
+        <section className="home-examples" aria-labelledby="home-examples-title">
+          <header className="home-examples-heading">
+            <div><p className="home-section-kicker"><span />Hasil karya</p><h2 id="home-examples-title">Contoh undangan</h2></div>
+            <span className="home-examples-count">{homeExamples.length} desain</span>
           </header>
-          <div className="home-quick-theme-grid">
-            {homeThemes.map((theme) => <button key={theme.id} type="button" className="home-quick-theme" onClick={() => onCreate(theme.id)} disabled={!canCreate}>
-              <InvitationThumbnail draft={{ palette: theme.id, groomNickname: 'Nama', brideNickname: 'Pasangan' }} className={`home-quick-theme-thumbnail theme-${theme.id}`} />
-              <span className="home-quick-theme-copy"><strong>{theme.name}</strong><small>{theme.detail}</small></span>
-              <Icon name="chevron" size={15} />
+          <div className="home-example-grid">
+            {homeExamples.map((example) => <button key={example.id} type="button" className="home-example-card" onClick={() => openExample(example)} aria-label={`Lihat contoh undangan ${example.title}`}>
+              <span className="home-example-image"><img src={example.image} alt="" loading="lazy" /></span>
+              <span className="home-example-copy"><strong>{example.title}</strong><small>{example.style}</small></span>
             </button>)}
           </div>
         </section>
@@ -751,6 +796,15 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
         </article>)}</div>
       </section>}
     </div>
+    {selectedExample && <div className="home-example-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) closeExample() }}>
+      <section className="home-example-dialog" role="dialog" aria-modal="true" aria-labelledby="home-example-dialog-title">
+        <header className="home-example-dialog-header">
+          <div><p className="home-section-kicker"><span />Contoh hasil undangan</p><h2 id="home-example-dialog-title">{selectedExample.title}</h2><p>{selectedExample.style}</p></div>
+          <button ref={exampleCloseButton} type="button" className="home-example-close" onClick={closeExample} aria-label="Tutup contoh undangan"><Icon name="close" size={20} /></button>
+        </header>
+        <img className="home-example-full-image" src={selectedExample.image} alt={`Contoh tampilan undangan ${selectedExample.title}`} />
+      </section>
+    </div>}
     <BottomNav active={activeTab} setActive={selectTab} onLogout={onLogout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />
   </section>
 }
