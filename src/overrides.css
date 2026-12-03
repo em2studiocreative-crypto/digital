@@ -4961,12 +4961,21 @@
 .wedding-cover.layout-half .wedding-portrait::before {
   inset: 0;
   border: 0;
-  border-bottom: 4px solid var(--invite-accent);
+  border-bottom: 7px solid var(--invite-accent);
   border-radius: inherit;
 }
 
 .wedding-cover.layout-half .wedding-portrait::after {
-  display: none;
+  position: absolute;
+  z-index: 3;
+  right: 25%;
+  bottom: 0;
+  left: 25%;
+  height: 12%;
+  border-bottom: 12px solid var(--invite-accent);
+  border-radius: 0 0 50% 50% / 0 0 80% 80%;
+  content: '';
+  pointer-events: none;
 }
 
 .wedding-cover.layout-half .wedding-cover-heading,
