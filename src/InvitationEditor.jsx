@@ -146,7 +146,7 @@ function Field({ id, label, value, onChange, type = 'text', placeholder, require
   </label>
 }
 
-export default function InvitationEditor({ form, setForm, onBack, onSave, onCreateSharePreview, onLoadMusicLibrary, Icon, VenueMapPicker }) {
+export default function InvitationEditor({ form, setForm, onBack, showExitConfirmation, onCancelExit, onConfirmExit, onSave, onCreateSharePreview, onLoadMusicLibrary, Icon, VenueMapPicker }) {
   const [activePanel, setActivePanel] = useState('photo')
   const [panelOpen, setPanelOpen] = useState(false)
   const [previewMode, setPreviewMode] = useState(false)
@@ -176,6 +176,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const audioInput = useRef(null)
   const musicPreviewPlayer = useRef(null)
   const panelContent = useRef(null)
+  const exitCancelButton = useRef(null)
   const previewCanvas = useRef(null)
   const toolRail = useRef(null)
   const previewButton = useRef(null)
@@ -319,12 +320,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   }
   const updateCoverTextValue = (value) => {
     updateCoverTextSetting(effectiveSelectedCoverText, { text: value })
-    if (effectiveSelectedCoverText === 'couple') {
-      const [groomNickname, brideNickname] = value.split('&').map((name) => name.trim())
-      if (groomNickname && brideNickname) {
-        setForm((current) => ({ ...current, groomNickname, brideNickname }))
-      }
-    }
   }
   const resetCoverTextStyle = () => setForm((current) => {
     const coverTextSettings = { ...current.coverTextSettings }
@@ -332,7 +327,6 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     return {
       ...current,
       coverTextSettings,
-      ...(effectiveSelectedCoverText.startsWith('menu-') ? { menuGroupSettings: {} } : {}),
     }
   })
   const palette = palettes.find((item) => item.id === form.palette) || palettes[0]
@@ -523,7 +517,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     const date = form.eventDate
       ? new Date(`${form.eventDate}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : 'tanggal acara'
-    return `Kepada Yth. ${guestName?.trim() || 'Bapak/Ibu/Saudara/i'}\n\nKami mengundang Anda untuk hadir di pernikahan kami, ${form.brideNickname || form.bride || 'Nama Wanita'} & ${form.groomNickname || form.groom || 'Nama Pria'}, pada ${date}.\n\nBuka undangan melalui tautan berikut:\n${link}\n\nTerima kasih.`
+    return `Kepada Yth. ${guestName?.trim() || 'Bapak/Ibu/Saudara/i'}\n\nKami mengundang Anda untuk hadir di pernikahan kami, ${form.groomNickname || form.groom || 'Nama Pria'} & ${form.brideNickname || form.bride || 'Nama Wanita'}, pada ${date}.\n\nBuka undangan melalui tautan berikut:\n${link}\n\nTerima kasih.`
   }
   const openShare = async () => {
     if (shareBusy || saving) return
@@ -593,6 +587,15 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [shareOpen, closeShare])
+  useEffect(() => {
+    if (!showExitConfirmation) return undefined
+    exitCancelButton.current?.focus()
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') onCancelExit()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [showExitConfirmation, onCancelExit])
   const shareToWhatsApp = async () => {
     if (shareBusy) return
     setShareError('')
@@ -801,7 +804,21 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   return <section className={`studio-screen ${panelOpen ? 'is-settings-open' : ''} ${previewMode ? 'is-preview-mode' : ''}`} style={{ '--invite-paper': palette.paper, '--invite-ink': palette.ink, '--invite-accent': palette.accent, '--invite-font-color': form.fontColor || palette.ink, '--share-theme-color': backgroundMotifActive && form.backgroundColor ? form.backgroundColor : palette.ink }}>
     <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handlePhoto} />
     <div className="studio-canvas">
-      <button type="button" className="studio-back-button" onClick={onBack} disabled={saving} aria-label="Kembali ke beranda"><Icon name="back" size={19} /></button>
+      <button type="button" className="studio-back-button" onClick={() => {
+        if (shareOpen) {
+          closeShare()
+          return
+        }
+        if (previewMode) {
+          setPreviewMode(false)
+          return
+        }
+        if (panelOpen) {
+          setPanelOpen(false)
+          return
+        }
+        onBack()
+      }} disabled={saving} aria-label="Kembali ke beranda"><Icon name="back" size={19} /></button>
       <div
         ref={previewCanvas}
         className="live-scroll studio-live-scroll is-full-preview"
@@ -949,7 +966,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
 
       {activePanel === 'data' && <div className="unified-panel" role="tabpanel">
         <section className="unified-section">
-          <header><span>01</span><div><h2>Nama pasangan</h2><p>Nama yang akan tampil di undangan.</p></div></header>
+          <header><span>01</span><div><h2>Nama pasangan</h2><p>Sampul memakai nama panggilan jika diisi; jika kosong, nama lengkap yang ditampilkan.</p></div></header>
           <div className="unified-fields two">
             <Field id="groom-nickname" label="Nama panggilan pria" value={form.groomNickname} onChange={(value) => update('groomNickname', value)} placeholder="Contoh: Dimas" />
             <Field id="bride-nickname" label="Nama panggilan wanita" value={form.brideNickname} onChange={(value) => update('brideNickname', value)} placeholder="Contoh: Laras" />
@@ -1227,6 +1244,17 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <div className="studio-share-actions">
           <button type="button" className="unified-secondary-button" onClick={copyShareLink} disabled={!shareLinkBase || shareBusy}>Salin tautan</button>
           <button type="button" className="unified-primary-button" onClick={shareToWhatsApp} disabled={!shareLinkBase || shareBusy}>{shareBusy ? 'Menyiapkan…' : sharePhotoFile ? 'Bagikan foto + link' : 'Bagikan ke WhatsApp'}</button>
+        </div>
+      </section>
+    </div>}
+    {showExitConfirmation && <div className="editor-exit-overlay" role="presentation">
+      <section className="editor-exit-dialog" role="alertdialog" aria-modal="true" aria-labelledby="editor-exit-title" aria-describedby="editor-exit-description">
+        <p className="eyebrow">Perubahan belum disimpan</p>
+        <h2 id="editor-exit-title">Keluar dari editor?</h2>
+        <p id="editor-exit-description">Perubahan terakhir akan hilang jika kamu keluar sekarang.</p>
+        <div className="editor-exit-actions">
+          <button ref={exitCancelButton} type="button" className="unified-secondary-button" onClick={onCancelExit}>Tetap edit</button>
+          <button type="button" className="unified-primary-button" onClick={onConfirmExit}>Keluar tanpa menyimpan</button>
         </div>
       </section>
     </div>}

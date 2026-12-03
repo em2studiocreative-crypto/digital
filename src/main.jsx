@@ -79,6 +79,11 @@ const emptyForm = {
   music: 'none', musicName: '', musicData: '', musicTrackId: '',
 }
 
+const stableStringify = (value) => JSON.stringify(value, (key, item) => {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return item
+  return Object.fromEntries(Object.entries(item).sort(([first], [second]) => first.localeCompare(second)))
+})
+
 function App() {
   const shareToken = new URLSearchParams(window.location.search).get('share')
   const [screen, setScreen] = useState(shareToken ? 'share-preview' : 'welcome')
@@ -103,9 +108,29 @@ function App() {
   const [editingDraftId, setEditingDraftId] = useState(null)
   const [draftLimitMessage, setDraftLimitMessage] = useState('')
   const [form, setForm] = useState({ ...emptyForm })
+  const formRef = useRef(form)
+  const savedFormSignature = useRef(stableStringify(emptyForm))
+  const allowEditorExit = useRef(false)
+  const [editorExitConfirmation, setEditorExitConfirmation] = useState(false)
   const [sharedInvitation, setSharedInvitation] = useState(null)
   const [sharePreviewError, setSharePreviewError] = useState('')
   const [sharePreviewLoading, setSharePreviewLoading] = useState(Boolean(shareToken))
+  formRef.current = form
+
+  const hasUnsavedEditorChanges = () => stableStringify(formRef.current) !== savedFormSignature.current
+  const requestEditorExit = () => {
+    if (hasUnsavedEditorChanges()) {
+      setEditorExitConfirmation(true)
+      return
+    }
+    window.history.back()
+  }
+  const cancelEditorExit = () => setEditorExitConfirmation(false)
+  const confirmEditorExit = () => {
+    setEditorExitConfirmation(false)
+    allowEditorExit.current = true
+    window.history.back()
+  }
 
   const go = (next) => {
     if (screenRef.current === next) return
@@ -130,6 +155,16 @@ function App() {
         window.history.replaceState({ ...event.state, appScreen: previousScreen }, '')
       }
 
+      if (screenRef.current === 'editor' && previousScreen !== 'editor') {
+        if (allowEditorExit.current) {
+          allowEditorExit.current = false
+        } else if (hasUnsavedEditorChanges()) {
+          window.history.pushState({ appScreen: 'editor', appGuard: true }, '')
+          setEditorExitConfirmation(true)
+          return
+        }
+      }
+
       if (validScreens.includes(previousScreen) && previousScreen !== screenRef.current) {
         hasNavigated.current = true
         screenRef.current = previousScreen
@@ -145,6 +180,17 @@ function App() {
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
+
+  useEffect(() => {
+    if (screen !== 'editor') return undefined
+    const warnBeforeUnload = (event) => {
+      if (!hasUnsavedEditorChanges()) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warnBeforeUnload)
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload)
+  }, [screen])
 
   useEffect(() => {
     userIdRef.current = userId
@@ -362,7 +408,10 @@ function App() {
     setDraftLimitMessage('')
     setEditingDraftId(null)
     const paletteColors = { forest: '#263c30', ivory: '#544b3e', sage: '#3e5a48', rose: '#694d52' }
-    setForm({ ...emptyForm, palette, fontColor: paletteColors[palette] || emptyForm.fontColor })
+    const nextForm = { ...emptyForm, palette, fontColor: paletteColors[palette] || emptyForm.fontColor }
+    savedFormSignature.current = stableStringify(nextForm)
+    setEditorExitConfirmation(false)
+    setForm(nextForm)
     go('editor')
   }
   const saveDraft = async () => {
@@ -374,6 +423,7 @@ function App() {
       throw new Error('Sesi Supabase tidak ditemukan. Masuk kembali sebelum menyimpan rancangan.')
     }
     const next = await saveInvitationDraft(supabase, userId, editingDraftId, form)
+    savedFormSignature.current = stableStringify({ ...form, musicWasSharedToLibrary: next.musicWasSharedToLibrary })
     setDrafts((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 2))
     setForm((current) => ({ ...current, musicWasSharedToLibrary: next.musicWasSharedToLibrary }))
     setEditingDraftId(next.id)
@@ -403,7 +453,7 @@ function App() {
         .filter(([, settings]) => typeof settings?.text === 'string')
         .map(([id, settings]) => [id, { text: settings.text }]),
     )
-    setForm({
+    const nextForm = {
       ...emptyForm,
       ...draft,
       palette: draft.palette || 'forest',
@@ -427,7 +477,10 @@ function App() {
       photoY: isCurrentLayout
         ? draft.photoY ?? savedLayoutSettings.photoTransform?.photoY ?? 50
         : savedLayoutSettings.photoTransform?.photoY ?? 50,
-    })
+    }
+    savedFormSignature.current = stableStringify(nextForm)
+    setEditorExitConfirmation(false)
+    setForm(nextForm)
     setEditingDraftId(draft.id)
     setDraftLimitMessage('')
     go('editor')
@@ -437,7 +490,7 @@ function App() {
       {screen === 'welcome' && <Welcome onboarding={onboarding} setOnboarding={setOnboarding} isAuthenticated={Boolean(userId)} onStart={userId ? () => go('home') : startApp} />}
       {screen === 'login' && <AuthScreen mode={authMode} setMode={(mode) => { setAuthMode(mode); setAuthMessage(''); setPassword('') }} username={username} setUsername={setUsername} password={password} setPassword={setPassword} message={authMessage} busy={authBusy} onSubmit={submitAuth} />}
       {screen === 'home' && <Home drafts={drafts} username={currentUser} onCreate={createDraft} onOpen={(draft) => openDraft(draft)} draftLimitMessage={draftLimitMessage} draftsLoading={draftsLoading} draftsError={draftsError} onRetryDrafts={() => setDraftLoadVersion((version) => version + 1)} onLogout={logout} logoutBusy={logoutBusy} logoutMessage={logoutMessage} />}
-      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={() => window.history.back()} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
+      {screen === 'editor' && <Suspense fallback={<div className="wedding-loading" role="status">Memuat editor undangan…</div>}><InvitationEditor form={form} setForm={setForm} onBack={requestEditorExit} showExitConfirmation={editorExitConfirmation} onCancelExit={cancelEditorExit} onConfirmExit={confirmEditorExit} onSave={saveDraft} onCreateSharePreview={createSharePreview} onLoadMusicLibrary={() => fetchMusicLibrary(supabase)} Icon={Icon} VenueMapPicker={VenueMapPicker} /></Suspense>}
       {screen === 'share-preview' && <PublicSharePreview invitation={sharedInvitation} guestName={new URLSearchParams(window.location.search).get('to')} loading={sharePreviewLoading} error={sharePreviewError} />}
     </main>
   )
@@ -453,7 +506,7 @@ function PublicSharePreview({ invitation, guestName, loading, error }) {
   const shareThemeColor = hasMotifBackground
     ? draft.backgroundColor || shareThemeColors[draft.palette] || shareThemeColors.forest
     : shareThemeColors[draft.palette] || shareThemeColors.forest
-  const couple = `${draft.brideNickname || draft.bride || 'Nama wanita'} & ${draft.groomNickname || draft.groom || 'Nama pria'}`
+  const couple = `${draft.groomNickname || draft.groom || 'Nama pria'} & ${draft.brideNickname || draft.bride || 'Nama wanita'}`
   return <section
     className={`public-invitation-page ${hasMotifBackground ? 'has-motif-background' : ''}`}
     style={hasMotifBackground ? { '--share-theme-color': shareThemeColor } : undefined}

@@ -4256,6 +4256,50 @@
   width: 100%;
 }
 
+.editor-exit-overlay {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(20, 32, 25, .68);
+}
+
+.editor-exit-dialog {
+  width: min(100%, 420px);
+  padding: 22px;
+  border: 1px solid rgba(184, 147, 91, .42);
+  border-radius: 16px;
+  background: #f7f5ef;
+  color: #263c30;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+}
+
+.editor-exit-dialog h2 {
+  margin: 8px 0;
+  font: 600 25px/1.1 'Cormorant Garamond', Georgia, serif;
+}
+
+.editor-exit-dialog > p:not(.eyebrow) {
+  margin: 0;
+  color: #68796e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.editor-exit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.editor-exit-actions button {
+  min-height: 42px;
+}
+
 @media (max-height: 700px) {
   .live-scroll {
     height: calc(100dvh - 78px - env(safe-area-inset-bottom));
