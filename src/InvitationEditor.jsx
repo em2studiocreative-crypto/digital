@@ -897,6 +897,14 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
           </div>
           {selectedCoverCard && form.layout !== 'full' && <div className="cover-card-settings">
             <h3>{selectedCoverCard === 'names' ? 'Kolom nama, inisial, dan tanggal' : 'Kolom sapaan tamu'}</h3>
+            <button
+              type="button"
+              className="cover-card-visibility-toggle"
+              aria-pressed={selectedCoverCardSettings.enabled !== false}
+              onClick={() => updateCoverCardSetting(selectedCoverCard, { enabled: selectedCoverCardSettings.enabled === false })}
+            >
+              Kolom di belakang tulisan: {selectedCoverCardSettings.enabled === false ? 'Nonaktif' : 'Aktif'}
+            </button>
             {[
               {
                 id: 'width',

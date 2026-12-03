@@ -5904,6 +5904,31 @@ button:focus-visible,
   font-size: 12px;
 }
 
+.cover-card-visibility-toggle {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid #dfe5dc;
+  border-radius: 9px;
+  background: #fff;
+  color: #536258;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cover-card-visibility-toggle[aria-pressed="true"] {
+  border-color: color-mix(in srgb, #b8935b, white 42%);
+  background: #f5f0e5;
+  color: #3d4c40;
+}
+
+.cover-card-visibility-toggle:focus-visible {
+  outline: 2px solid #b8935b;
+  outline-offset: 2px;
+}
+
 .cover-card-setting-control {
   display: flex;
   min-height: 38px;
@@ -5991,6 +6016,7 @@ button:focus-visible,
   inset: 0;
   border-radius: inherit;
   background: color-mix(in srgb, var(--invite-paper), transparent calc(100% - var(--cover-card-opacity, 100%)));
+  opacity: var(--cover-card-background-opacity, 1);
   content: '';
   pointer-events: none;
   transform: scaleX(var(--cover-card-width, 1)) scaleY(var(--cover-card-height, 1));
