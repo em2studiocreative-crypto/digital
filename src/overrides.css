@@ -4968,7 +4968,19 @@
 }
 
 .wedding-cover.layout-half .wedding-portrait::after {
-  display: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: block;
+  height: 40%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--invite-ink), transparent 12%) 0%,
+    color-mix(in srgb, var(--invite-ink), transparent 42%) 58%,
+    transparent 100%
+  );
+  content: '';
+  pointer-events: none;
 }
 
 .wedding-cover.layout-half .wedding-portrait > img.wedding-couple-illustration {
