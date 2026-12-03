@@ -56,6 +56,29 @@ const menuItems = [
   { id: 'doa', label: 'Doa' },
 ]
 
+const coverTextSources = {
+  groom: ['initials', 'couple'],
+  groomNickname: ['initials', 'couple'],
+  bride: ['initials', 'couple'],
+  brideNickname: ['initials', 'couple'],
+  eventDate: ['date'],
+  guestName: ['greeting'],
+  guestMessage: ['greeting'],
+}
+
+const removeCoverTextOverrides = (settings, textIds) => {
+  const next = { ...settings }
+  textIds.forEach((id) => {
+    const textSettings = next[id]
+    if (!textSettings || typeof textSettings !== 'object' || !Object.prototype.hasOwnProperty.call(textSettings, 'text')) return
+    const styleSettings = { ...textSettings }
+    delete styleSettings.text
+    if (Object.keys(styleSettings).length) next[id] = styleSettings
+    else delete next[id]
+  })
+  return next
+}
+
 const orderedMenu = (order) => {
   const ids = Array.isArray(order) ? order : menuItems.map((item) => item.id)
   return [...ids.filter((id) => menuItems.some((item) => item.id === id)), ...menuItems.map((item) => item.id).filter((id) => !ids.includes(id))]
@@ -161,7 +184,21 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
   const previewPositionRef = useRef(null)
   const transientHistoryActive = useRef(false)
   const [previewPosition, setPreviewPosition] = useState(null)
-  const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const update = (key, value) => setForm((current) => {
+    const textIds = coverTextSources[key]
+    if (!textIds) return { ...current, [key]: value }
+    return {
+      ...current,
+      [key]: value,
+      coverTextSettings: removeCoverTextOverrides(current.coverTextSettings, textIds),
+      coverLayoutSettings: Object.fromEntries(Object.entries(current.coverLayoutSettings || {}).map(([layout, settings]) => [
+        layout,
+        settings?.coverTextSettings
+          ? { ...settings, coverTextSettings: removeCoverTextOverrides(settings.coverTextSettings, textIds) }
+          : settings,
+      ])),
+    }
+  })
   const selectCoverLayout = (layout) => {
     setForm((current) => {
       if (current.layout === layout) return current
