@@ -318,7 +318,24 @@ function App() {
   }
   const openDraft = (draft) => {
     setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
-    setForm({ ...emptyForm, ...draft, palette: draft.palette || 'forest', layout: draft.layout || 'gate' })
+    const savedLayout = ['gate', 'full', 'circle'].includes(draft.layout) ? draft.layout : 'gate'
+    const savedLayoutSettings = draft.coverLayoutSettings?.[savedLayout] || {}
+    const legacyTextSettings = Object.fromEntries(
+      Object.entries(draft.coverTextSettings || {})
+        .filter(([, settings]) => typeof settings?.text === 'string')
+        .map(([id, settings]) => [id, { text: settings.text }]),
+    )
+    setForm({
+      ...emptyForm,
+      ...draft,
+      palette: draft.palette || 'forest',
+      layout: savedLayout,
+      coverTextSettings: savedLayoutSettings.coverTextSettings || (savedLayout !== draft.layout ? legacyTextSettings : draft.coverTextSettings),
+      menuGroupSettings: savedLayoutSettings.menuGroupSettings || (savedLayout !== draft.layout ? {} : draft.menuGroupSettings),
+      photoZoom: savedLayoutSettings.photoTransform?.photoZoom ?? (savedLayout !== draft.layout ? 100 : draft.photoZoom ?? 100),
+      photoX: savedLayoutSettings.photoTransform?.photoX ?? (savedLayout !== draft.layout ? 50 : draft.photoX ?? 50),
+      photoY: savedLayoutSettings.photoTransform?.photoY ?? (savedLayout !== draft.layout ? 50 : draft.photoY ?? 50),
+    })
     setEditingDraftId(draft.id)
     setDraftLimitMessage('')
     go('editor')

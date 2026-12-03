@@ -95,30 +95,6 @@ function WeddingMapIllustration({ label }) {
   </div>
 }
 
-function CoverOrnamentalFrame({ variant }) {
-  return <svg className={`cover-ornamental-frame is-${variant}`} viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
-    {variant === 'frame' ? <>
-      <ellipse cx="200" cy="250" rx="180" ry="232" />
-      <ellipse cx="200" cy="250" rx="172" ry="224" />
-      <path d="M200 18c-8 12-8 22 0 32 8-10 8-20 0-32Zm0 464c-8 12-8 22 0 32 8-10 8-20 0-32ZM20 250c12-8 22-8 32 0-10 8-20 8-32 0Zm328 0c12-8 22-8 32 0-10 8-20 8-32 0Z" />
-      <path d="M168 42c-21-20-45-17-58 1 18-5 32 0 39 14-18-8-34-4-42 10 20-5 34 1 41 16m104-41c21-20 45-17 58 1-18-5-32 0-39 14 18-8 34-4 42 10-20-5-34 1-41 16M168 458c-21 20-45 17-58-1 18 5 32 0 39-14-18 8-34 4-42-10 20 5 34-1 41-16m104 41c21 20 45 17 58-1-18 5-32 0-39-14 18 8 34 4 42 10-20 5-34-1-41-16" />
-      <path d="M34 218c-17-16-16-36 1-48-4 17 1 28 15 34-9-15-5-29 9-36-5 17 0 29 14 36m293 14c17-16 16-36-1-48 4 17-1 28-15 34 9-15 5-29-9-36 5 17 0 29-14 36M34 282c-17 16-16 36 1 48-4-17 1-28 15-34-9 15-5 29 9 36-5-17 0-29 14-36m293-14c17 16 16 36-1 48 4-17-1-28-15-34 9 15 5 29-9 36 5-17 0-29-14-36" />
-    </> : variant === 'landscape' ? <>
-      <path d="M44 470V190a156 156 0 0 1 312 0v280H44Z" />
-      <path d="M54 460V190a146 146 0 0 1 292 0v270H54Z" />
-      <path d="M200 24c-10 14-10 25 0 36 10-11 10-22 0-36Zm0 452c-10 0-10 11 0 25 10-14 10-25 0-25ZM44 195c-14-10-25-10-36 0 11 10 22 10 36 0Zm312 0c14-10 25-10 36 0-11 10-22 10-36 0Z" />
-      <path d="M170 58c-20-20-42-18-54 1 18-4 30 1 37 15-17-8-31-4-39 10 18-5 31 1 39 15m94-41c20-20 42-18 54 1-18-4-30 1-37 15 17-8 31-4 39 10-18-5-31 1-39 15" />
-      <path d="M56 228c-19-13-20-30-6-44-2 15 3 24 16 29-10-14-8-27 4-35-5 16-1 27 12 33m262 17c19-13 20-30 6-44 2 15-3 24-16 29 10-14 8-27-4-35 5 16 1 27-12 33" />
-    </> : <>
-      <rect x="44" y="32" width="312" height="436" rx="26" />
-      <rect x="54" y="42" width="292" height="416" rx="20" />
-      <path d="M60 72c20 0 31 11 37 30m243-30c-20 0-31 11-37 30M60 428c20 0 31-11 37-30m243 30c-20 0-31-11-37-30" />
-      <path d="M98 54c-15-13-31-10-39 4 13-3 22 1 27 11-12-5-23-2-28 8 13-3 23 1 28 12m228-35c15-13 31-10 39 4-13-3-22 1-27 11 12-5 23-2 28 8-13-3-23 1-28 12M98 446c-15 13-31 10-39-4 13 3 22-1 27-11-12 5-23 2-28-8 13 3 23-1 28-12m228 35c15 13 31 10 39-4-13 3-22-1-27-11 12 5 23 2 28-8-13 3-23-1-28-12" />
-      <path d="M200 32v26m0 384v26M44 250H24m352 0h-20" />
-    </>}
-  </svg>
-}
-
 function ResizeArrow() {
   return <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M4 4 12 12M6 12h6V6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -865,8 +841,9 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     <button type="button" className="wedding-sheet-back" ref={sectionBackButton} onClick={closeSection}>Kembali</button>
   </section>
 
+  const coverLayout = ['gate', 'full', 'circle'].includes(draft?.layout) ? draft.layout : 'gate'
   const portrait = <div
-    className={`wedding-portrait ${draft?.layout === 'circle' ? 'portrait-circle' : ''} ${draft?.layout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${editableCover && onPhotoTransform ? 'is-editable' : ''} ${editableCover && selectedCoverText === 'photo' ? 'is-selected' : ''}`}
+    className={`wedding-portrait ${coverLayout === 'circle' ? 'portrait-circle' : ''} ${coverLayout === 'full' ? 'layout-full' : ''} ${draft?.photo ? 'has-photo' : ''} ${editableCover && onPhotoTransform ? 'is-editable' : ''} ${editableCover && selectedCoverText === 'photo' ? 'is-selected' : ''}`}
     onPointerDown={handlePhotoPointerDown}
     onPointerMove={handlePhotoPointerMove}
     onPointerUp={handlePhotoPointerEnd}
@@ -888,7 +865,6 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
       <i className="portrait-person portrait-person-one" />
       <i className="portrait-person portrait-person-two" />
     </div>}
-    {['frame', 'landscape', 'polaroid'].includes(draft?.layout) && <CoverOrnamentalFrame variant={draft.layout} />}
     {showPinchHint && draft?.photo && <div className="photo-pinch-onboarding" role="status" aria-live="polite">
       <span className="photo-pinch-onboarding-title">Pilih foto, lalu cubit untuk zoom</span>
       <span className="photo-pinch-onboarding-gesture" aria-hidden="true">
@@ -958,7 +934,7 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     >{animationSymbols[coverAnimation]}</span>)}
   </div>
 
-  const designClasses = `layout-${draft?.layout || 'gate'} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.backgroundMotif !== 'none' && draft?.layout !== 'full' ? 'has-background-motif' : ''} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
+  const designClasses = `layout-${coverLayout} font-${draft?.fontStyle || 'anggun'} buttons-${draft?.buttonStyle || 'capsule'} ${draft?.backgroundMotif !== 'none' && coverLayout !== 'full' ? 'has-background-motif' : ''} ${draft?.fontColor ? 'has-font-color' : ''} ${editableCover ? 'is-editing-cover' : ''} ${fixedCanvas ? 'is-fixed-canvas' : ''}`
   return <section
     className={`wedding-cover ${designClasses}`}
     style={style}
