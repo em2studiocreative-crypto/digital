@@ -4176,11 +4176,11 @@
   z-index: 0;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(108deg, transparent 20%, rgba(255, 255, 255, .82) 48%, transparent 76%);
+  background: linear-gradient(108deg, transparent 18%, rgba(184, 147, 91, .2) 38%, rgba(255, 255, 255, .96) 50%, rgba(212, 177, 112, .48) 62%, transparent 82%);
   content: '';
   pointer-events: none;
   transform: translateX(-140%);
-  animation: live-toolbar-shimmer 5s ease-in-out infinite;
+  animation: live-toolbar-shimmer 4.8s ease-in-out infinite;
 }
 
 .live-toolbar button:not(.live-save-button):nth-child(2)::after {
@@ -4205,8 +4205,8 @@
 }
 
 @keyframes live-toolbar-shimmer {
-  0% { transform: translateX(-140%); }
-  32%, 100% { transform: translateX(140%); }
+  0%, 18% { transform: translateX(-105%); }
+  58%, 100% { transform: translateX(105%); }
 }
 
 .live-toolbar button.live-share-button {
@@ -4288,9 +4288,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .live-share-overlay,
-  .live-share-dialog,
-  .live-toolbar button::after {
+  .live-share-dialog {
     animation: none;
+  }
+
+  .live-toolbar button:not(.live-save-button)::after {
+    transform: translateX(0);
+    background: linear-gradient(108deg, transparent 18%, rgba(184, 147, 91, .24) 38%, rgba(255, 255, 255, .96) 50%, rgba(212, 177, 112, .54) 62%, transparent 82%);
   }
 }
 
