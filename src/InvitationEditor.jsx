@@ -14,6 +14,7 @@ const palettes = [
 const coverTemplates = [
   { id: 'gate', label: 'Gapura' },
   { id: 'full', label: 'Foto penuh' },
+  { id: 'half', label: 'Foto setengah layar' },
   { id: 'circle', label: 'Lingkar' },
 ]
 
@@ -928,7 +929,7 @@ export default function InvitationEditor({ form, setForm, onBack, onSave, onCrea
         <section className="unified-section">
           <header className="theme-catalog-heading">
             <span>01</span>
-            <div><h2>Desain sampul</h2><p>Pilih bentuk foto dan bingkainya.</p></div>
+            <div><h2>Desain sampul</h2><p>Pilih bentuk foto dan tampilan sampul.</p></div>
           </header>
           <div className="theme-template-grid" role="group" aria-label="Pilih desain sampul">
             {coverTemplates.map((template) => <button

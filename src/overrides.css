@@ -2816,6 +2816,36 @@
   background: color-mix(in srgb, var(--template-ink), transparent 22%);
 }
 
+.theme-art-half {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--template-accent), var(--template-ink) 48%) 0 43%,
+    color-mix(in srgb, var(--template-ink), var(--template-paper) 12%) 78%,
+    var(--template-ink) 100%
+  );
+}
+
+.theme-art-half::before {
+  top: 10%;
+  left: 25%;
+  width: 50%;
+  height: 43%;
+  border-radius: 50% 50% 2px 2px;
+  background: color-mix(in srgb, var(--template-paper), var(--template-accent) 25%);
+}
+
+.theme-art-half > i {
+  display: none;
+}
+
+.theme-art-half > b {
+  right: 15%;
+  bottom: 11%;
+  left: 15%;
+  height: 17%;
+  background: color-mix(in srgb, var(--template-paper), transparent 15%);
+}
+
 .theme-art-circle::before {
   top: 18%;
   left: 31%;
@@ -4899,6 +4929,72 @@
   border: 0;
   border-radius: inherit;
   background: none;
+}
+
+.wedding-cover.layout-half .wedding-portrait {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: -24px;
+  left: -24px;
+  width: auto;
+  height: 57%;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.wedding-cover.layout-half .wedding-portrait::before {
+  display: none;
+}
+
+.wedding-cover.layout-half .wedding-portrait::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 42%,
+    color-mix(in srgb, var(--invite-background-color, var(--invite-ink)), transparent 48%) 72%,
+    var(--invite-background-color, var(--invite-ink)) 100%
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.wedding-cover.layout-half .wedding-cover-heading,
+.wedding-cover.layout-half > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide) {
+  position: relative;
+  z-index: 2;
+}
+
+.wedding-cover.layout-half .wedding-cover-heading {
+  flex: 0 0 auto;
+}
+
+.wedding-cover.layout-half .wedding-cover-names {
+  margin-top: auto;
+  padding: clamp(8px, 1.2dvh, 12px) 12px;
+  border-radius: 14px;
+  background: var(--invite-paper);
+  color: var(--invite-font-color, var(--invite-ink));
+}
+
+.wedding-cover.layout-half .wedding-cover-initials,
+.wedding-cover.layout-half .wedding-cover-names h1,
+.wedding-cover.layout-half .wedding-cover-names p {
+  color: var(--invite-font-color, var(--invite-ink));
+}
+
+.wedding-cover.layout-half .wedding-cover-greeting {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--invite-paper);
+  color: var(--invite-font-color, var(--invite-ink));
 }
 
 .studio-live-scroll:not(.is-full-preview) .wedding-cover.layout-full .wedding-portrait > img {
