@@ -6261,6 +6261,9 @@ button:focus-visible,
 
 .wedding-cover.layout-full .wedding-cover-heading > span {
   color: #fff !important;
+}
+
+.wedding-cover.layout-full .wedding-cover-heading .cover-text-editable {
   white-space: nowrap;
 }
 
