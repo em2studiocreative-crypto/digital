@@ -322,7 +322,7 @@ function App() {
     setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
     const savedLayout = ['gate', 'full', 'half', 'circle'].includes(draft.layout) ? draft.layout : 'gate'
     const savedLayoutSettings = draft.coverLayoutSettings?.[savedLayout] || {}
-    const isCurrentLayout = !draft.layout || savedLayout === draft.layout
+    const isCurrentLayout = savedLayout === draft.layout
     const legacyTextSettings = Object.fromEntries(
       Object.entries(draft.coverTextSettings || {})
         .filter(([, settings]) => typeof settings?.text === 'string')
@@ -334,7 +334,7 @@ function App() {
       palette: draft.palette || 'forest',
       layout: savedLayout,
       coverTextSettings: isCurrentLayout
-        ? { ...savedLayoutSettings.coverTextSettings, ...draft.coverTextSettings }
+        ? draft.coverTextSettings || savedLayoutSettings.coverTextSettings || {}
         : savedLayoutSettings.coverTextSettings || legacyTextSettings,
       coverCardSettings: isCurrentLayout
         ? draft.coverCardSettings || savedLayoutSettings.coverCardSettings || {}

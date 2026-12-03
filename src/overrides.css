@@ -3517,7 +3517,7 @@
   width: clamp(60px, 18vw, 74px);
   aspect-ratio: 1;
   place-items: center;
-  border: 3px solid var(--invite-accent);
+  border: 1.7px solid var(--invite-accent);
   border-radius: 50%;
   background: color-mix(in srgb, var(--invite-ink), white 3%);
   font-size: clamp(25px, 6.8vw, 31px);
@@ -3750,7 +3750,7 @@
 }
 
 .wedding-cover-heading > span {
-  color: var(--invite-font-color, #edeadd);
+  color: #edeadd;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 3px;
@@ -4469,7 +4469,7 @@
 }
 
 .studio-live-scroll.is-full-preview .wedding-cover.buttons-icon:is(.layout-gate, .layout-circle) .wedding-cover-menu a > span[aria-hidden="true"] {
-  border-width: 3px;
+  border-width: 1.7px;
   font-weight: 700;
   -webkit-text-stroke: .55px currentColor;
 }
@@ -4944,11 +4944,11 @@
 .wedding-cover.layout-half .wedding-portrait {
   position: absolute;
   z-index: 0;
-  top: 10%;
+  top: 0;
   right: -24px;
   left: -24px;
   width: auto;
-  height: 49%;
+  height: 73%;
   min-height: 0;
   flex: none;
   margin: 0;
@@ -4969,43 +4969,18 @@
   display: none;
 }
 
+.wedding-cover.layout-half .wedding-cover-heading,
+.wedding-cover.layout-half > :not(.wedding-portrait):not(.wedding-section-sheet):not(.wedding-cover-animation):not(.wedding-cover-center-guide) {
+  position: relative;
+  z-index: 2;
+}
+
 .wedding-cover.layout-half .wedding-cover-heading {
-  position: absolute;
-  z-index: 3;
-  top: 4%;
-  right: 0;
-  left: 0;
-  min-height: 6%;
+  flex: 0 0 auto;
 }
 
 .wedding-cover.layout-half .wedding-cover-names {
-  position: absolute;
-  z-index: 2;
-  top: 60%;
-  right: 0;
-  left: 0;
-  margin-top: 0;
-}
-
-.wedding-cover.layout-half .wedding-cover-greeting {
-  position: absolute;
-  z-index: 2;
-  top: 79%;
-  right: 0;
-  left: 0;
-}
-
-.wedding-cover.layout-half .wedding-cover-menu {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 3%;
-  left: 0;
-  width: 100%;
-  margin-top: 0;
-}
-
-.wedding-cover.layout-half .wedding-cover-names {
+  margin-top: auto;
   padding: clamp(8px, 1.2dvh, 12px) 12px;
   border-radius: 14px;
   background: var(--invite-paper);
@@ -5962,14 +5937,6 @@ button:focus-visible,
   gap: 12px;
   font-size: 11px;
   font-weight: 600;
-}
-
-.cover-card-setting-control.is-disabled {
-  color: #aab2a9;
-}
-
-.cover-card-setting-control.is-disabled .cover-card-stepper output {
-  color: #aab2a9;
 }
 
 .cover-card-stepper {
