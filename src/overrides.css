@@ -6429,9 +6429,11 @@ button:focus-visible,
   background-color: #f7f4ee;
   background-image:
     radial-gradient(rgba(176, 143, 79, .13) .65px, transparent .8px),
-    radial-gradient(ellipse at 8% 30%, rgba(200, 169, 106, .12), transparent 34%),
-    radial-gradient(ellipse at 92% 63%, rgba(56, 99, 77, .08), transparent 38%),
-    linear-gradient(145deg, #fcfbf8, #f3efe6);
+    radial-gradient(ellipse at 100% 13%, rgba(133, 163, 133, .3), transparent 40%),
+    radial-gradient(ellipse at 0% 47%, rgba(177, 197, 170, .34), transparent 38%),
+    radial-gradient(ellipse at 92% 88%, rgba(109, 145, 117, .2), transparent 36%),
+    radial-gradient(ellipse at 8% 30%, rgba(200, 169, 106, .1), transparent 34%),
+    linear-gradient(145deg, #f7f5ed 0%, #eff2e9 48%, #f5f0e5 100%);
   background-size: 15px 15px, auto, auto, auto;
   color: #1f3629;
   font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
