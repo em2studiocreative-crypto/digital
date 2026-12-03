@@ -322,6 +322,7 @@ function App() {
     setDrafts((items) => [draft, ...items.filter((item) => item.id !== draft.id)])
     const savedLayout = ['gate', 'full', 'half', 'circle'].includes(draft.layout) ? draft.layout : 'gate'
     const savedLayoutSettings = draft.coverLayoutSettings?.[savedLayout] || {}
+    const isCurrentLayout = savedLayout === draft.layout
     const legacyTextSettings = Object.fromEntries(
       Object.entries(draft.coverTextSettings || {})
         .filter(([, settings]) => typeof settings?.text === 'string')
@@ -332,12 +333,24 @@ function App() {
       ...draft,
       palette: draft.palette || 'forest',
       layout: savedLayout,
-      coverTextSettings: savedLayoutSettings.coverTextSettings || (savedLayout !== draft.layout ? legacyTextSettings : draft.coverTextSettings),
-      coverCardSettings: savedLayoutSettings.coverCardSettings || draft.coverCardSettings || {},
-      menuGroupSettings: savedLayoutSettings.menuGroupSettings || (savedLayout !== draft.layout ? {} : draft.menuGroupSettings),
-      photoZoom: savedLayoutSettings.photoTransform?.photoZoom ?? (savedLayout !== draft.layout ? 100 : draft.photoZoom ?? 100),
-      photoX: savedLayoutSettings.photoTransform?.photoX ?? (savedLayout !== draft.layout ? 50 : draft.photoX ?? 50),
-      photoY: savedLayoutSettings.photoTransform?.photoY ?? (savedLayout !== draft.layout ? 50 : draft.photoY ?? 50),
+      coverTextSettings: isCurrentLayout
+        ? draft.coverTextSettings || savedLayoutSettings.coverTextSettings || {}
+        : savedLayoutSettings.coverTextSettings || legacyTextSettings,
+      coverCardSettings: isCurrentLayout
+        ? draft.coverCardSettings || savedLayoutSettings.coverCardSettings || {}
+        : savedLayoutSettings.coverCardSettings || {},
+      menuGroupSettings: isCurrentLayout
+        ? draft.menuGroupSettings || savedLayoutSettings.menuGroupSettings || {}
+        : savedLayoutSettings.menuGroupSettings || {},
+      photoZoom: isCurrentLayout
+        ? draft.photoZoom ?? savedLayoutSettings.photoTransform?.photoZoom ?? 100
+        : savedLayoutSettings.photoTransform?.photoZoom ?? 100,
+      photoX: isCurrentLayout
+        ? draft.photoX ?? savedLayoutSettings.photoTransform?.photoX ?? 50
+        : savedLayoutSettings.photoTransform?.photoX ?? 50,
+      photoY: isCurrentLayout
+        ? draft.photoY ?? savedLayoutSettings.photoTransform?.photoY ?? 50
+        : savedLayoutSettings.photoTransform?.photoY ?? 50,
     })
     setEditingDraftId(draft.id)
     setDraftLimitMessage('')
