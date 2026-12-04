@@ -6883,7 +6883,21 @@ button:focus-visible,
 }
 
 .home-draft-carousel {
+  overflow: hidden;
   touch-action: pan-y;
+}
+
+.home-draft-track {
+  display: flex;
+  width: 200%;
+  align-items: flex-start;
+  transition: transform .65s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+
+.home-draft-slide {
+  min-width: 0;
+  flex: 0 0 50%;
 }
 
 .home-draft-card {

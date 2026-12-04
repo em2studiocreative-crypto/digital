@@ -151,6 +151,8 @@ export default function WeddingInvitation({ couple, draft, opened, onMusicSettin
     ivory: ['#f7f4ec', '#544b3e', '#a7895e'],
     sage: ['#e8eee5', '#3e5a48', '#b08b58'],
     rose: ['#f2e8e5', '#694d52', '#b78477'],
+    terracotta: ['#f9e7d9', '#683b50', '#e36c4f'],
+    cobalt: ['#f5efcf', '#244d78', '#e17b35'],
   }
   const [paper, ink, accent] = palettes[draft?.palette] || palettes.forest
   const [activeSection, setActiveSection] = useState(null)

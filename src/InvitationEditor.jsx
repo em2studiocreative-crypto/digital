@@ -9,6 +9,8 @@ const palettes = [
   { id: 'ivory', label: 'Gading', paper: '#f7f4ec', ink: '#544b3e', accent: '#a7895e' },
   { id: 'sage', label: 'Sage', paper: '#e8eee5', ink: '#3e5a48', accent: '#b08b58' },
   { id: 'rose', label: 'Mawar', paper: '#f2e8e5', ink: '#694d52', accent: '#b78477' },
+  { id: 'terracotta', label: 'Terra Fiesta', paper: '#f9e7d9', ink: '#683b50', accent: '#e36c4f' },
+  { id: 'cobalt', label: 'Citrus & Cobalt', paper: '#f5efcf', ink: '#244d78', accent: '#e17b35' },
 ]
 
 const coverTemplates = [
@@ -1100,11 +1102,11 @@ export default function InvitationEditor({ form, setForm, onBack, showExitConfir
           </div>
         </section>
         <section className="unified-section">
-          <header><span>02</span><div><h2>Warna undangan</h2><p>Palet lembut dengan identitas krem, hijau, dan emas.</p></div></header>
+          <header><span>02</span><div><h2>Warna undangan</h2><p>Pilih palet lembut atau warna-warni yang serasi.</p></div></header>
           <div className="palette-options" role="group" aria-label="Pilih warna undangan">
             {palettes.map((item) => <button type="button" key={item.id} className={palette.id === item.id ? 'active' : ''} aria-pressed={palette.id === item.id} onClick={() => setForm((current) => ({ ...current, palette: item.id, fontColor: item.ink }))}><span style={{ '--swatch-paper': item.paper, '--swatch-ink': item.ink, '--swatch-accent': item.accent }} /><strong>{item.label}</strong></button>)}
           </div>
-          <label className="unified-select-label">Warna tulisan<select value={form.fontColor || palette.ink} onChange={(event) => update('fontColor', event.target.value)}><option value={palette.ink}>Hijau / warna utama</option><option value="#765b4a">Cokelat klasik</option><option value="#414442">Abu arang</option><option value="#743f49">Merah marun</option></select></label>
+          <label className="unified-select-label">Warna tulisan<select value={form.fontColor || palette.ink} onChange={(event) => update('fontColor', event.target.value)}><option value={palette.ink}>Warna utama</option><option value="#765b4a">Cokelat klasik</option><option value="#414442">Abu arang</option><option value="#743f49">Merah marun</option></select></label>
         </section>
         <section className="unified-section">
           <header><span>03</span><div><h2>Background motif</h2><p>Pilih motif dan warna latar untuk desain selain Foto penuh.</p></div></header>

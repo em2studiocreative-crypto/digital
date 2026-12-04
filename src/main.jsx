@@ -407,7 +407,14 @@ function App() {
     }
     setDraftLimitMessage('')
     setEditingDraftId(null)
-    const paletteColors = { forest: '#263c30', ivory: '#544b3e', sage: '#3e5a48', rose: '#694d52' }
+    const paletteColors = {
+      forest: '#263c30',
+      ivory: '#544b3e',
+      sage: '#3e5a48',
+      rose: '#694d52',
+      terracotta: '#683b50',
+      cobalt: '#244d78',
+    }
     const nextForm = { ...emptyForm, palette, fontColor: paletteColors[palette] || emptyForm.fontColor }
     savedFormSignature.current = stableStringify(nextForm)
     setEditorExitConfirmation(false)
@@ -647,6 +654,8 @@ const homeThemes = [
   { id: 'ivory', name: 'Kraton Ivory', detail: 'Nuansa gading yang hangat.' },
   { id: 'sage', name: 'Sage Garden', detail: 'Hijau lembut dan natural.' },
   { id: 'rose', name: 'Dusty Rose', detail: 'Warna mawar yang teduh.' },
+  { id: 'terracotta', name: 'Terra Fiesta', detail: 'Coral, plum, dan aprikot untuk suasana hangat.' },
+  { id: 'cobalt', name: 'Citrus & Cobalt', detail: 'Biru kobalt, jingga, dan kuning citrus yang berani.' },
 ]
 
 const homeExamples = [
@@ -675,7 +684,6 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   const accountRef = useRef(null)
   const displayName = username || 'Kamu'
   const canCreate = !draftsLoading && !draftsError && drafts.length < 2
-  const selectedDraft = drafts[activeDraftSlot]
   const selectSlot = (slot) => setActiveDraftSlot((slot + 2) % 2)
   const selectTab = (tab) => {
     setActiveTab(tab)
@@ -709,25 +717,28 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   useEffect(() => {
     if (activeTab !== 'home' || selectedExample) return undefined
 
-    let frameId
-    let previousTime
-    const scrollContinuously = (time) => {
+    const timer = window.setInterval(() => {
       const carousel = exampleCarousel.current
       const firstCard = carousel?.firstElementChild
       const loopPoint = carousel?.children[homeExamples.length]?.offsetLeft - firstCard?.offsetLeft
+      const styles = carousel && window.getComputedStyle(carousel)
+      const gap = Number.parseFloat(styles?.columnGap) || 0
+      const step = firstCard?.getBoundingClientRect().width + gap
 
-      if (carousel && firstCard && loopPoint > 0) {
-        if (previousTime !== undefined) carousel.scrollLeft += (time - previousTime) * 0.02
-        if (carousel.scrollLeft >= loopPoint) carousel.scrollLeft %= loopPoint
+      if (!carousel || !firstCard || loopPoint <= 0 || !step) return
+
+      if (carousel.scrollLeft >= loopPoint - step / 2) carousel.scrollLeft -= loopPoint
+      const nextScrollLeft = Math.min(carousel.scrollLeft + step, loopPoint)
+      carousel.scrollTo({ left: nextScrollLeft, behavior: 'smooth' })
+
+      if (nextScrollLeft === loopPoint) {
+        window.setTimeout(() => {
+          if (carousel.scrollLeft >= loopPoint - 1) carousel.scrollLeft -= loopPoint
+        }, 550)
       }
-
-      previousTime = time
-      frameId = window.requestAnimationFrame(scrollContinuously)
-    }
-
-    frameId = window.requestAnimationFrame(scrollContinuously)
+    }, 3000)
     return () => {
-      window.cancelAnimationFrame(frameId)
+      window.clearInterval(timer)
     }
   }, [activeTab, selectedExample])
 
@@ -841,7 +852,11 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
             if (Math.abs(delta) > 44) selectSlot(activeDraftSlot + (delta < 0 ? 1 : -1))
             touchStartX.current = null
           }}>
-            {renderDraftContent(selectedDraft)}
+            <div className="home-draft-track" style={{ transform: `translateX(-${activeDraftSlot * 50}%)` }}>
+              {[0, 1].map((slot) => <div key={slot} className="home-draft-slide" aria-hidden={activeDraftSlot !== slot} inert={activeDraftSlot !== slot}>
+                {renderDraftContent(drafts[slot])}
+              </div>)}
+            </div>
           </div>
           <div className="home-slide-dots" role="group" aria-label="Pilih slot rancangan">
             {[0, 1].map((slot) => <button key={slot} type="button" className={slot === activeDraftSlot ? 'active' : ''} aria-label={`Tampilkan slot ${slot + 1}`} aria-pressed={slot === activeDraftSlot} onClick={() => selectSlot(slot)} />)}
@@ -949,6 +964,8 @@ function InvitationThumbnail({ draft, className = '' }) {
     ivory: ['#f7f4ec', '#544b3e', '#a7895e'],
     sage: ['#e8eee5', '#3e5a48', '#b08b58'],
     rose: ['#f2e8e5', '#694d52', '#b78477'],
+    terracotta: ['#f9e7d9', '#683b50', '#e36c4f'],
+    cobalt: ['#f5efcf', '#244d78', '#e17b35'],
   }
   const [paper, ink, accent] = palettes[draft?.palette] || palettes.forest
   return <div className={`invitation-thumbnail ${className}`} style={{ '--thumb-paper': paper, '--thumb-ink': ink, '--thumb-accent': accent }}>
