@@ -7310,8 +7310,6 @@ button:focus-visible,
   overflow-y: hidden;
   padding: 2px 2px 8px;
   overscroll-behavior-x: contain;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
   scrollbar-color: rgba(56, 99, 77, .35) transparent;
   scrollbar-width: thin;
 }
@@ -7324,7 +7322,6 @@ button:focus-visible,
 .home-example-card {
   display: grid;
   min-width: 0;
-  scroll-snap-align: start;
   gap: 7px;
   padding: 6px;
   border: 1px solid rgba(200, 169, 106, .24);
@@ -7472,10 +7469,6 @@ button:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-example-grid {
-    scroll-behavior: auto;
-  }
-
   .home-example-overlay,
   .home-example-dialog {
     animation: none;

@@ -700,23 +700,34 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
     if (activeTab !== 'home' || selectedExample) return undefined
 
     const timer = window.setInterval(() => {
+      setActiveDraftSlot((slot) => (slot === 0 ? 1 : 0))
+    }, 5000)
+
+    return () => window.clearInterval(timer)
+  }, [activeTab, selectedExample])
+
+  useEffect(() => {
+    if (activeTab !== 'home' || selectedExample) return undefined
+
+    let frameId
+    let previousTime
+    const scrollContinuously = (time) => {
       const carousel = exampleCarousel.current
       const firstCard = carousel?.firstElementChild
-      if (!carousel || !firstCard) return
+      const loopPoint = carousel?.children[homeExamples.length]?.offsetLeft - firstCard?.offsetLeft
 
-      const styles = window.getComputedStyle(carousel)
-      const gap = Number.parseFloat(styles.columnGap) || 0
-      const step = firstCard.getBoundingClientRect().width + gap
-      const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth
-      if (maxScrollLeft <= 1) return
+      if (carousel && firstCard && loopPoint > 0) {
+        if (previousTime !== undefined) carousel.scrollLeft += (time - previousTime) * 0.02
+        if (carousel.scrollLeft >= loopPoint) carousel.scrollLeft %= loopPoint
+      }
 
-      const nextScrollLeft = carousel.scrollLeft >= maxScrollLeft - 1
-        ? 0
-        : Math.min(carousel.scrollLeft + step, maxScrollLeft)
-      carousel.scrollTo({ left: nextScrollLeft, behavior: 'smooth' })
-    }, 4000)
+      previousTime = time
+      frameId = window.requestAnimationFrame(scrollContinuously)
+    }
+
+    frameId = window.requestAnimationFrame(scrollContinuously)
     return () => {
-      window.clearInterval(timer)
+      window.cancelAnimationFrame(frameId)
     }
   }, [activeTab, selectedExample])
 
@@ -859,7 +870,7 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
             aria-label="Galeri contoh undangan, bergulir otomatis ke samping"
             tabIndex={0}
           >
-            {homeExamples.map((example) => <button key={example.id} type="button" className="home-example-card" onClick={() => openExample(example)} aria-label={`Lihat contoh undangan ${example.title}`}>
+            {[...homeExamples, ...homeExamples].map((example, index) => <button key={`${example.id}-${index}`} type="button" className="home-example-card" onClick={() => openExample(example)} aria-label={`Lihat contoh undangan ${example.title}`} aria-hidden={index >= homeExamples.length} tabIndex={index >= homeExamples.length ? -1 : undefined}>
               <span className="home-example-image"><img src={example.image} alt="" loading="lazy" /></span>
               <span className="home-example-copy"><strong>{example.title}</strong><small>{example.style}</small></span>
             </button>)}
