@@ -709,7 +709,7 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
 
     const timer = window.setInterval(() => {
       setActiveDraftSlot((slot) => (slot === 0 ? 1 : 0))
-    }, 6000)
+    }, 10000)
 
     return () => window.clearInterval(timer)
   }, [activeTab, selectedExample])
