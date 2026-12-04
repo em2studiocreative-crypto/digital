@@ -7295,25 +7295,34 @@ button:focus-visible,
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 11px;
+  margin: -14px -14px 11px;
+  padding: 12px 14px;
+  border-radius: 21px 21px 0 0;
+  background: linear-gradient(115deg, #263c30, #38634d);
+  color: #fcfbf8;
 }
 
 .home-examples-heading .home-section-kicker {
   margin-bottom: 4px;
+  color: #dfc389;
   font-size: 8px;
+}
+
+.home-examples-heading .home-section-kicker span {
+  background: #dfc389;
 }
 
 .home-examples-heading h2 {
   margin: 0;
-  color: #1f3629;
+  color: #fcfbf8;
   font: 700 22px/1 'Cormorant Garamond', Georgia, serif;
 }
 
 .home-examples-count {
   padding: 6px 9px;
-  border: 1px solid rgba(56, 99, 77, .15);
+  border: 1px solid rgba(223, 195, 137, .38);
   border-radius: 999px;
-  color: #38634d;
+  color: #f5e6bf;
   font-size: 9px;
   font-weight: 700;
 }
@@ -7766,37 +7775,42 @@ button:focus-visible,
 }
 
 .bottom-nav.home-only-nav {
-  bottom: 0;
-  width: 100%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 456px);
   height: auto;
-  min-height: 76px;
+  min-height: 78px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
-  padding: 7px 9px max(10px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(200, 169, 106, .26);
-  background: rgba(252, 251, 248, .9);
-  box-shadow: 0 -8px 25px rgba(31, 54, 41, .055);
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid rgba(223, 195, 137, .46);
+  border-radius: 27px 27px 19px 19px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(223, 195, 137, .14), transparent 58%),
+    linear-gradient(130deg, #1f3629, #294a37 58%, #1b3225);
+  box-shadow: 0 12px 30px rgba(15, 35, 23, .28), inset 0 1px rgba(255, 255, 255, .09);
+  backdrop-filter: blur(16px);
 }
 
 .bottom-nav.home-only-nav .home-tab-button {
   display: flex;
   min-width: 0;
+  min-height: 58px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border: 0;
-  border-radius: 12px;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 19px 19px 9px 9px;
   background: transparent;
-  color: rgba(56, 99, 77, .72);
+  color: rgba(239, 242, 231, .72);
   font-size: 9px;
   font-weight: 500;
-  transition: color .2s ease, background .2s ease, transform .2s ease;
+  transition: color .25s ease, background .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease;
 }
 
 .bottom-nav.home-only-nav .home-tab-button:hover {
-  background: rgba(235, 241, 237, .7);
-  color: #1f3629;
+  background: rgba(255, 255, 255, .07);
+  color: #fffdf8;
 }
 
 .bottom-nav.home-only-nav .home-tab-button:active {
@@ -7805,26 +7819,33 @@ button:focus-visible,
 
 .bottom-nav.home-only-nav .home-tab-icon {
   display: grid;
-  min-width: 48px;
-  height: 29px;
+  width: 40px;
+  height: 30px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: 12px 12px 5px 12px;
   color: inherit;
-  transition: background .2s ease, color .2s ease;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
 }
 
 .bottom-nav.home-only-nav .home-tab-button.active {
-  color: #1f3629;
+  transform: translateY(-4px);
+  border-color: rgba(223, 195, 137, .5);
+  background: linear-gradient(150deg, rgba(223, 195, 137, .16), rgba(223, 195, 137, .07));
+  box-shadow: 0 5px 13px rgba(8, 24, 15, .16), inset 0 1px rgba(255, 255, 255, .1);
+  color: #f5e6bf;
   font-weight: 700;
 }
 
 .bottom-nav.home-only-nav .home-tab-button.active .home-tab-icon {
-  background: #1f3629;
-  color: #dfc389;
+  transform: rotate(-4deg);
+  border-radius: 11px 11px 5px 11px;
+  background: linear-gradient(145deg, #eed99e, #c8a96a);
+  color: #1f3629;
+  box-shadow: 0 3px 8px rgba(7, 18, 12, .22);
 }
 
 .bottom-nav.home-only-nav .home-logout-button {
-  color: #846b48;
+  color: rgba(239, 224, 192, .78);
 }
 
 .bottom-nav.home-only-nav .home-logout-button:disabled {
@@ -7862,9 +7883,9 @@ button:focus-visible,
   }
 
   .bottom-nav.home-only-nav {
-    bottom: 0;
-    width: 100%;
-    border-radius: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(calc(100% - 24px), 456px);
+    border-radius: 27px 27px 19px 19px;
   }
 }
 
