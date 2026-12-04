@@ -710,9 +710,9 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
       const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth
       if (maxScrollLeft <= 1) return
 
-      const nextScrollLeft = carousel.scrollLeft + step >= maxScrollLeft - 1
+      const nextScrollLeft = carousel.scrollLeft >= maxScrollLeft - 1
         ? 0
-        : carousel.scrollLeft + step
+        : Math.min(carousel.scrollLeft + step, maxScrollLeft)
       carousel.scrollTo({ left: nextScrollLeft, behavior: 'smooth' })
     }, 4000)
     return () => {
