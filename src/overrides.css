@@ -6892,7 +6892,7 @@ button:focus-visible,
   width: calc(200% + 14px);
   align-items: flex-start;
   gap: 14px;
-  transition: transform 3s cubic-bezier(.4, 0, .2, 1);
+  transition: transform 4s cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
 }
 
