@@ -652,6 +652,7 @@ const homeThemes = [
 const homeExamples = [
   { id: 'dusty-rose', title: 'Cindy & Rendy', style: 'Dusty Rose', image: `${import.meta.env.BASE_URL}demo-undangan-dusty-rose.png` },
   { id: 'botanical', title: 'Hazmi & Candra', style: 'Botanical Sage', image: `${import.meta.env.BASE_URL}demo-undangan-botanical.png` },
+  { id: 'mario-frisca', title: 'Mario & Frisca', style: 'Forest Garden', image: `${import.meta.env.BASE_URL}demo-undangan-mario-frisca.png` },
 ]
 
 const homeSteps = [
@@ -667,8 +668,12 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   const [activeStep, setActiveStep] = useState(0)
   const [accountOpen, setAccountOpen] = useState(false)
   const [selectedExample, setSelectedExample] = useState(null)
+  const [exampleCarouselPlaying, setExampleCarouselPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const exampleHistoryActive = useRef(false)
   const exampleCloseButton = useRef(null)
+  const exampleCarousel = useRef(null)
+  const exampleCarouselPaused = useRef(false)
+  const exampleCarouselResumeTimer = useRef(null)
   const touchStartX = useRef(null)
   const accountRef = useRef(null)
   const displayName = username || 'Kamu'
@@ -693,6 +698,35 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
     exampleHistoryActive.current = false
     setSelectedExample(null)
   }
+
+  useEffect(() => {
+    if (activeTab !== 'home' || selectedExample || !exampleCarouselPlaying) return undefined
+
+    const carousel = exampleCarousel.current
+    exampleCarouselPaused.current = Boolean(carousel?.matches(':hover') || carousel?.contains(document.activeElement))
+
+    const timer = window.setInterval(() => {
+      const carousel = exampleCarousel.current
+      const firstCard = carousel?.firstElementChild
+      if (!carousel || !firstCard || exampleCarouselPaused.current) return
+
+      const styles = window.getComputedStyle(carousel)
+      const gap = Number.parseFloat(styles.columnGap) || 0
+      const step = firstCard.getBoundingClientRect().width + gap
+      const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth
+      if (maxScrollLeft <= 1) return
+
+      const nextScrollLeft = carousel.scrollLeft + step >= maxScrollLeft - 1
+        ? 0
+        : carousel.scrollLeft + step
+      carousel.scrollTo({ left: nextScrollLeft, behavior: 'smooth' })
+    }, 4000)
+
+    return () => {
+      window.clearInterval(timer)
+      window.clearTimeout(exampleCarouselResumeTimer.current)
+    }
+  }, [activeTab, exampleCarouselPlaying, selectedExample])
 
   useEffect(() => {
     if (!accountOpen) return undefined
@@ -824,9 +858,35 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
         <section className="home-examples" aria-labelledby="home-examples-title">
           <header className="home-examples-heading">
             <div><p className="home-section-kicker"><span />Hasil karya</p><h2 id="home-examples-title">Contoh undangan</h2></div>
-            <span className="home-examples-count">{homeExamples.length} desain</span>
+            <div className="home-examples-actions">
+              <span className="home-examples-count">{homeExamples.length} desain</span>
+              <button type="button" className="home-examples-control" aria-pressed={!exampleCarouselPlaying} onClick={() => setExampleCarouselPlaying((playing) => !playing)}>
+                {exampleCarouselPlaying ? 'Jeda' : 'Putar'}
+              </button>
+            </div>
           </header>
-          <div className="home-example-grid">
+          <div
+            ref={exampleCarousel}
+            className="home-example-grid"
+            role="region"
+            aria-label="Galeri contoh undangan, bergulir otomatis ke samping"
+            tabIndex={0}
+            onPointerEnter={() => { exampleCarouselPaused.current = true }}
+            onPointerLeave={() => {
+              window.clearTimeout(exampleCarouselResumeTimer.current)
+              exampleCarouselResumeTimer.current = window.setTimeout(() => { exampleCarouselPaused.current = false }, 5000)
+            }}
+            onFocusCapture={() => { exampleCarouselPaused.current = true }}
+            onBlurCapture={() => {
+              window.clearTimeout(exampleCarouselResumeTimer.current)
+              exampleCarouselResumeTimer.current = window.setTimeout(() => { exampleCarouselPaused.current = false }, 5000)
+            }}
+            onTouchStart={() => { exampleCarouselPaused.current = true }}
+            onTouchEnd={() => {
+              window.clearTimeout(exampleCarouselResumeTimer.current)
+              exampleCarouselResumeTimer.current = window.setTimeout(() => { exampleCarouselPaused.current = false }, 5000)
+            }}
+          >
             {homeExamples.map((example) => <button key={example.id} type="button" className="home-example-card" onClick={() => openExample(example)} aria-label={`Lihat contoh undangan ${example.title}`}>
               <span className="home-example-image"><img src={example.image} alt="" loading="lazy" /></span>
               <span className="home-example-copy"><strong>{example.title}</strong><small>{example.style}</small></span>

@@ -7290,6 +7290,13 @@ button:focus-visible,
   font: 700 22px/1 'Cormorant Garamond', Georgia, serif;
 }
 
+.home-examples-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
 .home-examples-count {
   padding: 6px 9px;
   border: 1px solid rgba(56, 99, 77, .15);
@@ -7299,15 +7306,48 @@ button:focus-visible,
   font-weight: 700;
 }
 
+.home-examples-control {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid rgba(56, 99, 77, .2);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #38634d;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.home-examples-control:focus-visible {
+  outline: 2px solid #a1824a;
+  outline-offset: 3px;
+}
+
 .home-example-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  grid-auto-columns: calc((100% - 10px) / 2);
+  grid-auto-flow: column;
+  grid-template-rows: 1fr;
   gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 8px;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: rgba(56, 99, 77, .35) transparent;
+  scrollbar-width: thin;
+}
+
+.home-example-grid:focus-visible {
+  outline: 2px solid #a1824a;
+  outline-offset: 3px;
 }
 
 .home-example-card {
   display: grid;
   min-width: 0;
+  scroll-snap-align: start;
   gap: 7px;
   padding: 6px;
   border: 1px solid rgba(200, 169, 106, .24);
@@ -7455,6 +7495,10 @@ button:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-example-grid {
+    scroll-behavior: auto;
+  }
+
   .home-example-overlay,
   .home-example-dialog {
     animation: none;
