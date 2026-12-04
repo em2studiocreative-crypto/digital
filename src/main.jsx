@@ -668,12 +668,9 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   const [activeStep, setActiveStep] = useState(0)
   const [accountOpen, setAccountOpen] = useState(false)
   const [selectedExample, setSelectedExample] = useState(null)
-  const [exampleCarouselPlaying, setExampleCarouselPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const exampleHistoryActive = useRef(false)
   const exampleCloseButton = useRef(null)
   const exampleCarousel = useRef(null)
-  const exampleCarouselPaused = useRef(false)
-  const exampleCarouselResumeTimer = useRef(null)
   const touchStartX = useRef(null)
   const accountRef = useRef(null)
   const displayName = username || 'Kamu'
@@ -700,15 +697,12 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   }
 
   useEffect(() => {
-    if (activeTab !== 'home' || selectedExample || !exampleCarouselPlaying) return undefined
-
-    const carousel = exampleCarousel.current
-    exampleCarouselPaused.current = Boolean(carousel?.matches(':hover') || carousel?.contains(document.activeElement))
+    if (activeTab !== 'home' || selectedExample) return undefined
 
     const timer = window.setInterval(() => {
       const carousel = exampleCarousel.current
       const firstCard = carousel?.firstElementChild
-      if (!carousel || !firstCard || exampleCarouselPaused.current) return
+      if (!carousel || !firstCard) return
 
       const styles = window.getComputedStyle(carousel)
       const gap = Number.parseFloat(styles.columnGap) || 0
@@ -721,12 +715,10 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
         : carousel.scrollLeft + step
       carousel.scrollTo({ left: nextScrollLeft, behavior: 'smooth' })
     }, 4000)
-
     return () => {
       window.clearInterval(timer)
-      window.clearTimeout(exampleCarouselResumeTimer.current)
     }
-  }, [activeTab, exampleCarouselPlaying, selectedExample])
+  }, [activeTab, selectedExample])
 
   useEffect(() => {
     if (!accountOpen) return undefined
@@ -858,12 +850,7 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
         <section className="home-examples" aria-labelledby="home-examples-title">
           <header className="home-examples-heading">
             <div><p className="home-section-kicker"><span />Hasil karya</p><h2 id="home-examples-title">Contoh undangan</h2></div>
-            <div className="home-examples-actions">
-              <span className="home-examples-count">{homeExamples.length} desain</span>
-              <button type="button" className="home-examples-control" aria-pressed={!exampleCarouselPlaying} onClick={() => setExampleCarouselPlaying((playing) => !playing)}>
-                {exampleCarouselPlaying ? 'Jeda' : 'Putar'}
-              </button>
-            </div>
+            <span className="home-examples-count">{homeExamples.length} desain</span>
           </header>
           <div
             ref={exampleCarousel}
@@ -871,21 +858,6 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
             role="region"
             aria-label="Galeri contoh undangan, bergulir otomatis ke samping"
             tabIndex={0}
-            onPointerEnter={() => { exampleCarouselPaused.current = true }}
-            onPointerLeave={() => {
-              window.clearTimeout(exampleCarouselResumeTimer.current)
-              exampleCarouselResumeTimer.current = window.setTimeout(() => { exampleCarouselPaused.current = false }, 5000)
-            }}
-            onFocusCapture={() => { exampleCarouselPaused.current = true }}
-            onBlurCapture={() => {
-              window.clearTimeout(exampleCarouselResumeTimer.current)
-              exampleCarouselResumeTimer.current = window.setTimeout(() => { exampleCarouselPaused.current = false }, 5000)
-            }}
-            onTouchStart={() => { exampleCarouselPaused.current = true }}
-            onTouchEnd={() => {
-              window.clearTimeout(exampleCarouselResumeTimer.current)
-              exampleCarouselResumeTimer.current = window.setTimeout(() => { exampleCarouselPaused.current = false }, 5000)
-            }}
           >
             {homeExamples.map((example) => <button key={example.id} type="button" className="home-example-card" onClick={() => openExample(example)} aria-label={`Lihat contoh undangan ${example.title}`}>
               <span className="home-example-image"><img src={example.image} alt="" loading="lazy" /></span>

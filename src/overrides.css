@@ -7290,13 +7290,6 @@ button:focus-visible,
   font: 700 22px/1 'Cormorant Garamond', Georgia, serif;
 }
 
-.home-examples-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-}
-
 .home-examples-count {
   padding: 6px 9px;
   border: 1px solid rgba(56, 99, 77, .15);
@@ -7304,22 +7297,6 @@ button:focus-visible,
   color: #38634d;
   font-size: 9px;
   font-weight: 700;
-}
-
-.home-examples-control {
-  min-height: 28px;
-  padding: 0 9px;
-  border: 1px solid rgba(56, 99, 77, .2);
-  border-radius: 999px;
-  background: #fffdf8;
-  color: #38634d;
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.home-examples-control:focus-visible {
-  outline: 2px solid #a1824a;
-  outline-offset: 3px;
 }
 
 .home-example-grid {
