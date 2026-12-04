@@ -1126,7 +1126,7 @@ export default function InvitationEditor({ form, setForm, onBack, showExitConfir
             <input type="color" value={form.backgroundColor || palette.ink} disabled={!backgroundMotifActive} onChange={(event) => update('backgroundColor', event.target.value)} />
           </label>
           <button type="button" className="background-color-reset" disabled={!backgroundMotifActive} onClick={() => update('backgroundColor', '')}>Gunakan warna tema</button>
-          <p className="background-motif-note" role="status">{form.layout === 'full' ? 'Background motif tersedia untuk desain selain Foto penuh.' : backgroundMotifActive ? 'Background motif aktif pada tata letak ini. Pilih warna latar sesuai tema.' : 'Pilih Motif 1, 2, atau 3 untuk mengaktifkan background.'}</p>
+          <p className="background-motif-note" role="status">{form.layout === 'full' ? 'Background motif tersedia untuk desain selain Foto penuh.' : backgroundMotifActive ? 'Background motif aktif pada tata letak ini. Pilih warna latar sesuai tema.' : 'Pilih salah satu motif untuk mengaktifkan background.'}</p>
         </section>
         <section className="unified-section">
           <header><span>04</span><div><h2>Bentuk tombol</h2><p>Pilih karakter tombol menu pada sampul.</p></div></header>
