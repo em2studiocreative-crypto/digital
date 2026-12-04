@@ -717,7 +717,9 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
   useEffect(() => {
     if (activeTab !== 'home' || selectedExample) return undefined
 
-    const timer = window.setInterval(() => {
+    let timer
+    let frameId
+    const advanceCarousel = () => {
       const carousel = exampleCarousel.current
       const firstCard = carousel?.firstElementChild
       const loopPoint = carousel?.children[homeExamples.length]?.offsetLeft - firstCard?.offsetLeft
@@ -725,20 +727,41 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
       const gap = Number.parseFloat(styles?.columnGap) || 0
       const step = firstCard?.getBoundingClientRect().width + gap
 
-      if (!carousel || !firstCard || loopPoint <= 0 || !step) return
+      if (carousel && firstCard && loopPoint > 0 && step) {
+        if (carousel.scrollLeft >= loopPoint - step / 2) carousel.scrollLeft -= loopPoint
 
-      if (carousel.scrollLeft >= loopPoint - step / 2) carousel.scrollLeft -= loopPoint
-      const nextScrollLeft = Math.min(carousel.scrollLeft + step, loopPoint)
-      carousel.scrollTo({ left: nextScrollLeft, behavior: 'smooth' })
+        const start = carousel.scrollLeft
+        const destination = Math.min(start + step, loopPoint)
+        const duration = 1100
+        let startedAt
 
-      if (nextScrollLeft === loopPoint) {
-        window.setTimeout(() => {
-          if (carousel.scrollLeft >= loopPoint - 1) carousel.scrollLeft -= loopPoint
-        }, 550)
+        const animate = (time) => {
+          startedAt ??= time
+          const progress = Math.min((time - startedAt) / duration, 1)
+          const eased = progress < 0.5
+            ? 4 * progress ** 3
+            : 1 - ((-2 * progress + 2) ** 3) / 2
+          carousel.scrollLeft = start + (destination - start) * eased
+
+          if (progress < 1) {
+            frameId = window.requestAnimationFrame(animate)
+          } else {
+            if (destination >= loopPoint - 1) carousel.scrollLeft -= loopPoint
+            timer = window.setTimeout(advanceCarousel, 2600)
+          }
+        }
+
+        frameId = window.requestAnimationFrame(animate)
+        return
       }
-    }, 3000)
+
+      timer = window.setTimeout(advanceCarousel, 2600)
+    }
+
+    timer = window.setTimeout(advanceCarousel, 2600)
     return () => {
-      window.clearInterval(timer)
+      window.clearTimeout(timer)
+      window.cancelAnimationFrame(frameId)
     }
   }, [activeTab, selectedExample])
 
@@ -852,7 +875,7 @@ function Home({ drafts, username, onCreate, onOpen, draftLimitMessage, draftsLoa
             if (Math.abs(delta) > 44) selectSlot(activeDraftSlot + (delta < 0 ? 1 : -1))
             touchStartX.current = null
           }}>
-            <div className="home-draft-track" style={{ transform: `translateX(-${activeDraftSlot * 50}%)` }}>
+            <div className={`home-draft-track ${activeDraftSlot === 1 ? 'is-second-slot' : ''}`}>
               {[0, 1].map((slot) => <div key={slot} className="home-draft-slide" aria-hidden={activeDraftSlot !== slot} inert={activeDraftSlot !== slot}>
                 {renderDraftContent(drafts[slot])}
               </div>)}
